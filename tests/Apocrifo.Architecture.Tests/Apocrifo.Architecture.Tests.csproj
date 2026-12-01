@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\1.Presentation\Apocrifo.Presentation.Contracts\Apocrifo.Presentation.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\1.Presentation\Apocrifo.Presentation.WebApi\Apocrifo.Presentation.WebApi.csproj" />
+    <ProjectReference Include="..\..\src\2.Application\Apocrifo.Application.Contracts\Apocrifo.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\2.Application\Apocrifo.Application.Impl\Apocrifo.Application.Impl.csproj" />
+    <ProjectReference Include="..\..\src\3.Domain\Apocrifo.Domain\Apocrifo.Domain.csproj" />
+    <ProjectReference Include="..\..\src\4.Infrastructure\Apocrifo.Infrastructure.Impl\Apocrifo.Infrastructure.Impl.csproj" />
+    <ProjectReference Include="..\..\src\5.XCutting\Apocrifo.XCutting\Apocrifo.XCutting.csproj" />
+  </ItemGroup>
+</Project>

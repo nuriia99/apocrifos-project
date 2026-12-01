@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\2.Application\Apocrifo.Application.Contracts\Apocrifo.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\3.Domain\Apocrifo.Domain\Apocrifo.Domain.csproj" />
+    <ProjectReference Include="..\..\5.XCutting\Apocrifo.XCutting\Apocrifo.XCutting.csproj" />
+  </ItemGroup>
+</Project>

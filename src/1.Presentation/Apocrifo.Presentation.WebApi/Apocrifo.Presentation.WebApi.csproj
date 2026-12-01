@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Apocrifo.Presentation.Contracts\Apocrifo.Presentation.Contracts.csproj" />
+    <ProjectReference Include="..\..\2.Application\Apocrifo.Application.Impl\Apocrifo.Application.Impl.csproj" />
+    <ProjectReference Include="..\..\4.Infrastructure\Apocrifo.Infrastructure.Impl\Apocrifo.Infrastructure.Impl.csproj" />
+  </ItemGroup>
+</Project>

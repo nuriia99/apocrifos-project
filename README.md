@@ -1,0 +1,166 @@
+# Apócrifo
+
+> Una aventura narrativa por cartas donde escribes lo que te da la gana
+> y el mundo responde **sin romperse**.
+
+Apócrifo es un juego web de un solo jugador. Avanzas por una historia de cartas, eliges
+entre las opciones que te ofrece cada escena, y cuando ninguna te convence **escribes tu
+propia acción en lenguaje natural**. Un Máster (un LLM) narra la consecuencia: improvisa,
+pero no puede contradecir el mundo.
+
+Detrás hay un motor de reglas determinista que decide qué es posible. El modelo **propone**;
+el motor **dispone**.
+
+Repositorio: [nuriia99/apocrifos-project](https://github.com/nuriia99/apocrifos-project).
+
+---
+
+## La premisa
+
+Véspera es una ciudad donde **lo que se escribe en el Canon se vuelve verdad**.
+
+Tú eres el último escriba que recuerda cómo era el mundo antes de los tachones. Alguien
+está borrando, y cada corrección reescribe la realidad. Tienes veinte cartas para decidir
+qué se queda escrito.
+
+La premisa y la tecnología son la misma cosa: el juego va de qué es canon y qué no, y el
+sistema va de mantener al modelo dentro del canon.
+
+---
+
+## Cómo se juega
+
+- **Con botones:** cada carta ofrece entre 2 y 4 opciones, algunas bloqueadas por el estado
+  de la partida.
+- **Con texto libre:** escribes lo que quieras intentar. Si es coherente con el mundo, pasa;
+  si es imposible, el Máster lo rechaza y te dice por qué, sin romper nada.
+- **Sin cuentas:** una partida, una cookie. Se guarda y se retoma.
+- **20 cartas, 3 actos, 3 desenlaces.**
+
+---
+
+## Cómo funciona
+
+```
+jugador ──► acción ──► Máster (LLM) ──► propuesta de cambios (JSON)
+                                              │
+                                              ▼
+                                        motor de reglas
+                                        (valida invariantes)
+                                              │
+                                     aplica ──┴── rechaza y explica
+```
+
+### El principio no negociable
+
+**El LLM nunca modifica el estado directamente.** Devuelve una propuesta de cambios que el
+motor valida contra el esquema del juego y sus invariantes. Si la propuesta es inválida, se
+rechaza, se registra el motivo y se reformula una sola vez; después se degrada a "no es
+posible".
+
+Esto hace el sistema testeable, evaluable y barato. Y es lo que permite responder a la
+pregunta importante: *¿cómo sabes que el modelo no está rompiendo tu juego?*
+
+Con **evaluaciones automáticas** que corren en cada pull request y bloquean el merge si la
+calidad baja.
+
+---
+
+## Estado
+
+| Fase | Qué añade | Estado |
+|---|---|---|
+| **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | 🟨 F0a |
+| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ⬜ |
+| **F2** | El Máster: texto libre, validación, trazas | ⬜ |
+| **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
+| **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
+| **F5** | Pulido (opcional) | ⬜ |
+
+F0a (solución, 12 proyectos y arch tests) está completada. F0b y F0c, pendientes.
+
+Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
+
+Ritmo: **2-3 horas por semana**. Sin prisa. El progreso se mide en hitos, no en semanas.
+
+Coste: **0 €/mes**. Todo corre en free tiers (Container Apps, GHCR, Neon y GitHub Models).
+
+---
+
+## Stack
+
+- **.NET 10 (LTS)** · ASP.NET Core minimal APIs · Blazor Web App
+- **PostgreSQL 17 + pgvector** · EF Core 10
+- **Microsoft.Extensions.AI** con `IChatClient` sobre **GitHub Models** (gratis); cambiar de proveedor es una línea
+- **Docker Compose** para Postgres local · **OpenTelemetry** con atributos `gen_ai.*`
+- **xUnit v3 + FluentAssertions 7.x** · **NetArchTest** para la regla de dependencias
+- **GitHub Actions** → **Azure Container Apps** (OIDC, sin secretos estáticos)
+
+### Arquitectura
+
+Clean Architecture pragmática, con la regla de dependencias verificada por un test:
+
+```
+Presentation.WebApi ──► Infrastructure.Impl ──► Application.Contracts ──► Domain
+        │                        │
+        └──► Application.Impl ◄──┘
+```
+
+Si alguien mete EF Core en el dominio, el build falla. Eso es todo el truco.
+
+---
+
+## Arrancar en local
+
+Requisitos: .NET 10 SDK. Docker y una cuenta de GitHub con acceso a GitHub Models se
+necesitan en fases posteriores (F0b y F2).
+
+```bash
+dotnet build
+dotnet test
+dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi
+```
+
+La API de F0a solo expone la página mínima. `/health`, Postgres, la CLI y los evals llegan
+en sus fases.
+
+---
+
+## Estructura objetivo
+
+Las carpetas de fases posteriores (`Presentation.WebApp`, `tools/`) se crean cuando toque.
+
+```
+src/        # 1.Presentation · 2.Application · 3.Domain · 4.Infrastructure · 5.XCutting
+tests/      # Presentation · Domain · Application · Infrastructure · XCutting · Architecture
+content/    # cards/*.json · canon/*.md · evals/cases.jsonl
+tools/      # Apocrifo.Tools.Cli · Apocrifo.Tools.Evals
+docs/       # ADRs y backlog
+```
+
+---
+
+## Qué no es
+
+- No es un producto comercial ni tiene usuarios que atender.
+- No hay multijugador, cuentas, app móvil ni panel de administración.
+- No usa microservicios, Kubernetes ni colas "porque mola".
+- No contiene datos, código ni propiedad intelectual de ninguna aerolínea.
+
+---
+
+## Sobre el proyecto
+
+Proyecto personal de **Nuria**: recuperar las ganas construyendo algo que apetezca jugar, y
+practicar ingeniería .NET e IA en producción de verdad — arquitectura con reglas
+verificables, evaluación de modelos, observabilidad, coste y un historial de PRs que explique
+cada decisión.
+
+Las decisiones de arquitectura están en [`docs/adr/`](docs/adr). Las convenciones de trabajo,
+en [`AGENTS.md`](AGENTS.md).
+
+---
+
+## Licencia
+
+MIT © 2026 Nuria Antón Calle. Ver [`LICENSE`](LICENSE).

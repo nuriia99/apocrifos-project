@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\5.XCutting\Apocrifo.XCutting\Apocrifo.XCutting.csproj" />
+  </ItemGroup>
+</Project>
