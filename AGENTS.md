@@ -256,7 +256,10 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
 /docs
   adr/                                  # decisiones
   backlog.md
-/docker-compose.yml                     # Postgres 17 + pgvector
+/docker
+  postgres/init/01-enable-pgvector.sql  # extensión vector
+/docker-compose.yml                     # Postgres 17 + pgvector (5433)
+/.env.example                           # credenciales locales de ejemplo
 ```
 
 ---
@@ -436,7 +439,7 @@ parte. El progreso se mide en hitos, no en semanas.
 | Sub-hito | Sesión | Entregable |
 |---|---|---|
 | F0a | 1 | Repo `nuriia99/apocrifos-project`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `.gitignore`, solución con **12 proyectos** (7 de producción + 5 de test), **arch tests** |
-| F0b | 2 | `docker-compose.yml` con Postgres/pgvector + `/health` + OpenTelemetry + página "hola" |
+| F0b | 2 | `docker-compose.yml` con Postgres/pgvector (5433) + health check de Postgres + `/health` + OpenTelemetry + página inicial |
 | F0c | 3 | `ci.yml` en verde, `cd.yml` a Azure (GHCR + Container Apps + OIDC), branch protection, ADRs 0001-0003 |
 
 **DoD:** `docker compose up -d` + `dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi`
@@ -558,8 +561,10 @@ Si una regla de SOLID te obliga a crear tres clases vacías para diez líneas de
 dotnet build
 dotnet test
 dotnet format --verify-no-changes
-docker compose up -d                                                  # Postgres + pgvector
-dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi  # API
+docker compose up -d                                                  # Postgres 5433 + pgvector
+docker compose down                                                   # parar Postgres
+curl http://localhost:5080/health                                     # health check
+dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi  # API en 5080
 dotnet run --project tools/Apocrifo.Tools.Cli                        # jugar sin web (F1a)
 dotnet run --project tools/Apocrifo.Tools.Cli -- ingest              # reindexar el canon (F3)
 dotnet run --project tools/Apocrifo.Tools.Evals                      # evaluaciones (F4)
@@ -595,6 +600,7 @@ gh pr checks                                                          # estado d
 | **Límites del free tier** (peticiones/día, errores 429) | Caché de respuestas en evals, backoff con reintento y proveedor de reserva por configuración |
 | Coste descontrolado | Todo en free tier con scale-to-zero. Alertas de presupuesto en el portal. Si algo deja de ser gratis, se sustituye: el código no depende del proveedor |
 | Imagen pública en GHCR | No contiene secretos: toda la configuración entra por variables de entorno del contenedor |
+| Docker no arranca en local (WSL2 sin distribuciones) | Comprobar `wsl -l -v`; instalar WSL2 o usar un Postgres local y ajustar `ConnectionStrings:Default` |
 | Perder una sesión por configuración | Si algo no va en 20 min, se para y se pregunta. Nada de tardes de yak-shaving |
 | PRs gigantes imposibles de revisar | < 250 líneas, un asunto, revisable en 20 min |
 | Evals inestables | Máximo de aserciones deterministas; judge solo donde no hay otra |

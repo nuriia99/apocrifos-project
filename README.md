@@ -70,14 +70,16 @@ calidad baja.
 
 | Fase | Qué añade | Estado |
 |---|---|---|
-| **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | 🟨 F0a |
+| **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | 🟨 F0b |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ⬜ |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
-F0a (solución, 12 proyectos y arch tests) está completada. F0b y F0c, pendientes.
+F0a (solución, 12 proyectos y arch tests) está completada. F0b (Postgres, `/health`,
+OpenTelemetry y página inicial) está implementada; falta validar el contenedor en un
+entorno con WSL2. F0c, pendiente.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -112,17 +114,29 @@ Si alguien mete EF Core en el dominio, el build falla. Eso es todo el truco.
 
 ## Arrancar en local
 
-Requisitos: .NET 10 SDK. Docker y una cuenta de GitHub con acceso a GitHub Models se
-necesitan en fases posteriores (F0b y F2).
+Requisitos: .NET 10 SDK y Docker (en Windows, Docker Desktop con WSL2).
+
+```bash
+docker compose up -d
+dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi
+```
+
+Abre http://localhost:5080. La página inicial enlaza con `/health`, que comprueba Postgres.
+Postgres escucha en `localhost:5433` para no chocar con un 5432 local; las credenciales por
+defecto están en `.env.example`.
+
+Para que la API use esa base de datos en local:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=apocrifo;Username=apocrifo;Password=apocrifo_dev" --project src/1.Presentation/Apocrifo.Presentation.WebApi
+```
 
 ```bash
 dotnet build
 dotnet test
-dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi
 ```
 
-La API de F0a solo expone la página mínima. `/health`, Postgres, la CLI y los evals llegan
-en sus fases.
+En `Development`, OpenTelemetry exporta trazas y métricas a consola.
 
 ---
 
@@ -135,6 +149,7 @@ src/        # 1.Presentation · 2.Application · 3.Domain · 4.Infrastructure ·
 tests/      # Presentation · Domain · Application · Infrastructure · XCutting · Architecture
 content/    # cards/*.json · canon/*.md · evals/cases.jsonl
 tools/      # Apocrifo.Tools.Cli · Apocrifo.Tools.Evals
+docker/     # init de Postgres (pgvector)
 docs/       # ADRs y backlog
 ```
 
