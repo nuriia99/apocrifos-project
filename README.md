@@ -13,6 +13,8 @@ el motor **dispone**.
 
 Repositorio: [nuriia99/apocrifos-project](https://github.com/nuriia99/apocrifos-project).
 
+[![ci](https://github.com/nuriia99/apocrifos-project/actions/workflows/ci.yml/badge.svg)](https://github.com/nuriia99/apocrifos-project/actions/workflows/ci.yml)
+
 ---
 
 ## La premisa
@@ -70,16 +72,16 @@ calidad baja.
 
 | Fase | Qué añade | Estado |
 |---|---|---|
-| **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | 🟨 F0b |
+| **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | 🟨 F0c |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ⬜ |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
-F0a (solución, 12 proyectos y arch tests) está completada. F0b (Postgres, `/health`,
-OpenTelemetry y página inicial) está implementada; falta validar el contenedor en un
-entorno con WSL2. F0c, pendiente.
+F0a (solución, 12 proyectos y arch tests) y F0b (Postgres, `/health`, OpenTelemetry y
+página inicial) están completadas. F0c-1 (CI + Dockerfile) está implementada; F0c-2
+(CD/Azure) y F0c-3 (ADRs + required check) pendientes.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -137,6 +139,20 @@ dotnet test
 ```
 
 En `Development`, OpenTelemetry exporta trazas y métricas a consola.
+
+---
+
+## Docker
+
+```bash
+docker build -t apocrifo-webapi .
+docker run --rm -p 8080:8080 \
+  -e ConnectionStrings__Default="Host=host.docker.internal;Port=5433;Database=apocrifo;Username=apocrifo;Password=apocrifo_dev" \
+  apocrifo-webapi
+```
+
+En Docker Desktop, `host.docker.internal` apunta al host. La imagen escucha en 8080.
+CI (`.github/workflows/ci.yml`) ejecuta build, tests, formato y `docker build` en cada PR.
 
 ---
 

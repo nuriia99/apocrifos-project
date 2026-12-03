@@ -435,7 +435,7 @@ semanas; si se acerca, se recorta alcance, no plazo.
 **Regla de la sesión:** cada sesión de 2-3 h produce **un PR**. Si la tarea no cabe, se
 parte. El progreso se mide en hitos, no en semanas.
 
-### F0 — Esqueleto y cauce · 3 semanas (7-8 h)
+### F0 — Esqueleto y cauce · 3-5 semanas
 
 **Objetivo: que el camino esté limpio antes de que haya juego.**
 
@@ -443,10 +443,12 @@ parte. El progreso se mide en hitos, no en semanas.
 |---|---|---|
 | F0a | 1 | Repo `nuriia99/apocrifos-project`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `.gitignore`, solución con **12 proyectos** (7 de producción + 5 de test), **arch tests** |
 | F0b | 2 | `docker-compose.yml` con Postgres/pgvector (5433) + health check de Postgres + `/health` + OpenTelemetry + página inicial |
-| F0c | 3 | `ci.yml` en verde, `cd.yml` a Azure (GHCR + Container Apps + OIDC), branch protection, ADRs 0001-0003 |
+| F0c-1 | 3 | `ci.yml` + `Dockerfile` + `.dockerignore`; build, tests, formato y `docker build` en CI |
+| F0c-2 | 4 | `cd.yml` a Azure (GHCR + Container Apps + OIDC) |
+| F0c-3 | 5 | ADRs 0001-0003 + required check `ci` |
 
 **DoD:** `docker compose up -d` + `dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi`
-levantan todo; el PR de F0 está mergeado; la URL de dev responde `/health`; `main` protegida.
+levantan todo; los PRs de F0 están mergeados; la URL de dev responde `/health`; `main` protegida.
 
 ### F1 — Dominio, motor y contenido · 6 semanas
 
@@ -630,6 +632,7 @@ gh pr checks                                                          # estado d
 | Orquestación local | Docker Compose; sin Aspire |
 | Herramientas | `Apocrifo.Tools.Cli` y `Apocrifo.Tools.Evals` |
 | Presentación | Controllers MVC + Razor views; composición en `Extensions/` |
+| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, sin force push ni borrado |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
