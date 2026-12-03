@@ -91,7 +91,7 @@ Coste: **0 €/mes**. Todo corre en free tiers (Container Apps, GHCR, Neon y Git
 
 ## Stack
 
-- **.NET 10 (LTS)** · ASP.NET Core minimal APIs · Blazor Web App
+- **.NET 10 (LTS)** · ASP.NET Core MVC controllers · Blazor Web App
 - **PostgreSQL 17 + pgvector** · EF Core 10
 - **Microsoft.Extensions.AI** con `IChatClient` sobre **GitHub Models** (gratis); cambiar de proveedor es una línea
 - **Docker Compose** para Postgres local · **OpenTelemetry** con atributos `gen_ai.*`

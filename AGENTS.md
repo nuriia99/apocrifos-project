@@ -11,7 +11,7 @@
 | Campo | Valor |
 |---|---|
 | Fase actual | **F0 — Esqueleto y cauce** (sin empezar) |
-| Última actualización | 2026-12-01 |
+| Última actualización | 2026-12-03 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
 | CI/CD | GitHub Actions |
@@ -126,7 +126,7 @@ Presentation.WebApi ──► Infrastructure.Impl ──► Application.Contract
 - `Application.Impl`: casos de uso. Depende de `Domain` y `Application.Contracts`.
 - `Infrastructure.Impl`: EF Core, pgvector, `IChatClient`, repos, ficheros. Implementa puertos.
 - `Presentation.Contracts`: DTOs HTTP. Sin lógica.
-- `Presentation.WebApi`: minimal endpoints y **composition root** (el único sitio que conoce todo).
+- `Presentation.WebApi`: controllers MVC y **composition root** (el único sitio que conoce todo).
 - `Presentation.WebApp`: Blazor. Habla con `WebApi` y usa `Presentation.Contracts`, no toca la base de datos.
 - `XCutting`: `OperationResult`, errores y helpers transversales. No depende de nadie.
 
@@ -148,7 +148,7 @@ Ver §9. Ni la IA ni la humana hacen push a `main`. Nunca.
 | Capa | Decisión | Notas |
 |---|---|---|
 | Runtime | **.NET 10 (LTS)** | `global.json` fijado en 10.0.404. .NET 11 se revisa al final |
-| Web framework | **ASP.NET Core 10**, minimal APIs + `TypedResults` | OpenAPI nativo + Scalar UI |
+| Web framework | **ASP.NET Core 10**, MVC controllers + `[ApiController]` | OpenAPI nativo + Scalar UI |
 | UI | **Blazor Web App** (interactive server) | Todo en C#. Fallback: Razor Pages + htmx |
 | Orquestación local | **Docker Compose** | Postgres 17 + pgvector; sin Aspire |
 | Datos | **PostgreSQL 17 + pgvector** | Contenedor local; **Neon free** en dev y prod (0,5 GB) |
@@ -228,7 +228,10 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
 /src
   1.Presentation/
     Apocrifo.Presentation.Contracts/    # DTOs HTTP
-    Apocrifo.Presentation.WebApi/       # endpoints + composition root
+    Apocrifo.Presentation.WebApi/       # controllers + composition root
+      Controllers/
+      Views/
+      Extensions/
     Apocrifo.Presentation.WebApp/       # Blazor (F1d)
   2.Application/
     Apocrifo.Application.Contracts/     # puertos + DTOs de aplicación
@@ -244,7 +247,7 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
   Apocrifo.Application.Tests/
   Apocrifo.Infrastructure.Tests/        # solo clases testables, sin integración
   Apocrifo.XCutting.Tests/
-  Apocrifo.Presentation.Tests/          # mapeo y validación HTTP (F1c)
+  Apocrifo.Presentation.Tests/          # controllers y vistas (creado en F0b)
   Apocrifo.Architecture.Tests/          # la regla de dependencias
 /content
   cards/*.json                          # 20 cartas
@@ -451,7 +454,7 @@ levantan todo; el PR de F0 está mergeado; la URL de dev responde `/health`; `ma
 |---|---|---|
 | F1a | 1-2 | `Apocrifo.Domain` + `Apocrifo.Application.Impl` (`StartSession`, `PlayChoice`), tests de invariantes y **`Apocrifo.Tools.Cli play` con 5 cartas** ← *primer momento "esto es un juego"* |
 | F1b | 3 | `Apocrifo.Infrastructure.Impl`: EF Core, migraciones, repositorio de sesiones; tests unitarios de clases testables (sin integración) |
-| F1c | 4 | `Apocrifo.Presentation.WebApi`: endpoints de sesión y acción + `Apocrifo.Presentation.Tests` con tests unitarios de mapeo/validación (sin integración) |
+| F1c | 4 | `Apocrifo.Presentation.WebApi`: controllers de sesión y acción + tests unitarios en `Apocrifo.Presentation.Tests` (ya creado) |
 | F1d | 5 | `Apocrifo.Presentation.WebApp`: UI Blazor jugable con opciones y log |
 | F1e | 6 | Las **20 cartas** + `content/canon/*.md` con la lore |
 
@@ -536,6 +539,9 @@ La baseline solo se actualiza con aprobación humana explícita en el PR.
 - Excepciones solo para lo excepcional; `OperationResult`/`OperationResult<T>` para fallos esperados.
 - Sin `null` en el dominio: valores por defecto explícitos o `Option`-style.
 - Sin abstracciones preventivas: la interfaz aparece con la segunda implementación.
+- Presentación con controllers MVC, no minimal APIs; controllers finos y `OperationResult` traducido a `ProblemDetails` en un filtro global.
+- Composición del host en `Extensions/`, un archivo por responsabilidad; `Program.cs` solo compone.
+- HTML en Razor views o archivos estáticos, nunca en C#.
 - Tests con xUnit + FluentAssertions 7.x; sin tests de integración.
 - Commits: `feat(domain): ...`, `fix(master): ...`, `docs(adr): ...`.
 - Un ADR por decisión que alguien pueda cuestionar en 6 meses.
@@ -623,6 +629,7 @@ gh pr checks                                                          # estado d
 | Errores | `OperationResult` en `Apocrifo.XCutting` |
 | Orquestación local | Docker Compose; sin Aspire |
 | Herramientas | `Apocrifo.Tools.Cli` y `Apocrifo.Tools.Evals` |
+| Presentación | Controllers MVC + Razor views; composición en `Extensions/` |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
