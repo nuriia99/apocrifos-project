@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F0 — Esqueleto y cauce** (sin empezar) |
+| Fase actual | **F0 completada** → siguiente: F1 |
 | Última actualización | 2026-12-03 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
@@ -634,11 +634,12 @@ gh pr checks                                                          # estado d
 | Orquestación local | Docker Compose; sin Aspire |
 | Herramientas | `Apocrifo.Tools.Cli` y `Apocrifo.Tools.Evals` |
 | Presentación | Controllers MVC + Razor views; composición en `Extensions/` |
-| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, sin force push ni borrado |
+| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, `ci` required, sin force push ni borrado |
 | Región dev | North Europe; West Europe rechazó Log Analytics para cuentas nuevas |
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR + OIDC a Container Apps |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
