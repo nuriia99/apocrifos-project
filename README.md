@@ -81,8 +81,7 @@ calidad baja.
 
 F0a (solución, 12 proyectos y arch tests) y F0b (Postgres, `/health`, OpenTelemetry y
 página inicial) están completadas. F0c-1 (CI), F0c-2a (Azure + OIDC) y F0c-2b (CD) están
-implementadas; el primer despliegue queda pendiente de merge y F0c-3 (ADRs + required
-check) sigue pendiente.
+implementadas y desplegadas; F0c-3 (ADRs + required check) sigue pendiente.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -158,6 +157,9 @@ CI (`.github/workflows/ci.yml`) ejecuta build, tests, formato y `docker build` e
 ---
 
 ## Despliegue
+
+Dev: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io —
+`/health` responde `200 Degraded` hasta configurar Neon.
 
 La infraestructura de Azure, el OIDC y el primer despliegue están documentados en
 [`docs/deploy.md`](docs/deploy.md).
