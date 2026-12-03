@@ -80,8 +80,8 @@ calidad baja.
 | **F5** | Pulido (opcional) | ⬜ |
 
 F0a (solución, 12 proyectos y arch tests) y F0b (Postgres, `/health`, OpenTelemetry y
-página inicial) están completadas. F0c-1 (CI + Dockerfile) está implementada; F0c-2
-(CD/Azure) y F0c-3 (ADRs + required check) pendientes.
+página inicial) están completadas. F0c-1 (CI + Dockerfile) y F0c-2a (Azure + OIDC) están
+implementadas; F0c-2b (CD/Azure) y F0c-3 (ADRs + required check) pendientes.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -156,6 +156,13 @@ CI (`.github/workflows/ci.yml`) ejecuta build, tests, formato y `docker build` e
 
 ---
 
+## Despliegue
+
+La infraestructura de Azure, el OIDC y el primer despliegue están documentados en
+[`docs/deploy.md`](docs/deploy.md).
+
+---
+
 ## Estructura objetivo
 
 Las carpetas de fases posteriores (`Presentation.WebApp`, `tools/`) se crean cuando toque.
@@ -166,7 +173,7 @@ tests/      # Presentation · Domain · Application · Infrastructure · XCuttin
 content/    # cards/*.json · canon/*.md · evals/cases.jsonl
 tools/      # Apocrifo.Tools.Cli · Apocrifo.Tools.Evals
 docker/     # init de Postgres (pgvector)
-docs/       # ADRs y backlog
+docs/       # ADRs, backlog y despliegue
 ```
 
 ---
