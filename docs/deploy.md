@@ -152,8 +152,12 @@ Container Apps; el plan es público.
 
 ## 7. Primer despliegue (F0c-2b)
 
-El workflow `cd.yml` se dispara cuando `ci` termina en verde en `main`. Construye y sube
-la imagen y actualiza/crea la container app:
+El workflow [`.github/workflows/cd.yml`](../.github/workflows/cd.yml) se dispara cuando `ci`
+termina en verde en `main`. Construye y sube la imagen, intenta poner el paquete GHCR
+público y actualiza/crea la container app. También se puede relanzar a mano desde
+Actions → `cd` → Run workflow.
+
+Comandos equivalentes para hacerlo a mano:
 
 ```bash
 az containerapp up \

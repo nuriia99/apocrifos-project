@@ -638,6 +638,7 @@ gh pr checks                                                          # estado d
 | Región dev | North Europe; West Europe rechazó Log Analytics para cuentas nuevas |
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
+| CD | `workflow_run` de `ci` en `main` + GHCR + OIDC a Container Apps |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |

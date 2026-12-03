@@ -80,8 +80,9 @@ calidad baja.
 | **F5** | Pulido (opcional) | ⬜ |
 
 F0a (solución, 12 proyectos y arch tests) y F0b (Postgres, `/health`, OpenTelemetry y
-página inicial) están completadas. F0c-1 (CI + Dockerfile) y F0c-2a (Azure + OIDC) están
-implementadas; F0c-2b (CD/Azure) y F0c-3 (ADRs + required check) pendientes.
+página inicial) están completadas. F0c-1 (CI), F0c-2a (Azure + OIDC) y F0c-2b (CD) están
+implementadas; el primer despliegue queda pendiente de merge y F0c-3 (ADRs + required
+check) sigue pendiente.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
