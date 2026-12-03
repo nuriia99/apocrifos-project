@@ -86,6 +86,12 @@ az ad app federated-credential create \
   }'
 ```
 
+> GitHub puede presentar un subject **inmutable** con IDs:
+> `repo:<owner>@<owner-id>/<repo>@<repo-id>:ref:refs/heads/main`.
+> Si Azure devuelve `AADSTS700213`, añade una federated credential con el subject exacto
+> que aparezca en el error. El subject sin IDs sigue funcionando en repos sin IDs
+> inmutables.
+
 El subject está limitado a la rama `main`: un PR no puede desplegar.
 
 ## 4. Permiso del service principal
@@ -201,6 +207,21 @@ az containerapp update \
   --resource-group rg-apocrifo-dev \
   --set-env-vars ConnectionStrings__Default=secretref:connectionstrings-default
 ```
+
+## Estado actual
+
+- App: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
+- `/health`: `200 Degraded` hasta configurar Neon.
+- `min-replicas: 0`, `max-replicas: 1`.
+
+## Troubleshooting
+
+- **`AADSTS700213`**: el subject OIDC no coincide. Copia el subject exacto del error y
+  crea una federated credential con él.
+- **`MissingSubscription` en `az role assignment`**: usa el bloque `az rest` de la
+  sección 4.
+- **Container App no arranca la imagen**: comprueba que el paquete GHCR es público o
+  configura registry credentials y relanza `cd`.
 
 ## Coste
 
