@@ -259,6 +259,7 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
 /docs
   adr/                                  # decisiones
   backlog.md
+  deploy.md                             # Azure, OIDC y despliegue
 /docker
   postgres/init/01-enable-pgvector.sql  # extensión vector
 /docker-compose.yml                     # Postgres 17 + pgvector (5433)
@@ -435,7 +436,7 @@ semanas; si se acerca, se recorta alcance, no plazo.
 **Regla de la sesión:** cada sesión de 2-3 h produce **un PR**. Si la tarea no cabe, se
 parte. El progreso se mide en hitos, no en semanas.
 
-### F0 — Esqueleto y cauce · 3-5 semanas
+### F0 — Esqueleto y cauce · 3-6 semanas
 
 **Objetivo: que el camino esté limpio antes de que haya juego.**
 
@@ -444,8 +445,9 @@ parte. El progreso se mide en hitos, no en semanas.
 | F0a | 1 | Repo `nuriia99/apocrifos-project`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `.gitattributes`, `.gitignore`, solución con **12 proyectos** (7 de producción + 5 de test), **arch tests** |
 | F0b | 2 | `docker-compose.yml` con Postgres/pgvector (5433) + health check de Postgres + `/health` + OpenTelemetry + página inicial |
 | F0c-1 | 3 | `ci.yml` + `Dockerfile` + `.dockerignore`; build, tests, formato y `docker build` en CI |
-| F0c-2 | 4 | `cd.yml` a Azure (GHCR + Container Apps + OIDC) |
-| F0c-3 | 5 | ADRs 0001-0003 + required check `ci` |
+| F0c-2a | 4 | Azure infra + OIDC + secrets/vars + `docs/deploy.md` |
+| F0c-2b | 5 | `cd.yml` a Azure (GHCR + Container Apps + OIDC) + primer despliegue |
+| F0c-3 | 6 | ADRs 0001-0003 + required check `ci` |
 
 **DoD:** `docker compose up -d` + `dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi`
 levantan todo; los PRs de F0 están mergeados; la URL de dev responde `/health`; `main` protegida.
@@ -633,6 +635,9 @@ gh pr checks                                                          # estado d
 | Herramientas | `Apocrifo.Tools.Cli` y `Apocrifo.Tools.Evals` |
 | Presentación | Controllers MVC + Razor views; composición en `Extensions/` |
 | Protección de main | PR obligatoria, 0 approvals, admins sin bypass, sin force push ni borrado |
+| Región dev | North Europe; West Europe rechazó Log Analytics para cuentas nuevas |
+| OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
+| Logs dev | Log Analytics free (5 GB/mes) |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
