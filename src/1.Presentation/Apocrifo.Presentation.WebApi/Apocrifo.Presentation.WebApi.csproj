@@ -1,4 +1,15 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>c126f6a2-7f13-42f7-b46b-a430a09a3ea0</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Exporter.Console" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Apocrifo.Presentation.Contracts\Apocrifo.Presentation.Contracts.csproj" />
     <ProjectReference Include="..\..\2.Application\Apocrifo.Application.Impl\Apocrifo.Application.Impl.csproj" />
