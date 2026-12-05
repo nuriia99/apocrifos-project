@@ -1,0 +1,17 @@
+namespace Apocrifo.Domain;
+
+public static class ErrorCodes
+{
+    public const string CardNotFound = "card_not_found";
+    public const string CardInvalid = "card_invalid";
+    public const string ChoiceNotFound = "choice_not_found";
+    public const string ChoiceLocked = "choice_locked";
+    public const string InvalidRequirement = "invalid_requirement";
+    public const string InvalidPath = "invalid_path";
+    public const string InvalidOperation = "invalid_operation";
+    public const string InvalidValue = "invalid_value";
+    public const string InvariantViolated = "invariant_violated";
+    public const string UnsupportedOperation = "unsupported_operation";
+    public const string TooManyChanges = "too_many_changes";
+    public const string SessionNotFound = "session_not_found";
+}

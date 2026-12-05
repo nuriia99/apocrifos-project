@@ -73,15 +73,14 @@ calidad baja.
 | Fase | Qué añade | Estado |
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
-| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ⬜ |
+| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1a |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
-**F0 completada** (F0a-F0c): solución, Postgres local, `/health`, OpenTelemetry, CI, CD,
-Azure, OIDC, ADRs y `ci` como required check. Siguiente: F1a (dominio, motor y CLI con 5
-cartas).
+**F0 completada** (F0a-F0c). **F1a-1** implementada: `OperationResult`, dominio, motor de
+cartas y casos de uso con tests. Siguiente: F1a-2 (CLI jugable con 5 cartas).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
