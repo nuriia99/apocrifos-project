@@ -286,9 +286,13 @@ public sealed record Card(
     string Title,
     string Body,
     IReadOnlyList<Choice> Choices,
-    IReadOnlyList<StateChange> Effects);
+    IReadOnlyList<StateChange>? Effects);
 
-public sealed record Choice(string Id, string Text, string? Requires);
+public sealed record Choice(
+    string Id,
+    string Text,
+    string? Requires,
+    IReadOnlyList<StateChange>? Effects);
 
 public sealed record StateChange(string Op, string Path, JsonElement Value);
 //  Op: "set" | "inc" | "add" | "remove" | "move"
@@ -310,12 +314,27 @@ public sealed record StateChange(string Op, string Path, JsonElement Value);
   "title": "El sello de cera",
   "body": "La puerta del Archivo Menor está sellada con cera roja. Sabes lo que hay detrás: los folios que el Canon no reconoce. La cera sigue blanda. Alguien ha estado aquí hace poco.",
   "choices": [
-    { "id": "a", "text": "Romper el sello.", "requires": null },
-    { "id": "b", "text": "Buscar la llave del prefecto.", "requires": "flag:llave_prefecto" },
-    { "id": "c", "text": "Volver antes de que te vean.", "requires": null }
+    {
+      "id": "a",
+      "text": "Romper el sello.",
+      "requires": null,
+      "effects": [{ "op": "set", "path": "scene", "value": "acto1-04" }]
+    },
+    {
+      "id": "b",
+      "text": "Buscar la llave del prefecto.",
+      "requires": "flag:llave_prefecto",
+      "effects": [{ "op": "set", "path": "scene", "value": "acto1-05" }]
+    },
+    {
+      "id": "c",
+      "text": "Volver antes de que te vean.",
+      "requires": null,
+      "effects": [{ "op": "set", "path": "scene", "value": "acto1-04" }]
+    }
   ],
   "effects": [
-    { "op": "set", "path": "scene", "value": "acto1-04" }
+    { "op": "add", "path": "flags.sello_visto", "value": true }
   ]
 }
 ```
@@ -324,6 +343,10 @@ Reglas de contenido:
 
 - `body` ≤ 400 caracteres. Nada de párrafos de novela.
 - 2-4 opciones por carta. Siempre al menos una opción sin requisito.
+- Los `effects` de la carta se aplican siempre; los de la elección, después. El total no
+  puede superar 5 cambios por turno.
+- `requires` soporta `flag:` e `item:` en F1a; `stat:` y expresiones quedan para después.
+- `move` queda reservado para cuando haya inventario real; F1a no lo usa.
 - Los `effects` son deterministas. Lo que narra el Máster **no** cambia el estado.
 - Los textos van en español; los `id` en ASCII y kebab-case.
 
@@ -362,7 +385,7 @@ Validación (en `Apocrifo.Domain`, no en el prompt):
 2. `path` debe existir y ser escribible.
 3. `op` permitido para ese `path`.
 4. Invariantes (`stats.fatiga >= 0`, no usar objeto no poseído, etc.).
-5. Máximo 5 cambios por turno.
+5. Máximo 5 cambios por turno, sumando carta y elección.
 
 Temperatura 0.2-0.4. Presupuesto: **máx. 1.500 tokens de salida** por turno.
 Structured outputs del proveedor antes que "por favor, responde en JSON".
@@ -640,6 +663,9 @@ gh pr checks                                                          # estado d
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR + OIDC a Container Apps |
 | ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier |
+| Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
+| Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
+| move | Reservado para inventario real; F1a no lo usa |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
