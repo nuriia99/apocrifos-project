@@ -1,0 +1,25 @@
+{
+  "id": "acto1-05",
+  "act": 1,
+  "type": "ending",
+  "title": "Lo que queda escrito",
+  "body": "El Canon se cierra con un suspiro de papel. La mujer ya no está. En la primera página queda una línea nueva, escrita con tu letra. No sabes si la escribiste tú. Amanece sobre Véspera, y el mundo sigue siendo lo que está escrito.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Aceptar lo que has escrito.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_aceptado", "value": true }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Arrancar la última página.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_arrancado", "value": true }
+      ]
+    }
+  ]
+}

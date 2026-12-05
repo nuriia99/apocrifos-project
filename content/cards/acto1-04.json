@@ -1,0 +1,38 @@
+{
+  "id": "acto1-04",
+  "act": 1,
+  "type": "scene",
+  "title": "El precio de recordar",
+  "body": "La mujer señala la página en blanco. «Escribir tiene un precio», dice. El Canon espera. Tu mano tiembla; la tinta ya está en la pluma.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Escribir tu nombre.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.nombre_escrito", "value": true },
+        { "op": "inc", "path": "stats.fatiga", "value": 2 },
+        { "op": "set", "path": "scene", "value": "acto1-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Tachar una línea del Canon.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.linea_tachada", "value": true },
+        { "op": "inc", "path": "stats.fatiga", "value": 1 },
+        { "op": "set", "path": "scene", "value": "acto1-05" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Cerrar el Canon y no escribir nada.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.canon_cerrado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-05" }
+      ]
+    }
+  ]
+}

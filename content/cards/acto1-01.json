@@ -1,0 +1,36 @@
+{
+  "id": "acto1-01",
+  "act": 1,
+  "type": "scene",
+  "title": "El tachón",
+  "body": "Despiertas con tinta en los dedos y el Canon abierto en la mesa. Alguien ha tachado una línea mientras dormías. La tinta aún brilla. En el margen, tu propia letra dice: «no lo recuerdes».",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Leer el margen hasta el final.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.margen_leido", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-02" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Pedir la llave al archivero.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "inventory.llave_prefecto", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-02" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Cerrar el Canon y salir.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.salida_rapida", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-02" }
+      ]
+    }
+  ]
+}

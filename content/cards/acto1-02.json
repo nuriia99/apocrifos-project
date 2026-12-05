@@ -1,0 +1,36 @@
+{
+  "id": "acto1-02",
+  "act": 1,
+  "type": "scene",
+  "title": "El Archivo Menor",
+  "body": "La puerta del Archivo Menor está sellada con cera roja. Detrás quedan los folios que el Canon no reconoce. La cera sigue blanda. Alguien ha estado aquí hace poco.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Romper el sello.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.sello_roto", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-03" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Abrir con la llave del prefecto.",
+      "requires": "item:llave_prefecto",
+      "effects": [
+        { "op": "add", "path": "flags.sello_abierto", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-03" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Volver antes de que te vean.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.retirada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-03" }
+      ]
+    }
+  ]
+}
