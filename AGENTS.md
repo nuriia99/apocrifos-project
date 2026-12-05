@@ -666,6 +666,7 @@ gh pr checks                                                          # estado d
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
+| CLI | `Apocrifo.Tools.Cli play` con 5 cartas; motor determinista, sin LLM |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |

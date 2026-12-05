@@ -1,0 +1,36 @@
+{
+  "id": "acto1-03",
+  "act": 1,
+  "type": "scene",
+  "title": "La mujer sin línea",
+  "body": "Una mujer espera entre los estantes. No aparece en ninguna página del Canon, pero te mira como si te conociera. «Llegas tarde», dice. Su voz suena a una frase que ya escribiste.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Preguntarle su nombre.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.nombre_preguntado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-04" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Mostrarle el tachón del margen.",
+      "requires": "flag:margen_leido",
+      "effects": [
+        { "op": "add", "path": "flags.tachon_mostrado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-04" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Retroceder sin responder.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.retrocedido", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-04" }
+      ]
+    }
+  ]
+}
