@@ -73,14 +73,15 @@ calidad baja.
 | Fase | Qué añade | Estado |
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
-| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1b |
+| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1c |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
 **F0 completada** (F0a-F0c). **F1a completada**: dominio, motor, CLI jugable y 5 cartas.
-Siguiente: F1b (EF Core, migraciones y persistencia de sesiones).
+**F1b completada**: EF Core, migración `InitialSessions`, tabla `sessions` con `state` en
+`jsonb` y repositorio EF. Siguiente: F1c (controllers de sesión y acción).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -119,6 +120,9 @@ Requisitos: .NET 10 SDK y Docker (en Windows, Docker Desktop con WSL2).
 
 ```bash
 docker compose up -d
+ASPNETCORE_ENVIRONMENT=Development dotnet ef database update \
+  --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl \
+  --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi
 dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi
 ```
 
@@ -138,6 +142,10 @@ dotnet test
 ```
 
 En `Development`, OpenTelemetry exporta trazas y métricas a consola.
+
+La persistencia usa EF Core 10 + Npgsql. La API usa la tabla `sessions` (`id`, `state`
+`jsonb`, `updated_at`) cuando hay `ConnectionStrings:Default`; si no, cae a memoria para
+poder arrancar sin base de datos.
 
 ---
 

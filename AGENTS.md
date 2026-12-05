@@ -597,6 +597,7 @@ dotnet format --verify-no-changes
 docker compose up -d                                                  # Postgres 5433 + pgvector
 docker compose down                                                   # parar Postgres
 curl http://localhost:5080/health                                     # health check
+ASPNETCORE_ENVIRONMENT=Development dotnet ef database update --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi
 dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi  # API en 5080
 dotnet run --project tools/Apocrifo.Tools.Cli                        # jugar sin web (F1a)
 dotnet run --project tools/Apocrifo.Tools.Cli -- ingest              # reindexar el canon (F3)
@@ -667,6 +668,7 @@ gh pr checks                                                          # estado d
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
 | CLI | `Apocrifo.Tools.Cli play` con 5 cartas; motor determinista, sin LLM |
+| Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migración `InitialSessions` |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
