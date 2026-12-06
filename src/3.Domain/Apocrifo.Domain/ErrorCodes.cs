@@ -14,4 +14,5 @@ public static class ErrorCodes
     public const string UnsupportedOperation = "unsupported_operation";
     public const string TooManyChanges = "too_many_changes";
     public const string SessionNotFound = "session_not_found";
+    public const string InvalidState = "invalid_state";
 }
