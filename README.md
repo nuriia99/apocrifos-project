@@ -73,7 +73,7 @@ calidad baja.
 | Fase | Qué añade | Estado |
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
-| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1c |
+| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1d |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
@@ -190,6 +190,7 @@ La infraestructura de Azure, el OIDC y el primer despliegue están documentados 
 ## Seguridad
 
 - Postgres local atado a `127.0.0.1`, no a todas las interfaces.
+- Sesión con token de 256 bits en cookie `HttpOnly`/`SameSite=Strict`; hash SHA-256 en BD; CSRF y rate limiting.
 - Dependabot semanal para NuGet, GitHub Actions y Docker.
 - Actions fijadas por SHA.
 - Cabeceras de seguridad y HSTS en `WebApi`.
