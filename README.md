@@ -73,7 +73,7 @@ calidad baja.
 | Fase | Qué añade | Estado |
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
-| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1d |
+| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1e |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
@@ -186,8 +186,7 @@ CI (`.github/workflows/ci.yml`) ejecuta build, tests, formato y `docker build` e
 API dev: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io —
 `/health` responde `200 Degraded` hasta configurar Neon.
 
-WebApp dev: `ca-apocrifo-web-dev`. Se crea en el primer `cd` de F1d-2; el FQDN aparece en
-el job de despliegue y en el step summary.
+WebApp dev: https://ca-apocrifo-web-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 
 La infraestructura de Azure, el OIDC y el primer despliegue están documentados en
 [`docs/deploy.md`](docs/deploy.md).

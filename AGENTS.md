@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F1d-2 preparada** (deploy WebApp) → siguiente: F1e (20 cartas y canon) |
+| Fase actual | **F1d-2 completada** (WebApp en ACA) → siguiente: F1e (20 cartas y canon) |
 | Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
