@@ -10,12 +10,12 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F1d-1 completada** (UI local) → siguiente: F1d-2 (deploy WebApp) |
+| Fase actual | **F1d-2 preparada** (deploy WebApp) → siguiente: F1e (20 cartas y canon) |
 | Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
 | CI/CD | GitHub Actions |
-| Hosting | Azure Container Apps (`dev`, free tier) + GHCR público + Neon free |
+| Hosting | Azure Container Apps (`dev`, free tier): API y WebApp + GHCR público + Neon free |
 | Runtime | ASP.NET Core sobre **.NET 10 (LTS)** |
 | Ritmo | **2-3 h/semana** (una sesión) |
 | Presupuesto | **0 €/mes** (todo en free tier, ver §5) |
@@ -667,7 +667,7 @@ gh pr checks                                                          # estado d
 | Región dev | North Europe; West Europe rechazó Log Analytics para cuentas nuevas |
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
-| CD | `workflow_run` de `ci` en `main` + GHCR + OIDC a Container Apps |
+| CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
 | ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |

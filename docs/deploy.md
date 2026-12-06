@@ -10,7 +10,8 @@ OIDC desde GitHub Actions (sin secretos estáticos).
 | Resource group | `rg-apocrifo-dev` | West Europe |
 | Log Analytics | `log-apocrifo-dev` | North Europe |
 | Container Apps environment | `cae-apocrifo-dev` | North Europe |
-| Container app | `ca-apocrifo-dev` | North Europe (se crea en F0c-2b) |
+| Container app (API) | `ca-apocrifo-dev` | North Europe (se crea en F0c-2b) |
+| Container app (WebApp) | `ca-apocrifo-web-dev` | North Europe (se crea en F1d-2) |
 
 West Europe rechazó la creación de Log Analytics para esta suscripción por ser cuenta
 nueva. Por eso el workspace y el entorno están en North Europe; el resource group sigue
@@ -136,6 +137,7 @@ gh secret set AZURE_SUBSCRIPTION_ID --body "$SUBSCRIPTION_ID"
 gh variable set AZURE_RESOURCE_GROUP --body "rg-apocrifo-dev"
 gh variable set AZURE_CONTAINER_APP --body "ca-apocrifo-dev"
 gh variable set AZURE_CONTAINER_APPS_ENV --body "cae-apocrifo-dev"
+gh variable set AZURE_WEB_APP --body "ca-apocrifo-web-dev"
 ```
 
 Verificación (no muestra valores):
@@ -147,10 +149,15 @@ gh variable list
 
 ## 6. GHCR público
 
-El workflow de CD publica la imagen en `ghcr.io/nuriia99/apocrifos-project`. El paquete
-debe ser **público** para que Container Apps lo descargue sin credenciales:
+El workflow de CD publica dos imágenes:
 
-1. GitHub → Packages → `apocrifos-project` → Package settings.
+- API: `ghcr.io/nuriia99/apocrifos-project`.
+- WebApp: `ghcr.io/nuriia99/apocrifos-project-webapp`.
+
+Los dos paquetes deben ser **públicos** para que Container Apps los descargue sin
+credenciales. El workflow intenta hacerlo; si falla, hazlo a mano:
+
+1. GitHub → Packages → `apocrifos-project` y `apocrifos-project-webapp` → Package settings.
 2. Change visibility → Public.
 
 Si se prefiere mantenerlo privado, habría que configurar registry credentials en
@@ -159,9 +166,12 @@ Container Apps; el plan es público.
 ## 7. Primer despliegue (F0c-2b)
 
 El workflow [`.github/workflows/cd.yml`](../.github/workflows/cd.yml) se dispara cuando `ci`
-termina en verde en `main`. Construye y sube la imagen, intenta poner el paquete GHCR
-público y actualiza/crea la container app. También se puede relanzar a mano desde
-Actions → `cd` → Run workflow.
+termina en verde en `main`. Construye y sube las dos imágenes, intenta poner los paquetes
+GHCR públicos y crea/actualiza las dos container apps. También se puede relanzar a mano
+desde Actions → `cd` → Run workflow.
+
+La WebApp recibe `Api__BaseUrl` con el FQDN de la API; no necesita CORS porque las
+llamadas salen del servidor de Blazor. La API se despliega primero y la WebApp después.
 
 Comandos equivalentes para hacerlo a mano:
 
@@ -185,11 +195,42 @@ az containerapp update \
   --max-replicas 1
 ```
 
-FQDN:
+FQDN de la API:
 
 ```bash
 az containerapp show \
   -g rg-apocrifo-dev -n ca-apocrifo-dev \
+  --query "properties.configuration.ingress.fqdn" -o tsv
+```
+
+WebApp (equivalente manual):
+
+```bash
+API_FQDN=$(az containerapp show \
+  -g rg-apocrifo-dev -n ca-apocrifo-dev \
+  --query "properties.configuration.ingress.fqdn" -o tsv | tr -d '\r')
+
+az containerapp up \
+  --name ca-apocrifo-web-dev \
+  --resource-group rg-apocrifo-dev \
+  --environment cae-apocrifo-dev \
+  --image "ghcr.io/nuriia99/apocrifos-project-webapp:<sha>" \
+  --target-port 8080 \
+  --ingress external \
+  --env-vars "Api__BaseUrl=https://$API_FQDN"
+
+az containerapp update \
+  --name ca-apocrifo-web-dev \
+  --resource-group rg-apocrifo-dev \
+  --min-replicas 0 \
+  --max-replicas 1
+```
+
+FQDN de la WebApp:
+
+```bash
+az containerapp show \
+  -g rg-apocrifo-dev -n ca-apocrifo-web-dev \
   --query "properties.configuration.ingress.fqdn" -o tsv
 ```
 
@@ -210,9 +251,11 @@ az containerapp update \
 
 ## Estado actual
 
-- App: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
+- API: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 - `/health`: `200 Degraded` hasta configurar Neon.
-- `min-replicas: 0`, `max-replicas: 1`.
+- WebApp: se crea en el primer `cd` de F1d-2 como `ca-apocrifo-web-dev`; el FQDN aparece
+  en el job de despliegue y en el step summary.
+- `min-replicas: 0`, `max-replicas: 1` en las dos apps.
 
 ## Troubleshooting
 
@@ -222,6 +265,8 @@ az containerapp update \
   sección 4.
 - **Container App no arranca la imagen**: comprueba que el paquete GHCR es público o
   configura registry credentials y relanza `cd`.
+- **La WebApp carga pero no juega**: revisa que `Api__BaseUrl` apunte al FQDN HTTPS de la
+  API y que la API responda `/health`.
 
 ## Coste
 
