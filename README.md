@@ -124,11 +124,14 @@ ASPNETCORE_ENVIRONMENT=Development dotnet ef database update \
   --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl \
   --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi
 dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi
+# en otra terminal, la UI:
+dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApp
 ```
 
-Abre http://localhost:5080. La página inicial enlaza con `/health`, que comprueba Postgres.
-Postgres escucha en `localhost:5433` para no chocar con un 5432 local; las credenciales por
-defecto están en `.env.example`.
+La API queda en http://localhost:5080 y la WebApp en http://localhost:5075. La WebApp
+llama a la API con `Api:BaseUrl` (por defecto `http://localhost:5080`). La página de la API
+enlaza con `/health`, que comprueba Postgres. Postgres escucha en `localhost:5433` para no
+chocar con un 5432 local; las credenciales por defecto están en `.env.example`.
 
 Para que la API use esa base de datos en local:
 
@@ -144,8 +147,9 @@ dotnet test
 En `Development`, OpenTelemetry exporta trazas y métricas a consola.
 
 La persistencia usa EF Core 10 + Npgsql. La API usa la tabla `sessions` (`id`, `state`
-`jsonb`, `updated_at`) cuando hay `ConnectionStrings:Default`; si no, cae a memoria para
-poder arrancar sin base de datos.
+`jsonb`, `updated_at`, `expires_at`) cuando hay `ConnectionStrings:Default`; si no, cae a
+memoria para poder arrancar sin base de datos. La UI guarda la sesión de la API por
+circuito de Blazor Server: al recargar la página se empieza una partida nueva.
 
 ---
 

@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F1c-2 completada** → siguiente: F1d (UI Blazor) |
+| Fase actual | **F1d-1 completada** (UI local) → siguiente: F1d-2 (deploy WebApp) |
 | Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
@@ -603,6 +603,7 @@ docker compose down                                                   # parar Po
 curl http://localhost:5080/health                                     # health check
 ASPNETCORE_ENVIRONMENT=Development dotnet ef database update --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi
 dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApi  # API en 5080
+dotnet run --project src/1.Presentation/Apocrifo.Presentation.WebApp # UI en 5075
 dotnet run --project tools/Apocrifo.Tools.Cli                        # jugar sin web (F1a)
 dotnet run --project tools/Apocrifo.Tools.Cli -- ingest              # reindexar el canon (F3)
 dotnet run --project tools/Apocrifo.Tools.Evals                      # evaluaciones (F4)
@@ -667,7 +668,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |

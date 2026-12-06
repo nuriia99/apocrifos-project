@@ -1,0 +1,114 @@
+﻿@page "/"
+@inject GameSessionState Game
+
+<PageTitle>Apócrifo</PageTitle>
+
+<section class="game">
+    <header class="game-header">
+        <p class="eyebrow">Una aventura por cartas</p>
+        <h1>Apócrifo</h1>
+        <p class="lede">Elige una opción. El mundo responde.</p>
+    </header>
+
+    @if (Game.Error is not null)
+    {
+        <div class="alert" role="alert">@Game.Error</div>
+    }
+
+    @if (Game.Session is not { } session)
+    {
+        <div class="panel intro">
+            <p>
+                Véspera se escribe y se borra. Tú eres el último escriba que recuerda
+                el mundo anterior a los tachones.
+            </p>
+            <button class="button primary" @onclick="StartAsync" disabled="@Game.IsBusy">
+                @(Game.IsBusy ? "Empezando..." : "Nueva partida")
+            </button>
+        </div>
+    }
+    else
+    {
+        <article class="card">
+            <p class="meta">
+                Acto @session.Card.Act · @TypeLabel(session.Card.Type) · Turno @session.State.Turn
+            </p>
+            <h2>@session.Card.Title</h2>
+            <p class="body">@session.Card.Body</p>
+
+            @if (session.Card.Type == "ending")
+            {
+                <p class="ending">Fin de la partida.</p>
+                <button class="button primary" @onclick="StartAsync" disabled="@Game.IsBusy">
+                    Nueva partida
+                </button>
+            }
+            else
+            {
+                <div class="choices">
+                    @foreach (var choice in session.Card.Choices)
+                    {
+                        <button class="button choice" @onclick="() => PlayAsync(choice)" disabled="@Game.IsBusy">
+                            <span>@choice.Text</span>
+                            @if (!string.IsNullOrWhiteSpace(choice.Requires))
+                            {
+                                <small>Requiere @choice.Requires</small>
+                            }
+                        </button>
+                    }
+                </div>
+            }
+        </article>
+
+        <aside class="panel state">
+            <h2>Estado</h2>
+            <dl>
+                <dt>Escena</dt>
+                <dd>@session.State.SceneId</dd>
+                @foreach (var stat in session.State.Stats)
+                {
+                    <dt>@stat.Key</dt>
+                    <dd>@stat.Value</dd>
+                }
+                <dt>Banderas</dt>
+                <dd>@(session.State.Flags.Count == 0 ? "—" : string.Join(", ", session.State.Flags))</dd>
+                <dt>Inventario</dt>
+                <dd>@(session.State.Inventory.Count == 0 ? "—" : string.Join(", ", session.State.Inventory))</dd>
+            </dl>
+            <button class="button secondary" @onclick="StartAsync" disabled="@Game.IsBusy">
+                Nueva partida
+            </button>
+        </aside>
+
+        <section class="panel log">
+            <h2>Diario</h2>
+            <ol>
+                @foreach (var entry in Game.Log)
+                {
+                    <li>@entry</li>
+                }
+            </ol>
+        </section>
+    }
+</section>
+
+@code {
+    private async Task StartAsync()
+    {
+        await Game.StartAsync();
+    }
+
+    private async Task PlayAsync(ChoiceResponse choice)
+    {
+        await Game.PlayAsync(choice);
+    }
+
+    private static string TypeLabel(string type) => type switch
+    {
+        "scene" => "Escena",
+        "event" => "Evento",
+        "item" => "Objeto",
+        "ending" => "Final",
+        _ => type
+    };
+}

@@ -1,0 +1,133 @@
+using System.Net;
+
+using Apocrifo.Presentation.Contracts;
+using Apocrifo.Presentation.WebApp.Services;
+
+using FluentAssertions;
+
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+using Xunit;
+
+namespace Apocrifo.Presentation.Tests;
+
+public sealed class GameSessionStateTests
+{
+    [Fact]
+    public async Task Start_and_play_update_the_session_and_the_log()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                "/api/sessions/current/actions" => ApiTestHarness.Json(
+                    ApiTestHarness.Session("acto1-02", 2, "acto1-02")),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        state.Session!.Card.Id.Should().Be("acto1-01");
+        state.Log.Should().ContainSingle().Which.Should().Be("Empiezas en: Title");
+        state.IsBusy.Should().BeFalse();
+        state.Error.Should().BeNull();
+
+        await state.PlayAsync(
+            new ChoiceResponse("a", "Abrir la puerta", null),
+            TestContext.Current.CancellationToken);
+
+        state.Session!.Card.Id.Should().Be("acto1-02");
+        state.Log.Should().HaveCount(3);
+        state.Log[1].Should().Be("Eliges: Abrir la puerta");
+        state.Log[2].Should().Be("— Next");
+    }
+
+    [Fact]
+    public async Task Start_failure_sets_the_error_without_a_session()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(
+                    new ProblemDetails
+                    {
+                        Status = StatusCodes.Status503ServiceUnavailable,
+                        Detail = "No se pudo guardar la partida.",
+                        Extensions = { ["code"] = "save_failed" }
+                    },
+                    HttpStatusCode.ServiceUnavailable),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        state.Session.Should().BeNull();
+        state.Error.Should().Be("No se pudo guardar la partida.");
+        state.IsBusy.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Play_failure_keeps_the_current_session()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                "/api/sessions/current/actions" => ApiTestHarness.Json(
+                    new ProblemDetails
+                    {
+                        Status = StatusCodes.Status409Conflict,
+                        Detail = "Esa opción está bloqueada.",
+                        Extensions = { ["code"] = "choice_locked" }
+                    },
+                    HttpStatusCode.Conflict),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        await state.PlayAsync(
+            new ChoiceResponse("a", "Abrir la puerta", "flag:llave"),
+            TestContext.Current.CancellationToken);
+
+        state.Session!.Card.Id.Should().Be("acto1-01");
+        state.Error.Should().Be("Esa opción está bloqueada.");
+        state.Log.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Starting_a_new_game_clears_the_log()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        state.Log.Should().ContainSingle().Which.Should().Be("Empiezas en: Title");
+    }
+}

@@ -17,6 +17,7 @@ public sealed class LayerDependencyTests
     private static readonly Assembly Infrastructure = Load("Apocrifo.Infrastructure.Impl");
     private static readonly Assembly PresentationContracts = Load("Apocrifo.Presentation.Contracts");
     private static readonly Assembly WebApi = Load("Apocrifo.Presentation.WebApi");
+    private static readonly Assembly WebApp = Load("Apocrifo.Presentation.WebApp");
 
     [Fact]
     public void Domain_should_not_depend_on_outer_layers()
@@ -61,11 +62,21 @@ public sealed class LayerDependencyTests
     }
 
     [Fact]
+    public void WebApp_should_not_depend_on_application_infrastructure_or_webapi()
+    {
+        AssertNoDependency(
+            WebApp,
+            "Apocrifo.Application",
+            "Apocrifo.Infrastructure",
+            "Apocrifo.Presentation.WebApi");
+    }
+
+    [Fact]
     public void Production_assemblies_should_load()
     {
-        Assembly[] assemblies = [Domain, XCutting, ApplicationContracts, ApplicationImpl, Infrastructure, PresentationContracts, WebApi];
+        Assembly[] assemblies = [Domain, XCutting, ApplicationContracts, ApplicationImpl, Infrastructure, PresentationContracts, WebApi, WebApp];
 
-        assemblies.Should().HaveCount(7);
+        assemblies.Should().HaveCount(8);
         assemblies.Should().OnlyContain(assembly => assembly.GetName().Name!.StartsWith("Apocrifo.", StringComparison.Ordinal));
     }
 
