@@ -253,8 +253,7 @@ az containerapp update \
 
 - API: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 - `/health`: `200 Degraded` hasta configurar Neon.
-- WebApp: se crea en el primer `cd` de F1d-2 como `ca-apocrifo-web-dev`; el FQDN aparece
-  en el job de despliegue y en el step summary.
+- WebApp: https://ca-apocrifo-web-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 - `min-replicas: 0`, `max-replicas: 1` en las dos apps.
 
 ## Troubleshooting
