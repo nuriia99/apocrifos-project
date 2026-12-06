@@ -29,15 +29,17 @@ try
     var playChoice = scope.ServiceProvider.GetRequiredService<PlayChoiceHandler>();
     var cards = scope.ServiceProvider.GetRequiredService<ICardCatalog>();
 
-    var started = await startSession.HandleAsync("acto1-01", CancellationToken.None);
+    var started = await startSession.HandleAsync(
+        StartSessionHandler.DefaultStartCardId,
+        CancellationToken.None);
     if (started.IsFailure)
     {
         Console.Error.WriteLine($"No se pudo iniciar la partida: {started.Error!.Message}");
         return 1;
     }
 
-    var sessionId = started.Value!.SessionId;
-    var state = started.Value.State;
+    var sessionToken = started.Value!.SessionToken;
+    var state = started.Value.Session.State;
 
     while (true)
     {
@@ -71,14 +73,14 @@ try
         }
 
         var choice = card.Choices[index - 1];
-        var played = await playChoice.HandleAsync(sessionId, choice.Id, CancellationToken.None);
+        var played = await playChoice.HandleAsync(sessionToken, choice.Id, CancellationToken.None);
         if (played.IsFailure)
         {
             Console.WriteLine($"No es posible: {played.Error!.Message}");
             continue;
         }
 
-        state = played.Value!;
+        state = played.Value!.State;
     }
 }
 catch (Exception exception) when (exception is DirectoryNotFoundException or InvalidOperationException or IOException)

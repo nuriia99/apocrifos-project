@@ -9,7 +9,6 @@ TestResults/
 tests/
 tools/
 docs/
-content/
 *.user
 *.suo
 *.pfx

@@ -7,4 +7,6 @@ public sealed class SessionRecord
     public string StateJson { get; set; } = "{}";
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    public DateTimeOffset ExpiresAt { get; set; }
 }

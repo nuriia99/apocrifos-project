@@ -43,6 +43,17 @@ internal static class ApplicationTestData
             ]);
     }
 
+    public static Card NextCard()
+    {
+        return new Card(
+            "acto1-02",
+            1,
+            CardType.Scene,
+            "Next",
+            "Next body",
+            [Choice("a"), Choice("b")]);
+    }
+
     public static Card InvalidCard()
     {
         return new Card(
@@ -52,6 +63,21 @@ internal static class ApplicationTestData
             "Title",
             "Body",
             [Choice("a")]);
+    }
+}
+
+internal sealed class FakeSessionTokenService : ISessionTokenService
+{
+    public const string Token = "test-session-token";
+
+    public string CreateToken()
+    {
+        return Token;
+    }
+
+    public string HashToken(string token)
+    {
+        return $"hash:{token}";
     }
 }
 

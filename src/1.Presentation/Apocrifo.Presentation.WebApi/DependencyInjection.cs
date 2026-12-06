@@ -1,3 +1,5 @@
+using Apocrifo.Application.Contracts;
+using Apocrifo.Application.Impl;
 using Apocrifo.Infrastructure.Impl;
 using Apocrifo.Presentation.WebApi.Extensions;
 
@@ -15,7 +17,9 @@ public static class DependencyInjection
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        services.AddInfrastructure(configuration);
+        services.AddApplication();
+        services.Configure<GameSessionOptions>(configuration.GetSection(GameSessionOptions.SectionName));
+        services.AddInfrastructure(configuration, environment.ContentRootPath);
         services.AddPresentationMvc();
         services.AddApocrifoOpenTelemetry(environment);
 

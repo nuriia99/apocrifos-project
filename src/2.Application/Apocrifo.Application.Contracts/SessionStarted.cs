@@ -1,5 +1,3 @@
-using Apocrifo.Domain;
-
 namespace Apocrifo.Application.Contracts;
 
-public sealed record SessionStarted(string SessionId, GameState State);
+public sealed record SessionStarted(string SessionToken, SessionView Session);

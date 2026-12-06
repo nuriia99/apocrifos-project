@@ -14,19 +14,24 @@ public sealed class StartSessionHandlerTests
     {
         var card = ApplicationTestData.ValidCard();
         var sessions = new FakeSessionRepository();
-        var handler = new StartSessionHandler(new FakeCardCatalog(card), sessions);
+        var tokens = new FakeSessionTokenService();
+        var handler = new StartSessionHandler(
+            new FakeCardCatalog(card),
+            sessions,
+            tokens);
 
         var result = await handler.HandleAsync(
             card.Id,
             TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value!.SessionId.Should().NotBeNullOrWhiteSpace();
-        result.Value.State.SceneId.Should().Be(card.Id);
-        result.Value.State.Turn.Should().Be(1);
+        result.Value!.SessionToken.Should().Be(FakeSessionTokenService.Token);
+        result.Value.Session.State.SceneId.Should().Be(card.Id);
+        result.Value.Session.State.Turn.Should().Be(1);
+        result.Value.Session.Card.Id.Should().Be(card.Id);
 
         var stored = await sessions.GetAsync(
-            result.Value.SessionId,
+            tokens.HashToken(result.Value.SessionToken),
             TestContext.Current.CancellationToken);
 
         stored.IsSuccess.Should().BeTrue();
@@ -38,7 +43,8 @@ public sealed class StartSessionHandlerTests
     {
         var handler = new StartSessionHandler(
             new FakeCardCatalog(),
-            new FakeSessionRepository());
+            new FakeSessionRepository(),
+            new FakeSessionTokenService());
 
         var result = await handler.HandleAsync(
             "missing",
@@ -53,7 +59,8 @@ public sealed class StartSessionHandlerTests
         var sessions = new FakeSessionRepository();
         var handler = new StartSessionHandler(
             new FakeCardCatalog(ApplicationTestData.InvalidCard()),
-            sessions);
+            sessions,
+            new FakeSessionTokenService());
 
         var result = await handler.HandleAsync(
             "acto1-01",
@@ -69,7 +76,8 @@ public sealed class StartSessionHandlerTests
         var sessions = new FakeSessionRepository { FailSave = true };
         var handler = new StartSessionHandler(
             new FakeCardCatalog(ApplicationTestData.ValidCard()),
-            sessions);
+            sessions,
+            new FakeSessionTokenService());
 
         var result = await handler.HandleAsync(
             "acto1-01",
