@@ -29,6 +29,10 @@ namespace Apocrifo.Infrastructure.Impl.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
                     b.Property<string>("StateJson")
                         .IsRequired()
                         .HasColumnType("jsonb")

@@ -7,45 +7,55 @@ namespace Apocrifo.Application.Impl;
 
 public sealed class PlayChoiceHandler(
     ICardCatalog cardCatalog,
-    ISessionRepository sessions)
+    ISessionRepository sessions,
+    ISessionTokenService tokens)
 {
-    public async Task<OperationResult<GameState>> HandleAsync(
-        string sessionId,
+    public async Task<OperationResult<SessionView>> HandleAsync(
+        string sessionToken,
         string choiceId,
         CancellationToken cancellationToken = default)
     {
+        var sessionId = tokens.HashToken(sessionToken);
         var stateResult = await sessions.GetAsync(sessionId, cancellationToken);
         if (stateResult.IsFailure)
         {
-            return OperationResult<GameState>.Failure(stateResult.Error!);
+            return OperationResult<SessionView>.Failure(stateResult.Error!);
         }
 
         var state = stateResult.Value!;
         var cardResult = await cardCatalog.GetByIdAsync(state.SceneId, cancellationToken);
         if (cardResult.IsFailure)
         {
-            return OperationResult<GameState>.Failure(cardResult.Error!);
+            return OperationResult<SessionView>.Failure(cardResult.Error!);
         }
 
         var card = cardResult.Value!;
         var validation = CardValidator.Validate(card);
         if (validation.IsFailure)
         {
-            return OperationResult<GameState>.Failure(validation.Error!);
+            return OperationResult<SessionView>.Failure(validation.Error!);
         }
 
         var result = GameEngine.ApplyChoice(state, card, choiceId);
         if (result.IsFailure)
         {
-            return result;
+            return OperationResult<SessionView>.Failure(result.Error!);
         }
 
-        var save = await sessions.SaveAsync(sessionId, result.Value!, cancellationToken);
+        var nextState = result.Value!;
+        var nextCardResult = await cardCatalog.GetByIdAsync(nextState.SceneId, cancellationToken);
+        if (nextCardResult.IsFailure)
+        {
+            return OperationResult<SessionView>.Failure(nextCardResult.Error!);
+        }
+
+        var save = await sessions.SaveAsync(sessionId, nextState, cancellationToken);
         if (save.IsFailure)
         {
-            return OperationResult<GameState>.Failure(save.Error!);
+            return OperationResult<SessionView>.Failure(save.Error!);
         }
 
-        return result;
+        return OperationResult<SessionView>.Success(
+            new SessionView(nextState, nextCardResult.Value!));
     }
 }

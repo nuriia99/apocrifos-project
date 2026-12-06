@@ -12,11 +12,13 @@ public sealed class PlayChoiceHandlerTests
     [Fact]
     public async Task HandleAsync_applies_and_saves_the_choice()
     {
+        var tokens = new FakeSessionTokenService();
         var sessions = new FakeSessionRepository();
-        sessions.Seed("session", ApplicationTestData.State());
+        sessions.Seed(tokens.HashToken("session"), ApplicationTestData.State());
         var handler = new PlayChoiceHandler(
-            new FakeCardCatalog(ApplicationTestData.ValidCard()),
-            sessions);
+            new FakeCardCatalog(ApplicationTestData.ValidCard(), ApplicationTestData.NextCard()),
+            sessions,
+            tokens);
 
         var result = await handler.HandleAsync(
             "session",
@@ -24,11 +26,12 @@ public sealed class PlayChoiceHandlerTests
             TestContext.Current.CancellationToken);
 
         result.IsSuccess.Should().BeTrue();
-        result.Value!.SceneId.Should().Be("acto1-02");
-        result.Value.Turn.Should().Be(2);
+        result.Value!.State.SceneId.Should().Be("acto1-02");
+        result.Value.State.Turn.Should().Be(2);
+        result.Value.Card.Id.Should().Be("acto1-02");
 
         var stored = await sessions.GetAsync(
-            "session",
+            tokens.HashToken("session"),
             TestContext.Current.CancellationToken);
 
         stored.Value!.SceneId.Should().Be("acto1-02");
@@ -38,8 +41,9 @@ public sealed class PlayChoiceHandlerTests
     public async Task HandleAsync_returns_session_not_found()
     {
         var handler = new PlayChoiceHandler(
-            new FakeCardCatalog(ApplicationTestData.ValidCard()),
-            new FakeSessionRepository());
+            new FakeCardCatalog(ApplicationTestData.ValidCard(), ApplicationTestData.NextCard()),
+            new FakeSessionRepository(),
+            new FakeSessionTokenService());
 
         var result = await handler.HandleAsync(
             "missing",
@@ -52,9 +56,13 @@ public sealed class PlayChoiceHandlerTests
     [Fact]
     public async Task HandleAsync_returns_card_not_found_for_the_scene()
     {
+        var tokens = new FakeSessionTokenService();
         var sessions = new FakeSessionRepository();
-        sessions.Seed("session", ApplicationTestData.State("missing"));
-        var handler = new PlayChoiceHandler(new FakeCardCatalog(), sessions);
+        sessions.Seed(tokens.HashToken("session"), ApplicationTestData.State("missing"));
+        var handler = new PlayChoiceHandler(
+            new FakeCardCatalog(ApplicationTestData.ValidCard(), ApplicationTestData.NextCard()),
+            sessions,
+            tokens);
 
         var result = await handler.HandleAsync(
             "session",
@@ -78,9 +86,13 @@ public sealed class PlayChoiceHandlerTests
                 ApplicationTestData.Choice("b")
             ]);
 
+        var tokens = new FakeSessionTokenService();
         var sessions = new FakeSessionRepository();
-        sessions.Seed("session", ApplicationTestData.State());
-        var handler = new PlayChoiceHandler(new FakeCardCatalog(lockedCard), sessions);
+        sessions.Seed(tokens.HashToken("session"), ApplicationTestData.State());
+        var handler = new PlayChoiceHandler(
+            new FakeCardCatalog(lockedCard),
+            sessions,
+            tokens);
 
         var result = await handler.HandleAsync(
             "session",
@@ -94,11 +106,13 @@ public sealed class PlayChoiceHandlerTests
     [Fact]
     public async Task HandleAsync_returns_invalid_card_without_saving()
     {
+        var tokens = new FakeSessionTokenService();
         var sessions = new FakeSessionRepository();
-        sessions.Seed("session", ApplicationTestData.State());
+        sessions.Seed(tokens.HashToken("session"), ApplicationTestData.State());
         var handler = new PlayChoiceHandler(
             new FakeCardCatalog(ApplicationTestData.InvalidCard()),
-            sessions);
+            sessions,
+            tokens);
 
         var result = await handler.HandleAsync(
             "session",
@@ -110,13 +124,35 @@ public sealed class PlayChoiceHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_propagates_save_failure()
+    public async Task HandleAsync_returns_missing_next_card_without_saving()
     {
-        var sessions = new FakeSessionRepository { FailSave = true };
-        sessions.Seed("session", ApplicationTestData.State());
+        var tokens = new FakeSessionTokenService();
+        var sessions = new FakeSessionRepository();
+        sessions.Seed(tokens.HashToken("session"), ApplicationTestData.State());
         var handler = new PlayChoiceHandler(
             new FakeCardCatalog(ApplicationTestData.ValidCard()),
-            sessions);
+            sessions,
+            tokens);
+
+        var result = await handler.HandleAsync(
+            "session",
+            "a",
+            TestContext.Current.CancellationToken);
+
+        result.Error!.Code.Should().Be(ErrorCodes.CardNotFound);
+        sessions.SaveCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task HandleAsync_propagates_save_failure()
+    {
+        var tokens = new FakeSessionTokenService();
+        var sessions = new FakeSessionRepository { FailSave = true };
+        sessions.Seed(tokens.HashToken("session"), ApplicationTestData.State());
+        var handler = new PlayChoiceHandler(
+            new FakeCardCatalog(ApplicationTestData.ValidCard(), ApplicationTestData.NextCard()),
+            sessions,
+            tokens);
 
         var result = await handler.HandleAsync(
             "session",

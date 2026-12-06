@@ -7,8 +7,11 @@ namespace Apocrifo.Application.Impl;
 
 public sealed class StartSessionHandler(
     ICardCatalog cardCatalog,
-    ISessionRepository sessions)
+    ISessionRepository sessions,
+    ISessionTokenService tokens)
 {
+    public const string DefaultStartCardId = "acto1-01";
+
     public async Task<OperationResult<SessionStarted>> HandleAsync(
         string startCardId,
         CancellationToken cancellationToken = default)
@@ -26,7 +29,8 @@ public sealed class StartSessionHandler(
             return OperationResult<SessionStarted>.Failure(validation.Error!);
         }
 
-        var sessionId = Guid.NewGuid().ToString("N");
+        var sessionToken = tokens.CreateToken();
+        var sessionId = tokens.HashToken(sessionToken);
         var state = GameState.NewGame(card.Id);
         var save = await sessions.SaveAsync(sessionId, state, cancellationToken);
         if (save.IsFailure)
@@ -34,6 +38,7 @@ public sealed class StartSessionHandler(
             return OperationResult<SessionStarted>.Failure(save.Error!);
         }
 
-        return OperationResult<SessionStarted>.Success(new SessionStarted(sessionId, state));
+        return OperationResult<SessionStarted>.Success(
+            new SessionStarted(sessionToken, new SessionView(state, card)));
     }
 }

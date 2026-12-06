@@ -18,6 +18,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY --from=build /app/publish .
+COPY content/ ./content/
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 USER app

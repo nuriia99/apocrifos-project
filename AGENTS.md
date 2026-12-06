@@ -10,8 +10,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F0 completada** → siguiente: F1 |
-| Última actualización | 2026-12-03 |
+| Fase actual | **F1c-1 completada** → siguiente: F1c-2 (endpoints) |
+| Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
 | CI/CD | GitHub Actions |
@@ -196,14 +196,16 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
                 │ HTTP + Presentation.Contracts
 ┌───────────────▼───────────────────────────────────────────────┐
 │  Apocrifo.Presentation.WebApi  (composition root)              │
-│  POST /sessions · POST /sessions/{id}/action · GET /sessions/{id}
+│  POST /api/sessions · POST /api/sessions/current/actions       │
+│  GET /api/sessions/current · sin id de sesión en la URL        │
 └───────┬───────────────────────────────────┬───────────────────┘
         │                                   │
 ┌───────▼──────────────┐      ┌─────────────▼──────────────────┐
 │ Application.Impl     │      │ Infrastructure.Impl            │
 │ - StartSession       │      │ - EF Core / pgvector           │
-│ - PlayChoice         │      │ - ChatClientGameMaster         │
-│ - PlayFreeAction     │      │ - SessionRepository            │
+│ - GetSession         │      │ - ChatClientGameMaster         │
+│ - PlayChoice         │      │ - SessionRepository            │
+│ - PlayFreeAction     │      │ - CardCatalog                  │
 └───────┬──────────────┘      └────────────────────────────────┘
         │
 ┌───────▼───────────────────────────────────────────────────────┐
@@ -670,7 +672,8 @@ gh pr checks                                                          # estado d
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
 | CLI | `Apocrifo.Tools.Cli play` con 5 cartas; motor determinista, sin LLM |
-| Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migración `InitialSessions` |
+| Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migraciones `InitialSessions` y `AddSessionExpiry` |
+| Sesión | Token aleatorio de 256 bits; SHA-256 en `sessions.id`; expiración de 7 días; cookie HttpOnly en F1c-2 |
 | Seguridad | Postgres loopback, Dependabot, actions por SHA, cabeceras y HSTS |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |

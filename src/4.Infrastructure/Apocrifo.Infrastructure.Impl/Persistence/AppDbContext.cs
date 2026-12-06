@@ -14,5 +14,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         session.Property(record => record.Id).HasColumnName("id").HasMaxLength(64);
         session.Property(record => record.StateJson).HasColumnName("state").HasColumnType("jsonb").IsRequired();
         session.Property(record => record.UpdatedAt).HasColumnName("updated_at").IsRequired();
+        session.Property(record => record.ExpiresAt).HasColumnName("expires_at").IsRequired();
     }
 }
