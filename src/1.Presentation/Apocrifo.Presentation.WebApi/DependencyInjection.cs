@@ -21,6 +21,8 @@ public static class DependencyInjection
         services.Configure<GameSessionOptions>(configuration.GetSection(GameSessionOptions.SectionName));
         services.AddInfrastructure(configuration, environment.ContentRootPath);
         services.AddPresentationMvc();
+        services.AddApocrifoForwardedHeaders();
+        services.AddApocrifoRateLimiting();
         services.AddApocrifoOpenTelemetry(environment);
 
         return services;

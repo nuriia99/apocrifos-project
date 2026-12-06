@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F1c-1 completada** → siguiente: F1c-2 (endpoints) |
+| Fase actual | **F1c-2 completada** → siguiente: F1d (UI Blazor) |
 | Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
@@ -673,7 +673,7 @@ gh pr checks                                                          # estado d
 | move | Reservado para inventario real; F1a no lo usa |
 | CLI | `Apocrifo.Tools.Cli play` con 5 cartas; motor determinista, sin LLM |
 | Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migraciones `InitialSessions` y `AddSessionExpiry` |
-| Sesión | Token aleatorio de 256 bits; SHA-256 en `sessions.id`; expiración de 7 días; cookie HttpOnly en F1c-2 |
+| Sesión | Token aleatorio de 256 bits en cookie HttpOnly/Secure/SameSite=Strict; SHA-256 en `sessions.id`; expiración de 7 días; CSRF y rate limiting |
 | Seguridad | Postgres loopback, Dependabot, actions por SHA, cabeceras y HSTS |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
