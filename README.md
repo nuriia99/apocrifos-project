@@ -187,6 +187,16 @@ La infraestructura de Azure, el OIDC y el primer despliegue están documentados 
 
 ---
 
+## Seguridad
+
+- Postgres local atado a `127.0.0.1`, no a todas las interfaces.
+- Dependabot semanal para NuGet, GitHub Actions y Docker.
+- Actions fijadas por SHA.
+- Cabeceras de seguridad y HSTS en `WebApi`.
+- `main`: PR, `ci` required, signed commits y admins sin bypass.
+
+---
+
 ## Estructura objetivo
 
 Las carpetas de fases posteriores (`Presentation.WebApp`, `tools/Evals`) se crean cuando toque.

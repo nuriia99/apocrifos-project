@@ -441,10 +441,12 @@ Qué puede romperse, qué queda pendiente, qué se ha dejado fuera a propósito.
 ### Protección de `main` (configurar en F0)
 
 - Require pull request before merging.
-- Require 1 approval.
+- **0 approvals** mientras haya un solo colaborador; subir a 1 cuando exista otra cuenta.
 - Require status checks (`ci`).
-- Dismiss stale approvals.
+- Require signed commits.
+- Enforce admins (sin bypass).
 - No force push, no deletions.
+- Historial lineal y conversaciones resueltas.
 
 > Esto no es burocracia: en un proyecto personal el historial de PRs **es** el portfolio.
 > Un entrevistador ve decisiones razonadas, no un `git log` de "wip".
@@ -658,7 +660,7 @@ gh pr checks                                                          # estado d
 | Orquestación local | Docker Compose; sin Aspire |
 | Herramientas | `Apocrifo.Tools.Cli` y `Apocrifo.Tools.Evals` |
 | Presentación | Controllers MVC + Razor views; composición en `Extensions/` |
-| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, `ci` required, sin force push ni borrado |
+| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, `ci` required, signed commits, sin force push ni borrado |
 | Región dev | North Europe; West Europe rechazó Log Analytics para cuentas nuevas |
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
@@ -669,6 +671,7 @@ gh pr checks                                                          # estado d
 | move | Reservado para inventario real; F1a no lo usa |
 | CLI | `Apocrifo.Tools.Cli play` con 5 cartas; motor determinista, sin LLM |
 | Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migración `InitialSessions` |
+| Seguridad | Postgres loopback, Dependabot, actions por SHA, cabeceras y HSTS |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
 | CI/CD | GitHub Actions |
 | Hosting | Azure Container Apps (suscripción confirmada) |
