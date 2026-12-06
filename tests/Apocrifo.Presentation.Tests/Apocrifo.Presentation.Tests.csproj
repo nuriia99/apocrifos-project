@@ -21,5 +21,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\1.Presentation\Apocrifo.Presentation.WebApi\Apocrifo.Presentation.WebApi.csproj" />
+    <ProjectReference Include="..\..\src\1.Presentation\Apocrifo.Presentation.WebApp\Apocrifo.Presentation.WebApp.csproj" />
   </ItemGroup>
 </Project>
