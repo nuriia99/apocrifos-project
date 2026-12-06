@@ -183,8 +183,11 @@ CI (`.github/workflows/ci.yml`) ejecuta build, tests, formato y `docker build` e
 
 ## Despliegue
 
-Dev: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io —
+API dev: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io —
 `/health` responde `200 Degraded` hasta configurar Neon.
+
+WebApp dev: `ca-apocrifo-web-dev`. Se crea en el primer `cd` de F1d-2; el FQDN aparece en
+el job de despliegue y en el step summary.
 
 La infraestructura de Azure, el OIDC y el primer despliegue están documentados en
 [`docs/deploy.md`](docs/deploy.md).

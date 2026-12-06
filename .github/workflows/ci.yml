@@ -45,4 +45,7 @@ jobs:
         run: dotnet format Apocrifo.sln --verify-no-changes
 
       - name: Docker build
-        run: docker build --tag apocrifo-webapi:ci .
+        run: |
+          docker build --tag apocrifo-webapi:ci .
+          docker build --tag apocrifo-webapp:ci \
+            --file src/1.Presentation/Apocrifo.Presentation.WebApp/Dockerfile .
