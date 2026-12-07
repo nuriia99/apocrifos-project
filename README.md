@@ -133,23 +133,22 @@ llama a la API con `Api:BaseUrl` (por defecto `http://localhost:5080`). La pági
 enlaza con `/health`, que comprueba Postgres. Postgres escucha en `localhost:5433` para no
 chocar con un 5432 local; las credenciales por defecto están en `.env.example`.
 
-Para el Máster (F2), configura GitHub Models en local con un **fine-grained PAT**
-con el permiso **Models: Read**:
+Para el Máster (F2), configura **Google AI Studio** (Gemini 2.5 Flash, free tier sin
+tarjeta):
 
-1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
-2. Generate new token; en Account permissions, **Models → Read-only**.
-3. Guarda el token:
+1. Entra en https://aistudio.google.com/app/apikey con tu cuenta de Google.
+2. **Create API key**, elige o crea un proyecto y copia la key (`AIza...`).
+3. Guárdala en user-secrets:
 
 ```bash
-dotnet user-secrets set "Ai:ApiKey" "<token>" \
+dotnet user-secrets set "Ai:ApiKey" "<AIza...>" \
   --project src/1.Presentation/Apocrifo.Presentation.WebApi
 ```
 
-`gh auth refresh -s models:read` no sirve: `models:read` es un permiso del PAT, no un
-scope OAuth. En Actions se usará `GITHUB_TOKEN` con `permissions: models: read`.
+El endpoint y el modelo se configuran en `Ai:Endpoint` y `Ai:Model`; por defecto:
 
-El endpoint y el modelo se configuran en `Ai:Endpoint` y `Ai:Model`; por defecto
-`https://models.github.ai/inference` y `openai/gpt-4.1-mini`.
+- `https://generativelanguage.googleapis.com/v1beta/openai/`
+- `gemini-3.5-flash-lite`
 
 Para que la API use esa base de datos en local:
 

@@ -57,6 +57,15 @@ internal static class ApiTestHarness
                     .ToArray()));
     }
 
+    public static FreeActionResponse FreeAction(
+        string narration,
+        bool accepted,
+        string? rejectionReason,
+        SessionResponse session)
+    {
+        return new FreeActionResponse(narration, accepted, rejectionReason, session);
+    }
+
     private sealed class StubHttpMessageHandler(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler)
         : HttpMessageHandler

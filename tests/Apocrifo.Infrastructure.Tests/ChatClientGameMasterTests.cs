@@ -58,6 +58,30 @@ public sealed class ChatClientGameMasterTests
     }
 
     [Fact]
+    public async Task RespondAsync_includes_the_retry_feedback_in_the_prompt()
+    {
+        var capture = new Capture();
+        var master = new ChatClientGameMaster(new FakeChatClient("{}", capture));
+
+        await master.RespondAsync(
+            new MasterRequest(
+                GameState.NewGame("acto1-01"),
+                new Card(
+                    "acto1-01",
+                    1,
+                    CardType.Scene,
+                    "El tachón",
+                    "La tinta aún brilla.",
+                    [new Choice("a", "Leer el margen"), new Choice("b", "Salir")]),
+                "intento abrir la puerta",
+                "El path 'unknown.foo' no existe."),
+            TestContext.Current.CancellationToken);
+
+        capture.Messages![1].Text.Should().Contain("El path");
+        capture.Messages[1].Text.Should().Contain("unknown.foo");
+    }
+
+    [Fact]
     public async Task RespondAsync_returns_empty_response()
     {
         var master = new ChatClientGameMaster(new FakeChatClient("", new Capture()));

@@ -1,3 +1,4 @@
+using System.ClientModel;
 using System.Text.Json;
 
 using Apocrifo.Application.Contracts;
@@ -70,6 +71,19 @@ public sealed class ChatClientGameMaster(IChatClient chatClient) : IGameMaster
                 ErrorCodes.MasterUnavailable,
                 "El Máster no está disponible.");
         }
+        catch (JsonException)
+        {
+            return Failure(
+                ErrorCodes.MasterInvalidJson,
+                "El Máster devolvió una respuesta inválida.");
+        }
+        catch (ClientResultException exception)
+            when (exception.Status is 429 or >= 500)
+        {
+            return Failure(
+                ErrorCodes.MasterUnavailable,
+                "El Máster no está disponible.");
+        }
 
         var text = response.Text;
         if (string.IsNullOrWhiteSpace(text))
@@ -103,7 +117,8 @@ public sealed class ChatClientGameMaster(IChatClient chatClient) : IGameMaster
             {
                 state = request.State,
                 card = request.Card,
-                action = request.PlayerAction
+                action = request.PlayerAction,
+                feedback = request.Feedback
             },
             JsonOptions);
     }

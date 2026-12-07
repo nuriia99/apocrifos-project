@@ -49,6 +49,69 @@ public sealed class GameSessionStateTests
     }
 
     [Fact]
+    public async Task FreeAction_updates_the_session_and_the_log()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                "/api/sessions/current/free-action" => ApiTestHarness.Json(
+                    ApiTestHarness.FreeAction(
+                        "La puerta cede.",
+                        true,
+                        null,
+                        ApiTestHarness.Session())),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        await state.FreeActionAsync(
+            "intento abrir la puerta",
+            TestContext.Current.CancellationToken);
+
+        state.Session!.Card.Id.Should().Be("acto1-01");
+        state.Error.Should().BeNull();
+        state.Log.Should().HaveCount(3);
+        state.Log[1].Should().Be("Dices: intento abrir la puerta");
+        state.Log[2].Should().Be("— La puerta cede.");
+    }
+
+    [Fact]
+    public async Task FreeAction_rejection_sets_the_error()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                "/api/sessions/current/free-action" => ApiTestHarness.Json(
+                    ApiTestHarness.FreeAction(
+                        "El guardia no se deja sobornar.",
+                        false,
+                        "El guardia es incorruptible.",
+                        ApiTestHarness.Session())),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        await state.FreeActionAsync(
+            "intento sobornar al guardia",
+            TestContext.Current.CancellationToken);
+
+        state.Error.Should().Be("El guardia es incorruptible.");
+        state.Session!.Card.Id.Should().Be("acto1-01");
+    }
+
+    [Fact]
     public async Task Start_failure_sets_the_error_without_a_session()
     {
         var client = ApiTestHarness.CreateClient((request, _) =>

@@ -39,4 +39,21 @@ public static class GameEngine
 
         return StateChangeApplier.Apply(state, changes, state.Turn + 1);
     }
+
+    public static OperationResult<GameState> ApplyMasterChanges(
+        GameState state,
+        IReadOnlyList<StateChange> changes)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(changes);
+
+        if (changes.Count > MaxChangesPerTurn)
+        {
+            return OperationResult<GameState>.Failure(
+                ErrorCodes.TooManyChanges,
+                $"A turn cannot apply more than {MaxChangesPerTurn} changes.");
+        }
+
+        return StateChangeApplier.Apply(state, changes, state.Turn + 1);
+    }
 }

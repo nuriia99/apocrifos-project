@@ -43,6 +43,42 @@ public sealed class GameSessionState(GameApiClient api)
         }
     }
 
+    public async Task FreeActionAsync(
+        string action,
+        CancellationToken cancellationToken = default)
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        Error = null;
+
+        try
+        {
+            var result = await api.FreeActionAsync(action, cancellationToken);
+            if (result.IsFailure)
+            {
+                Error = result.Error!.Message;
+                return;
+            }
+
+            var free = result.Value!;
+            Session = free.Session;
+            _log.Add($"Dices: {action}");
+            _log.Add($"— {free.Narration}");
+            if (!free.Accepted)
+            {
+                Error = free.RejectionReason;
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     public async Task PlayAsync(
         ChoiceResponse choice,
         CancellationToken cancellationToken = default)

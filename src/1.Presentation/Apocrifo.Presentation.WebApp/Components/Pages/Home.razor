@@ -57,6 +57,20 @@
                         </button>
                     }
                 </div>
+
+                <div class="free-action">
+                    <label for="free-action">O escribe lo que intentas</label>
+                    <textarea id="free-action"
+                              @bind="freeAction"
+                              rows="2"
+                              maxlength="300"
+                              placeholder="Intento sobornar al guardia..."></textarea>
+                    <button class="button secondary"
+                            @onclick="PlayFreeActionAsync"
+                            disabled="@Game.IsBusy">
+                        Enviar acción
+                    </button>
+                </div>
             }
         </article>
 
@@ -93,6 +107,8 @@
 </section>
 
 @code {
+    private string freeAction = string.Empty;
+
     private async Task StartAsync()
     {
         await Game.StartAsync();
@@ -101,6 +117,18 @@
     private async Task PlayAsync(ChoiceResponse choice)
     {
         await Game.PlayAsync(choice);
+    }
+
+    private async Task PlayFreeActionAsync()
+    {
+        var action = freeAction.Trim();
+        if (action.Length == 0)
+        {
+            return;
+        }
+
+        freeAction = string.Empty;
+        await Game.FreeActionAsync(action);
     }
 
     private static string TypeLabel(string type) => type switch

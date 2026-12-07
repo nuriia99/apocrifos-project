@@ -77,6 +77,43 @@ public sealed class GameApiClientTests
     }
 
     [Fact]
+    public async Task FreeActionAsync_sends_the_text_and_returns_the_narration()
+    {
+        var requests = new List<CapturedRequest>();
+        var client = ApiTestHarness.CreateClient(async (request, cancellationToken) =>
+        {
+            requests.Add(await CaptureAsync(request, cancellationToken));
+
+            return request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions/current/free-action" => ApiTestHarness.Json(
+                    ApiTestHarness.FreeAction(
+                        "La puerta cede.",
+                        true,
+                        null,
+                        ApiTestHarness.Session())),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            };
+        });
+
+        var result = await client.FreeActionAsync(
+            "intento abrir la puerta",
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Narration.Should().Be("La puerta cede.");
+        result.Value.Session.Card.Id.Should().Be("acto1-01");
+        requests.Should().HaveCount(2);
+        requests[1].Path.Should().Be("/api/sessions/current/free-action");
+        requests[1].CsrfToken.Should().Be("csrf-token");
+
+        using var body = JsonDocument.Parse(requests[1].Body!);
+        body.RootElement.GetProperty("action").GetString().Should().Be("intento abrir la puerta");
+    }
+
+    [Fact]
     public async Task StartAsync_maps_a_problem_details_response()
     {
         var client = ApiTestHarness.CreateClient((request, _) =>
