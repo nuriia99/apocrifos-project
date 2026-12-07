@@ -1,0 +1,25 @@
+{
+  "id": "acto3-03",
+  "act": 3,
+  "type": "ending",
+  "title": "El canon intacto",
+  "body": "Aceptas el Canon. Véspera sigue siendo lo que está escrito, con sus calles nuevas y sus nombres prestados. Tú vuelves al Archivo Menor, con tinta en los dedos y una línea que no recuerdas haber escrito. Alguien, en algún margen, ya está corrigiendo.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Quedarte con lo escrito.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_canon", "value": true }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Volver a empezar.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_reinicio", "value": true }
+      ]
+    }
+  ]
+}

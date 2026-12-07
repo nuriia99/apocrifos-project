@@ -1,0 +1,25 @@
+{
+  "id": "acto3-04",
+  "act": 3,
+  "type": "ending",
+  "title": "La página en blanco",
+  "body": "Borras el Canon. La ciudad no cae: se queda en blanco. La gente sigue caminando, pero sin nombres; las casas siguen en pie, pero sin historias. En la página vacía, la mujer sin línea te ofrece una pluma. «Ahora sí», dice. «Todo está por escribir».",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Escribir el primer nombre.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_blanco_escrito", "value": true }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Dejar la página en blanco.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_blanco", "value": true }
+      ]
+    }
+  ]
+}

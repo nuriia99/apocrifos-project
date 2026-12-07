@@ -1,0 +1,36 @@
+{
+  "id": "acto2-04",
+  "act": 2,
+  "type": "scene",
+  "title": "La mujer sin línea",
+  "body": "La mujer sin línea te espera en el callejón. «El borrador no es un monstruo», dice. «Es el Canon defendiéndose». Te ofrece una pluma sin tinta y un nombre que no es el tuyo.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Escuchar su plan.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.aliado_mujer", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Preguntarle su nombre.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.mujer_nombre", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Dejarla atrás.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.mujer_dejada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    }
+  ]
+}

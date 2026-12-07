@@ -1,0 +1,36 @@
+{
+  "id": "acto3-01",
+  "act": 3,
+  "type": "scene",
+  "title": "El Archivo de lo No Escrito",
+  "body": "El Archivo de lo No Escrito es una sala de estantes vacíos. Cada estante tiene un nombre que nunca llegó a escribirse. En el centro, el borrador sostiene una pluma sin tinta y una página con tu rostro.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Entrar.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.archivo_abierto", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-02" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Leer los nombres de los estantes.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.nombres_leidos", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-02" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Prender fuego al archivo.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.archivo_ardiendo", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-02" }
+      ]
+    }
+  ]
+}

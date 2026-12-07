@@ -1,0 +1,36 @@
+{
+  "id": "acto2-07",
+  "act": 2,
+  "type": "scene",
+  "title": "El margen del Canon",
+  "body": "El margen del Canon está lleno de tu letra. Hay correcciones que no recuerdas, nombres tachados y una frase repetida: «no lo recuerdes». Al final, una línea espera a ser escrita o borrada.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Escribir en el margen.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.margen_escrito", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-08" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Leer las líneas borradas.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.lineas_leidas", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-08" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Tachar el margen.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.margen_tachado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-08" }
+      ]
+    }
+  ]
+}

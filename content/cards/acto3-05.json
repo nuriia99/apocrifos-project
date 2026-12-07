@@ -1,0 +1,25 @@
+{
+  "id": "acto3-05",
+  "act": 3,
+  "type": "ending",
+  "title": "El nuevo canon",
+  "body": "Escribes un Canon nuevo. No es perfecto: tiene tus errores, los nombres de los que se quedaron y una línea para la mujer sin línea. Véspera despierta distinta, pero despierta. En la primera página, tu letra y la del borrador se mezclan. Nadie recuerda el mundo anterior.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Firmar el nuevo canon.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_nuevo", "value": true }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Dejarlo sin firma.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_nuevo_anonimo", "value": true }
+      ]
+    }
+  ]
+}
