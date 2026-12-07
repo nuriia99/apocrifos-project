@@ -15,4 +15,7 @@ public static class ErrorCodes
     public const string TooManyChanges = "too_many_changes";
     public const string SessionNotFound = "session_not_found";
     public const string InvalidState = "invalid_state";
+    public const string MasterUnavailable = "master_unavailable";
+    public const string MasterEmptyResponse = "master_empty_response";
+    public const string MasterInvalidJson = "master_invalid_json";
 }
