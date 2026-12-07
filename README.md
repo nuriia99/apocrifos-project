@@ -74,7 +74,7 @@ calidad baja.
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
-| **F2** | El Máster: texto libre, validación, trazas | ⬜ |
+| **F2** | El Máster: texto libre, validación, trazas | 🟨 F2a |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
@@ -132,6 +132,16 @@ La API queda en http://localhost:5080 y la WebApp en http://localhost:5075. La W
 llama a la API con `Api:BaseUrl` (por defecto `http://localhost:5080`). La página de la API
 enlaza con `/health`, que comprueba Postgres. Postgres escucha en `localhost:5433` para no
 chocar con un 5432 local; las credenciales por defecto están en `.env.example`.
+
+Para el Máster (F2), configura GitHub Models en local:
+
+```bash
+dotnet user-secrets set "Ai:ApiKey" "$(gh auth token)" \
+  --project src/1.Presentation/Apocrifo.Presentation.WebApi
+```
+
+El endpoint y el modelo se configuran en `Ai:Endpoint` y `Ai:Model`; por defecto
+`https://models.github.ai/inference` y `openai/gpt-4.1-mini`.
 
 Para que la API use esa base de datos en local:
 

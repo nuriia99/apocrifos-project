@@ -1,13 +1,20 @@
+using System.ClientModel;
+
 using Apocrifo.Application.Contracts;
 using Apocrifo.Domain.RepositoryContracts;
+using Apocrifo.Infrastructure.Impl.Ai;
 using Apocrifo.Infrastructure.Impl.Cards;
 using Apocrifo.Infrastructure.Impl.HealthChecks;
 using Apocrifo.Infrastructure.Impl.Persistence;
 using Apocrifo.Infrastructure.Impl.Sessions;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+using OpenAI;
 
 namespace Apocrifo.Infrastructure.Impl;
 
@@ -22,6 +29,14 @@ public static class DependencyInjection
 
         services.Configure<PostgresOptions>(options =>
             options.ConnectionString = connectionString);
+
+        var aiSection = configuration.GetSection(AiOptions.SectionName);
+        services.Configure<AiOptions>(options =>
+        {
+            options.Endpoint = aiSection["Endpoint"] ?? options.Endpoint;
+            options.Model = aiSection["Model"] ?? options.Model;
+            options.ApiKey = aiSection["ApiKey"];
+        });
 
         services.AddHealthChecks()
             .AddCheck<PostgresHealthCheck>("postgres", tags: ["db"]);
@@ -38,6 +53,33 @@ public static class DependencyInjection
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
             services.AddScoped<ISessionRepository, EfSessionRepository>();
         }
+
+        services.AddSingleton<IChatClient>(serviceProvider =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<AiOptions>>().Value;
+            var apiKey = options.ApiKey;
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                apiKey = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
+            }
+
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                throw new InvalidOperationException(
+                    "Ai:ApiKey or GITHUB_TOKEN is required for the game master.");
+            }
+
+            var client = new OpenAIClient(
+                new ApiKeyCredential(apiKey),
+                new OpenAIClientOptions
+                {
+                    Endpoint = new Uri(options.Endpoint, UriKind.Absolute)
+                });
+
+            return client.GetChatClient(options.Model).AsIChatClient();
+        });
+
+        services.AddSingleton<IGameMaster, ChatClientGameMaster>();
 
         return services;
     }

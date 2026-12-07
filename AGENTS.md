@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F1 completada** (20 cartas y canon) → siguiente: F2 (el Máster) |
+| Fase actual | **F2a completada** (puerto y cliente del Máster) → siguiente: F2b (validación) |
 | Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
