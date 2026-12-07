@@ -1,0 +1,36 @@
+{
+  "id": "acto2-02",
+  "act": 2,
+  "type": "scene",
+  "title": "El Prefecto",
+  "body": "El Prefecto te recibe entre mapas de una ciudad que aún no existe. «El Canon no se toca», dice. «Pero se puede corregir». Sobre la mesa, tu nombre aparece en una lista de escribas desaparecidos.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Aceptar su protección.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.prefecto_aliado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Rechazarlo y preguntar por los tachones.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.prefecto_enemigo", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Mostrarle la llave del prefecto.",
+      "requires": "item:llave_prefecto",
+      "effects": [
+        { "op": "add", "path": "flags.prefecto_confia", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    }
+  ]
+}

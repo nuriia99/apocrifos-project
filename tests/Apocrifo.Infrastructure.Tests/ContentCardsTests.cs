@@ -1,0 +1,163 @@
+using Apocrifo.Domain;
+using Apocrifo.Infrastructure.Impl.Cards;
+
+using FluentAssertions;
+
+using Xunit;
+
+namespace Apocrifo.Infrastructure.Tests;
+
+public sealed class ContentCardsTests
+{
+    private static readonly string CardsDirectory = FindContentDirectory();
+    private static readonly JsonCardCatalog Catalog = new(CardsDirectory);
+
+    [Fact]
+    public async Task Content_has_the_twenty_cards_and_three_endings()
+    {
+        var cards = await LoadAllAsync();
+
+        cards.Should().HaveCount(20);
+        cards
+            .GroupBy(card => card.Act)
+            .ToDictionary(group => group.Key, group => group.Count())
+            .Should()
+            .BeEquivalentTo(new Dictionary<int, int>
+            {
+                [1] = 7,
+                [2] = 8,
+                [3] = 5
+            });
+        cards.Count(card => card.Type == CardType.Ending).Should().Be(3);
+    }
+
+    [Fact]
+    public async Task All_scene_changes_target_existing_cards()
+    {
+        var cards = await LoadAllAsync();
+
+        foreach (var card in cards)
+        {
+            foreach (var choice in card.Choices)
+            {
+                foreach (var change in card.EffectiveEffects.Concat(choice.EffectiveEffects))
+                {
+                    if (change.Path != "scene")
+                    {
+                        continue;
+                    }
+
+                    var target = change.Value.GetString();
+                    target.Should().NotBeNullOrWhiteSpace(
+                        $"{card.Id}/{choice.Id} must target an existing card");
+
+                    var result = await Catalog.GetByIdAsync(
+                        target!,
+                        TestContext.Current.CancellationToken);
+                    result.IsSuccess.Should().BeTrue(
+                        $"{card.Id}/{choice.Id} targets missing card {target}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Every_card_is_reachable_from_the_start()
+    {
+        var cards = (await LoadAllAsync()).ToDictionary(card => card.Id);
+        var visited = new HashSet<string>(StringComparer.Ordinal) { "acto1-01" };
+        var queue = new Queue<string>();
+        queue.Enqueue("acto1-01");
+
+        while (queue.Count > 0)
+        {
+            var current = cards[queue.Dequeue()];
+            foreach (var choice in current.Choices)
+            {
+                foreach (var change in current.EffectiveEffects.Concat(choice.EffectiveEffects))
+                {
+                    if (change.Path != "scene")
+                    {
+                        continue;
+                    }
+
+                    var target = change.Value.GetString();
+                    if (target is not null && visited.Add(target))
+                    {
+                        queue.Enqueue(target);
+                    }
+                }
+            }
+        }
+
+        visited.Should().BeEquivalentTo(cards.Keys);
+        cards.Values.Count(card => card.Type == CardType.Ending).Should().Be(3);
+    }
+
+    [Fact]
+    public async Task Every_choice_applies_at_most_five_changes()
+    {
+        var cards = await LoadAllAsync();
+
+        foreach (var card in cards)
+        {
+            foreach (var choice in card.Choices)
+            {
+                (card.EffectiveEffects.Count + choice.EffectiveEffects.Count)
+                    .Should()
+                    .BeLessThanOrEqualTo(5, $"{card.Id}/{choice.Id}");
+            }
+        }
+    }
+
+    [Fact]
+    public void Canon_files_exist()
+    {
+        var canonDirectory = Path.Combine(
+            Path.GetDirectoryName(CardsDirectory)!,
+            "canon");
+
+        Directory.Exists(canonDirectory).Should().BeTrue();
+        Directory.EnumerateFiles(canonDirectory, "*.md").Should().NotBeEmpty();
+    }
+
+    private static async Task<List<Card>> LoadAllAsync()
+    {
+        var cards = new List<Card>();
+
+        foreach (var file in Directory
+            .EnumerateFiles(CardsDirectory, "*.json")
+            .OrderBy(file => file, StringComparer.Ordinal))
+        {
+            var id = Path.GetFileNameWithoutExtension(file);
+            var result = await Catalog.GetByIdAsync(
+                id,
+                TestContext.Current.CancellationToken);
+
+            result.IsSuccess.Should().BeTrue($"card file {file} must load");
+            cards.Add(result.Value!);
+        }
+
+        return cards;
+    }
+
+    private static string FindContentDirectory()
+    {
+        foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        {
+            var directory = new DirectoryInfo(start);
+            while (directory is not null)
+            {
+                var candidate = Path.Combine(directory.FullName, "content", "cards");
+                if (Directory.Exists(candidate))
+                {
+                    return candidate;
+                }
+
+                directory = directory.Parent;
+            }
+        }
+
+        throw new DirectoryNotFoundException("content/cards was not found.");
+    }
+}

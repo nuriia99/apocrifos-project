@@ -1,0 +1,36 @@
+{
+  "id": "acto1-07",
+  "act": 1,
+  "type": "scene",
+  "title": "La página arrancada",
+  "body": "La página pesa más de lo que debería. Al arrancarla, una calle de Véspera parpadea y olvida su nombre. La mujer sin línea aparece en el umbral: «Guardarla también cuesta». En la página, el hueco de un nombre espera.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Guardar la página arrancada.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "inventory.pagina_guardada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-01" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Quemarla.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.pagina_quemada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-01" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Escribir un nombre en el hueco.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.nombre_en_pagina", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-01" }
+      ]
+    }
+  ]
+}

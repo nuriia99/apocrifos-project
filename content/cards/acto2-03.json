@@ -1,0 +1,36 @@
+{
+  "id": "acto2-03",
+  "act": 2,
+  "type": "scene",
+  "title": "El taller del copista",
+  "body": "El copista tiene tres copias del Canon y una mano vendada. «Todas mienten un poco», dice. «La pregunta es cuál te conviene». Bajo el pupitre, una cuarta copia sin encuadernar.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Leer las copias.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.copias_leidas", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Llevarte la copia sin encuadernar.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "inventory.copia_canon", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Quemar las copias.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.copias_quemadas", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "acto3-02",
+  "act": 3,
+  "type": "scene",
+  "title": "La mano que borra",
+  "body": "El borrador tiene tu cara, pero no tus recuerdos. «Cada vez que me lees, me escribes», dice. «Cada vez que me olvidas, me borras». Te ofrece la pluma. Detrás, el Canon espera su última corrección.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Aceptar el Canon tal como está.",
+      "requires": null,
+      "effects": [
+        { "op": "set", "path": "scene", "value": "acto3-03" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Borrar el Canon.",
+      "requires": "flag:nombre_conservado",
+      "effects": [
+        { "op": "set", "path": "scene", "value": "acto3-04" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Escribir un Canon nuevo.",
+      "requires": "flag:nombre_escrito",
+      "effects": [
+        { "op": "set", "path": "scene", "value": "acto3-05" }
+      ]
+    }
+  ]
+}

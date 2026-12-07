@@ -1,0 +1,36 @@
+{
+  "id": "acto2-05",
+  "act": 2,
+  "type": "scene",
+  "title": "El testigo borrado",
+  "body": "En una panadería, un hombre repite la misma frase mientras amasa: «Yo estaba allí». Nadie recuerda su cara. Es el único testigo de la primera corrección, y empieza a desaparecer del papel.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Salvarlo.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.testigo_salvado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-06" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Interrogarlo antes de que se borre.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.testigo_interrogado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-06" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Dejarlo desaparecer.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.testigo_dejado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-06" }
+      ]
+    }
+  ]
+}

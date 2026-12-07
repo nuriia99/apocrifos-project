@@ -1,0 +1,36 @@
+{
+  "id": "acto2-08",
+  "act": 2,
+  "type": "scene",
+  "title": "El rastro del borrador",
+  "body": "El rastro del borrador baja por una escalera que no existía esta mañana. Al final hay una puerta sin pomo y un letrero: «Archivo de lo No Escrito». La mujer sin línea no te sigue. El Canon, sí.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Seguir el rastro.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.rastro_seguido", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-01" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Volver al Archivo Menor.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.vuelta_archivo", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-01" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Destruir el rastro.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.rastro_destruido", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-01" }
+      ]
+    }
+  ]
+}

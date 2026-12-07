@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F1d-2 completada** (WebApp en ACA) → siguiente: F1e (20 cartas y canon) |
+| Fase actual | **F1 completada** (20 cartas y canon) → siguiente: F2 (el Máster) |
 | Última actualización | 2026-12-06 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
@@ -672,7 +672,7 @@ gh pr checks                                                          # estado d
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
-| CLI | `Apocrifo.Tools.Cli play` con 5 cartas; motor determinista, sin LLM |
+| CLI | `Apocrifo.Tools.Cli play` con 20 cartas; motor determinista, sin LLM |
 | Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migraciones `InitialSessions` y `AddSessionExpiry` |
 | Sesión | Token aleatorio de 256 bits en cookie HttpOnly/Secure/SameSite=Strict; SHA-256 en `sessions.id`; expiración de 7 días; CSRF y rate limiting |
 | Seguridad | Postgres loopback, Dependabot, actions por SHA, cabeceras y HSTS |

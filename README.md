@@ -73,7 +73,7 @@ calidad baja.
 | Fase | Qué añade | Estado |
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
-| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | 🟨 F1e |
+| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
 | **F2** | El Máster: texto libre, validación, trazas | ⬜ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
@@ -155,7 +155,7 @@ circuito de Blazor Server: al recargar la página se empieza una partida nueva.
 
 ## Jugar por consola
 
-No necesita Postgres, Docker ni el Máster. Carga las 5 cartas del Acto I desde
+No necesita Postgres, Docker ni el Máster. Carga las 20 cartas de la aventura desde
 `content/cards`:
 
 ```bash

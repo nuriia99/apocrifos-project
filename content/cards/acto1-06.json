@@ -1,0 +1,36 @@
+{
+  "id": "acto1-06",
+  "act": 1,
+  "type": "scene",
+  "title": "La línea nueva",
+  "body": "La línea nueva dice: «El último escriba eligió recordar». Alguien llama a tu puerta. Es un aprendiz del Prefecto, con una convocatoria y una llave de más. En el pasillo, la mujer sin línea espera. La ciudad empieza a corregirse.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Seguir al aprendiz del Prefecto.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.prefecto_citado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-01" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Buscar a la mujer sin línea.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.mujer_buscada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-01" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Leer la línea nueva hasta el final.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.linea_leida", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-01" }
+      ]
+    }
+  ]
+}
