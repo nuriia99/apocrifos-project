@@ -133,12 +133,20 @@ llama a la API con `Api:BaseUrl` (por defecto `http://localhost:5080`). La pági
 enlaza con `/health`, que comprueba Postgres. Postgres escucha en `localhost:5433` para no
 chocar con un 5432 local; las credenciales por defecto están en `.env.example`.
 
-Para el Máster (F2), configura GitHub Models en local:
+Para el Máster (F2), configura GitHub Models en local con un **fine-grained PAT**
+con el permiso **Models: Read**:
+
+1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+2. Generate new token; en Account permissions, **Models → Read-only**.
+3. Guarda el token:
 
 ```bash
-dotnet user-secrets set "Ai:ApiKey" "$(gh auth token)" \
+dotnet user-secrets set "Ai:ApiKey" "<token>" \
   --project src/1.Presentation/Apocrifo.Presentation.WebApi
 ```
+
+`gh auth refresh -s models:read` no sirve: `models:read` es un permiso del PAT, no un
+scope OAuth. En Actions se usará `GITHUB_TOKEN` con `permissions: models: read`.
 
 El endpoint y el modelo se configuran en `Ai:Endpoint` y `Ai:Model`; por defecto
 `https://models.github.ai/inference` y `openai/gpt-4.1-mini`.

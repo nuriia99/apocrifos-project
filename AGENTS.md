@@ -154,7 +154,7 @@ Ver §9. Ni la IA ni la humana hacen push a `main`. Nunca.
 | Datos | **PostgreSQL 17 + pgvector** | Contenedor local; **Neon free** en dev y prod (0,5 GB) |
 | ORM | **EF Core 10** | Dapper solo si aparece un cuello real |
 | IA | `Microsoft.Extensions.AI` (`IChatClient`) | Cambiar de proveedor es una línea de configuración |
-| **Modelo** | **GitHub Models** (gratis) | Ya tienes el token de `gh`. En CI usa `GITHUB_TOKEN` con `models: read` |
+| **Modelo** | **GitHub Models** (gratis) | PAT fine-grained con `Models: Read` en local; `GITHUB_TOKEN` con `models: read` en CI |
 | Modelo (reserva) | Google AI Studio / Groq (free tier) | Mismo `IChatClient`. Se activa por configuración ante un 429 |
 | Modelo (opcional) | Azure OpenAI o Console por créditos (~0,03 €/partida) | Solo si algún día quieres el camino "de producción" |
 | Modelo (local) | Ollama | Fuera del camino crítico |
