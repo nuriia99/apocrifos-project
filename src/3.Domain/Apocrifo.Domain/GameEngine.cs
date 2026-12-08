@@ -26,7 +26,7 @@ public static class GameEngine
         var requirement = Requirement.IsSatisfied(state, choice.Requires);
         if (requirement.IsFailure)
         {
-            return OperationResult<GameState>.Failure(requirement.Error!);
+            return requirement.ToFailure<GameState>();
         }
 
         var changes = card.EffectiveEffects.Concat(choice.EffectiveEffects).ToArray();

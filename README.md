@@ -74,7 +74,7 @@ calidad baja.
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
-| **F2** | El Máster: texto libre, validación, trazas | 🟨 F2a |
+| **F2** | El Máster: texto libre, validación, trazas | 🟨 F2c |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |

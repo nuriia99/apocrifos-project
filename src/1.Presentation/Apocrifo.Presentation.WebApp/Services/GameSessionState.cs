@@ -1,4 +1,5 @@
 using Apocrifo.Presentation.Contracts;
+using Apocrifo.XCutting;
 
 namespace Apocrifo.Presentation.WebApp.Services;
 
@@ -16,73 +17,56 @@ public sealed class GameSessionState(GameApiClient api)
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        IsBusy = true;
-        Error = null;
-
-        try
-        {
-            var result = await api.StartAsync(cancellationToken);
-            if (result.IsFailure)
+        await RunAsync(
+            token => api.StartAsync(token),
+            session =>
             {
-                Error = result.Error!.Message;
-                return;
-            }
-
-            Session = result.Value!;
-            _log.Clear();
-            _log.Add($"Empiezas en: {Session.Card.Title}");
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-    }
-
-    public async Task FreeActionAsync(
-        string action,
-        CancellationToken cancellationToken = default)
-    {
-        if (IsBusy)
-        {
-            return;
-        }
-
-        IsBusy = true;
-        Error = null;
-
-        try
-        {
-            var result = await api.FreeActionAsync(action, cancellationToken);
-            if (result.IsFailure)
-            {
-                Error = result.Error!.Message;
-                return;
-            }
-
-            var free = result.Value!;
-            Session = free.Session;
-            _log.Add($"Dices: {action}");
-            _log.Add($"— {free.Narration}");
-            if (!free.Accepted)
-            {
-                Error = free.RejectionReason;
-            }
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+                Session = session;
+                _log.Clear();
+                _log.Add($"Empiezas en: {session.Card.Title}");
+            },
+            cancellationToken);
     }
 
     public async Task PlayAsync(
         ChoiceResponse choice,
         CancellationToken cancellationToken = default)
     {
+        await RunAsync(
+            token => api.PlayAsync(choice.Id, token),
+            session =>
+            {
+                Session = session;
+                _log.Add($"Eliges: {choice.Text}");
+                _log.Add($"— {session.Card.Title}");
+            },
+            cancellationToken);
+    }
+
+    public async Task FreeActionAsync(
+        string action,
+        CancellationToken cancellationToken = default)
+    {
+        await RunAsync(
+            token => api.FreeActionAsync(action, token),
+            free =>
+            {
+                Session = free.Session;
+                _log.Add($"Dices: {action}");
+                _log.Add($"— {free.Narration}");
+                if (!free.Accepted)
+                {
+                    Error = free.RejectionReason;
+                }
+            },
+            cancellationToken);
+    }
+
+    private async Task RunAsync<T>(
+        Func<CancellationToken, Task<OperationResult<T>>> operation,
+        Action<T> apply,
+        CancellationToken cancellationToken)
+    {
         if (IsBusy)
         {
             return;
@@ -93,16 +77,14 @@ public sealed class GameSessionState(GameApiClient api)
 
         try
         {
-            var result = await api.PlayAsync(choice.Id, cancellationToken);
+            var result = await operation(cancellationToken);
             if (result.IsFailure)
             {
                 Error = result.Error!.Message;
                 return;
             }
 
-            Session = result.Value!;
-            _log.Add($"Eliges: {choice.Text}");
-            _log.Add($"— {Session.Card.Title}");
+            apply(result.Value!);
         }
         finally
         {

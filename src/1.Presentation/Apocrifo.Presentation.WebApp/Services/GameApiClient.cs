@@ -18,7 +18,7 @@ public sealed class GameApiClient(HttpClient httpClient)
         var tokenResult = await GetCsrfTokenAsync(cancellationToken);
         if (tokenResult.IsFailure)
         {
-            return OperationResult<SessionResponse>.Failure(tokenResult.Error!);
+            return tokenResult.ToFailure<SessionResponse>();
         }
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/sessions");
@@ -34,7 +34,7 @@ public sealed class GameApiClient(HttpClient httpClient)
         var tokenResult = await GetCsrfTokenAsync(cancellationToken);
         if (tokenResult.IsFailure)
         {
-            return OperationResult<SessionResponse>.Failure(tokenResult.Error!);
+            return tokenResult.ToFailure<SessionResponse>();
         }
 
         using var request = new HttpRequestMessage(
@@ -53,7 +53,7 @@ public sealed class GameApiClient(HttpClient httpClient)
         var tokenResult = await GetCsrfTokenAsync(cancellationToken);
         if (tokenResult.IsFailure)
         {
-            return OperationResult<FreeActionResponse>.Failure(tokenResult.Error!);
+            return tokenResult.ToFailure<FreeActionResponse>();
         }
 
         using var request = new HttpRequestMessage(

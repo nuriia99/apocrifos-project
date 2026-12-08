@@ -22,14 +22,14 @@ public sealed class PlayFreeActionHandler(
         var stateResult = await sessions.GetAsync(sessionId, cancellationToken);
         if (stateResult.IsFailure)
         {
-            return Failure(stateResult.Error!);
+            return stateResult.ToFailure<FreeActionResult>();
         }
 
         var state = stateResult.Value!;
         var cardResult = await cardCatalog.GetByIdAsync(state.SceneId, cancellationToken);
         if (cardResult.IsFailure)
         {
-            return Failure(cardResult.Error!);
+            return cardResult.ToFailure<FreeActionResult>();
         }
 
         var card = cardResult.Value!;
@@ -38,7 +38,7 @@ public sealed class PlayFreeActionHandler(
         var first = await gameMaster.RespondAsync(request, cancellationToken);
         if (first.IsFailure)
         {
-            return Failure(first.Error!);
+            return first.ToFailure<FreeActionResult>();
         }
 
         var response = first.Value!;
@@ -54,7 +54,7 @@ public sealed class PlayFreeActionHandler(
             var retry = await gameMaster.RespondAsync(retryRequest, cancellationToken);
             if (retry.IsFailure)
             {
-                return Failure(retry.Error!);
+                return retry.ToFailure<FreeActionResult>();
             }
 
             response = retry.Value!;
@@ -74,13 +74,13 @@ public sealed class PlayFreeActionHandler(
         var save = await sessions.SaveAsync(sessionId, nextState, cancellationToken);
         if (save.IsFailure)
         {
-            return Failure(save.Error!);
+            return save.ToFailure<FreeActionResult>();
         }
 
         var nextCard = await cardCatalog.GetByIdAsync(nextState.SceneId, cancellationToken);
         if (nextCard.IsFailure)
         {
-            return Failure(nextCard.Error!);
+            return nextCard.ToFailure<FreeActionResult>();
         }
 
         return Success(response, nextState, nextCard.Value!);
@@ -117,8 +117,4 @@ public sealed class PlayFreeActionHandler(
             []);
     }
 
-    private static OperationResult<FreeActionResult> Failure(OperationError error)
-    {
-        return OperationResult<FreeActionResult>.Failure(error);
-    }
 }
