@@ -127,7 +127,7 @@ public sealed class GameApiClient(HttpClient httpClient)
                 var value = await response.Content.ReadFromJsonAsync<T>(cancellationToken);
 
                 return value is null
-                    ? Failure<T>(
+                    ? OperationResult<T>.Failure(
                         "api_invalid_response",
                         "La API devolvió una respuesta inválida.")
                     : OperationResult<T>.Success(value);
@@ -149,26 +149,23 @@ public sealed class GameApiClient(HttpClient httpClient)
         }
         catch (TaskCanceledException)
         {
-            return Failure<T>(
+            return OperationResult<T>.Failure(
                 "api_timeout",
                 "La API tardó demasiado en responder.");
         }
         catch (HttpRequestException)
         {
-            return Failure<T>(
+            return OperationResult<T>.Failure(
                 "api_unavailable",
                 "No se pudo conectar con la API.");
         }
         catch (JsonException)
         {
-            return Failure<T>(
+            return OperationResult<T>.Failure(
                 "api_invalid_response",
                 "La API devolvió una respuesta inválida.");
         }
     }
 
-    private static OperationResult<T> Failure<T>(string code, string message)
-    {
-        return OperationResult<T>.Failure(code, message);
-    }
+
 }

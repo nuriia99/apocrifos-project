@@ -22,7 +22,7 @@
                 Véspera se escribe y se borra. Tú eres el último escriba que recuerda
                 el mundo anterior a los tachones.
             </p>
-            <button class="button primary" @onclick="StartAsync" disabled="@Game.IsBusy">
+            <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                 @(Game.IsBusy ? "Empezando..." : "Nueva partida")
             </button>
         </div>
@@ -39,7 +39,7 @@
             @if (session.Card.Type == "ending")
             {
                 <p class="ending">Fin de la partida.</p>
-                <button class="button primary" @onclick="StartAsync" disabled="@Game.IsBusy">
+                <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                     Nueva partida
                 </button>
             }
@@ -48,7 +48,7 @@
                 <div class="choices">
                     @foreach (var choice in session.Card.Choices)
                     {
-                        <button class="button choice" @onclick="() => PlayAsync(choice)" disabled="@Game.IsBusy">
+                        <button class="button choice" @onclick="() => Game.PlayAsync(choice)" disabled="@Game.IsBusy">
                             <span>@choice.Text</span>
                             @if (!string.IsNullOrWhiteSpace(choice.Requires))
                             {
@@ -89,7 +89,7 @@
                 <dt>Inventario</dt>
                 <dd>@(session.State.Inventory.Count == 0 ? "—" : string.Join(", ", session.State.Inventory))</dd>
             </dl>
-            <button class="button secondary" @onclick="StartAsync" disabled="@Game.IsBusy">
+            <button class="button secondary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                 Nueva partida
             </button>
         </aside>
@@ -108,16 +108,6 @@
 
 @code {
     private string freeAction = string.Empty;
-
-    private async Task StartAsync()
-    {
-        await Game.StartAsync();
-    }
-
-    private async Task PlayAsync(ChoiceResponse choice)
-    {
-        await Game.PlayAsync(choice);
-    }
 
     private async Task PlayFreeActionAsync()
     {
