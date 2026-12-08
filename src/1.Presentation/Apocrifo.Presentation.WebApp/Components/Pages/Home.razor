@@ -22,7 +22,7 @@
                 Véspera se escribe y se borra. Tú eres el último escriba que recuerda
                 el mundo anterior a los tachones.
             </p>
-            <button class="button primary" @onclick="StartAsync" disabled="@Game.IsBusy">
+            <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                 @(Game.IsBusy ? "Empezando..." : "Nueva partida")
             </button>
         </div>
@@ -39,7 +39,7 @@
             @if (session.Card.Type == "ending")
             {
                 <p class="ending">Fin de la partida.</p>
-                <button class="button primary" @onclick="StartAsync" disabled="@Game.IsBusy">
+                <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                     Nueva partida
                 </button>
             }
@@ -48,7 +48,7 @@
                 <div class="choices">
                     @foreach (var choice in session.Card.Choices)
                     {
-                        <button class="button choice" @onclick="() => PlayAsync(choice)" disabled="@Game.IsBusy">
+                        <button class="button choice" @onclick="() => Game.PlayAsync(choice)" disabled="@Game.IsBusy">
                             <span>@choice.Text</span>
                             @if (!string.IsNullOrWhiteSpace(choice.Requires))
                             {
@@ -56,6 +56,20 @@
                             }
                         </button>
                     }
+                </div>
+
+                <div class="free-action">
+                    <label for="free-action">O escribe lo que intentas</label>
+                    <textarea id="free-action"
+                              @bind="freeAction"
+                              rows="2"
+                              maxlength="300"
+                              placeholder="Intento sobornar al guardia..."></textarea>
+                    <button class="button secondary"
+                            @onclick="PlayFreeActionAsync"
+                            disabled="@Game.IsBusy">
+                        Enviar acción
+                    </button>
                 </div>
             }
         </article>
@@ -75,7 +89,7 @@
                 <dt>Inventario</dt>
                 <dd>@(session.State.Inventory.Count == 0 ? "—" : string.Join(", ", session.State.Inventory))</dd>
             </dl>
-            <button class="button secondary" @onclick="StartAsync" disabled="@Game.IsBusy">
+            <button class="button secondary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                 Nueva partida
             </button>
         </aside>
@@ -93,14 +107,18 @@
 </section>
 
 @code {
-    private async Task StartAsync()
-    {
-        await Game.StartAsync();
-    }
+    private string freeAction = string.Empty;
 
-    private async Task PlayAsync(ChoiceResponse choice)
+    private async Task PlayFreeActionAsync()
     {
-        await Game.PlayAsync(choice);
+        var action = freeAction.Trim();
+        if (action.Length == 0)
+        {
+            return;
+        }
+
+        freeAction = string.Empty;
+        await Game.FreeActionAsync(action);
     }
 
     private static string TypeLabel(string type) => type switch

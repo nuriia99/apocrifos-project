@@ -81,6 +81,26 @@ internal sealed class FakeSessionTokenService : ISessionTokenService
     }
 }
 
+internal sealed class FakeGameMaster : IGameMaster
+{
+    private readonly Queue<OperationResult<MasterResponse>> _responses = new();
+
+    public List<MasterRequest> Requests { get; } = [];
+
+    public void Enqueue(OperationResult<MasterResponse> response)
+    {
+        _responses.Enqueue(response);
+    }
+
+    public Task<OperationResult<MasterResponse>> RespondAsync(
+        MasterRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        Requests.Add(request);
+        return Task.FromResult(_responses.Dequeue());
+    }
+}
+
 internal sealed class FakeCardCatalog(params Card[] cards) : ICardCatalog
 {
     private readonly Dictionary<string, Card> _cards = cards

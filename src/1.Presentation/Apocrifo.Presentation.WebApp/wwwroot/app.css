@@ -227,6 +227,32 @@ a {
     margin-bottom: 0.35rem;
 }
 
+.free-action {
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+.free-action label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.free-action textarea {
+    background: #fffaf1;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.75rem 0.9rem;
+    resize: vertical;
+}
+
 .alert {
     background: #fbe9e3;
     border: 1px solid #d9a290;

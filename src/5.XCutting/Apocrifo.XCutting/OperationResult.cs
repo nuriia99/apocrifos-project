@@ -29,4 +29,15 @@ public class OperationResult
     {
         return new OperationResult(false, new OperationError(code, message));
     }
+
+    public OperationResult<T> ToFailure<T>()
+    {
+        if (IsSuccess)
+        {
+            throw new InvalidOperationException(
+                "A successful operation result cannot be converted to a failure.");
+        }
+
+        return OperationResult<T>.Failure(Error!);
+    }
 }

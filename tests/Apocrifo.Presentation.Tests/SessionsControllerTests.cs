@@ -135,6 +135,47 @@ public sealed class SessionsControllerTests
     }
 
     [Fact]
+    public async Task PlayFreeAction_returns_the_narration_and_the_updated_session()
+    {
+        var fixture = CreateFixture();
+        fixture.Sessions.Seed(
+            fixture.Tokens.HashToken("token"),
+            SessionTestData.State());
+        fixture.Http.Request.Headers.Cookie = $"{SessionCookie.Name}=token";
+        fixture.Master.Enqueue(OperationResult<MasterResponse>.Success(
+            new MasterResponse(
+                "La puerta cede.",
+                true,
+                null,
+                [SessionTestData.Change(StateChange.Inc, "stats.fatiga", 1)],
+                [])));
+
+        var result = await fixture.Controller.PlayFreeAction(
+            new PlayFreeActionRequest("intento abrir la puerta"),
+            TestContext.Current.CancellationToken);
+
+        var response = result.Should().BeOfType<OkObjectResult>()
+            .Subject.Value.Should().BeOfType<FreeActionResponse>().Subject;
+        response.Narration.Should().Be("La puerta cede.");
+        response.Accepted.Should().BeTrue();
+        response.Session.State.Stats["fatiga"].Should().Be(1);
+        response.Session.Card.Id.Should().Be("acto1-01");
+    }
+
+    [Fact]
+    public async Task PlayFreeAction_without_cookie_returns_401_problem()
+    {
+        var fixture = CreateFixture();
+
+        var result = await fixture.Controller.PlayFreeAction(
+            new PlayFreeActionRequest("intento abrir la puerta"),
+            TestContext.Current.CancellationToken);
+
+        var objectResult = result.Should().BeOfType<ObjectResult>().Subject;
+        objectResult.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+    }
+
+    [Fact]
     public async Task Play_with_unknown_choice_returns_choice_not_found()
     {
         var fixture = CreateFixture();
@@ -156,12 +197,14 @@ public sealed class SessionsControllerTests
     {
         var sessions = new FakeSessionRepository();
         var tokens = new FakeSessionTokenService();
+        var master = new FakeGameMaster();
         var catalog = new FakeCardCatalog(
             cards ?? [SessionTestData.ValidCard(), SessionTestData.NextCard()]);
         var controller = new SessionsController(
             new StartSessionHandler(catalog, sessions, tokens),
             new GetSessionHandler(catalog, sessions, tokens),
             new PlayChoiceHandler(catalog, sessions, tokens),
+            new PlayFreeActionHandler(catalog, sessions, tokens, master),
             Options.Create(new GameSessionOptions()));
 
         var httpContext = new DefaultHttpContext();
@@ -171,12 +214,13 @@ public sealed class SessionsControllerTests
             HttpContext = httpContext
         };
 
-        return new ControllerFixture(controller, sessions, tokens, httpContext);
+        return new ControllerFixture(controller, sessions, tokens, httpContext, master);
     }
 
     private sealed record ControllerFixture(
         SessionsController Controller,
         FakeSessionRepository Sessions,
         FakeSessionTokenService Tokens,
-        DefaultHttpContext Http);
+        DefaultHttpContext Http,
+        FakeGameMaster Master);
 }

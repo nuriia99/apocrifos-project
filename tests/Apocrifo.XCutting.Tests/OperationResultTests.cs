@@ -55,4 +55,24 @@ public sealed class OperationResultTests
 
         action.Should().Throw<ArgumentNullException>();
     }
+
+    [Fact]
+    public void ToFailure_preserves_the_error()
+    {
+        var source = OperationResult.Failure("code", "message");
+
+        var target = source.ToFailure<int>();
+
+        target.IsFailure.Should().BeTrue();
+        target.Value.Should().Be(0);
+        target.Error.Should().Be(new OperationError("code", "message"));
+    }
+
+    [Fact]
+    public void ToFailure_throws_on_success()
+    {
+        var action = () => OperationResult.Success().ToFailure<int>();
+
+        action.Should().Throw<InvalidOperationException>();
+    }
 }

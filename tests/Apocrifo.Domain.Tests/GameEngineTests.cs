@@ -189,6 +189,60 @@ public sealed class GameEngineTests
     }
 
     [Fact]
+    public void ApplyMasterChanges_applies_valid_changes()
+    {
+        var state = DomainTestData.State();
+
+        var result = GameEngine.ApplyMasterChanges(
+            state,
+            [
+                DomainTestData.Change(StateChange.Set, "scene", "acto1-02"),
+                DomainTestData.Change(StateChange.Inc, "stats.fatiga", 1)
+            ]);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.SceneId.Should().Be("acto1-02");
+        result.Value.Stats["fatiga"].Should().Be(1);
+        result.Value.Turn.Should().Be(2);
+        state.Turn.Should().Be(1);
+    }
+
+    [Fact]
+    public void ApplyMasterChanges_returns_too_many_changes()
+    {
+        var changes = Enumerable.Range(1, 6)
+            .Select(index => DomainTestData.Change(StateChange.Set, "scene", $"acto1-0{index}"))
+            .ToArray();
+
+        var result = GameEngine.ApplyMasterChanges(DomainTestData.State(), changes);
+
+        result.Error!.Code.Should().Be(ErrorCodes.TooManyChanges);
+    }
+
+    [Fact]
+    public void ApplyMasterChanges_returns_invariant_for_negative_stat()
+    {
+        var result = GameEngine.ApplyMasterChanges(
+            DomainTestData.State(),
+            [DomainTestData.Change(StateChange.Inc, "stats.fatiga", -1)]);
+
+        result.Error!.Code.Should().Be(ErrorCodes.InvariantViolated);
+    }
+
+    [Fact]
+    public void ApplyMasterChanges_accepts_five_changes()
+    {
+        var changes = Enumerable.Range(1, 5)
+            .Select(index => DomainTestData.Change(StateChange.Set, "scene", $"acto1-0{index}"))
+            .ToArray();
+
+        var result = GameEngine.ApplyMasterChanges(DomainTestData.State(), changes);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Turn.Should().Be(2);
+    }
+
+    [Fact]
     public void ApplyChoice_supports_flag_set_and_remove()
     {
         var card = DomainTestData.CardWithEffects(

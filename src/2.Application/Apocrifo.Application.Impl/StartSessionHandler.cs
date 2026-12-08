@@ -19,14 +19,14 @@ public sealed class StartSessionHandler(
         var cardResult = await cardCatalog.GetByIdAsync(startCardId, cancellationToken);
         if (cardResult.IsFailure)
         {
-            return OperationResult<SessionStarted>.Failure(cardResult.Error!);
+            return cardResult.ToFailure<SessionStarted>();
         }
 
         var card = cardResult.Value!;
         var validation = CardValidator.Validate(card);
         if (validation.IsFailure)
         {
-            return OperationResult<SessionStarted>.Failure(validation.Error!);
+            return validation.ToFailure<SessionStarted>();
         }
 
         var sessionToken = tokens.CreateToken();
@@ -35,7 +35,7 @@ public sealed class StartSessionHandler(
         var save = await sessions.SaveAsync(sessionId, state, cancellationToken);
         if (save.IsFailure)
         {
-            return OperationResult<SessionStarted>.Failure(save.Error!);
+            return save.ToFailure<SessionStarted>();
         }
 
         return OperationResult<SessionStarted>.Success(

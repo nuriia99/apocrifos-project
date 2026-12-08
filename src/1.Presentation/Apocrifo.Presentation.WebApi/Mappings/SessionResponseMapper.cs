@@ -15,6 +15,17 @@ public static class SessionResponseMapper
             ToResponse(session.Card));
     }
 
+    public static FreeActionResponse ToResponse(FreeActionResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        return new FreeActionResponse(
+            result.Master.Narration,
+            result.Master.Accepted,
+            result.Master.RejectionReason,
+            ToResponse(result.Session));
+    }
+
     private static GameStateResponse ToResponse(GameState state)
     {
         return new GameStateResponse(
