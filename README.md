@@ -87,7 +87,7 @@ Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcanc
 
 Ritmo: **2-3 horas por semana**. Sin prisa. El progreso se mide en hitos, no en semanas.
 
-Coste: **0 €/mes**. Todo corre en free tiers (Container Apps, GHCR, Neon y GitHub Models).
+Coste: **0 €/mes**. Todo corre en free tiers (Container Apps, GHCR, Neon y Google AI Studio).
 
 ---
 
@@ -95,7 +95,7 @@ Coste: **0 €/mes**. Todo corre en free tiers (Container Apps, GHCR, Neon y Git
 
 - **.NET 10 (LTS)** · ASP.NET Core MVC controllers · Blazor Web App
 - **PostgreSQL 17 + pgvector** · EF Core 10
-- **Microsoft.Extensions.AI** con `IChatClient` sobre **GitHub Models** (gratis); cambiar de proveedor es una línea
+- **Microsoft.Extensions.AI** con `IChatClient`; el `ChatClientGameMaster` es agnóstico y el proveedor se elige con `Ai:Endpoint`, `Ai:Model` y `Ai:ApiKey`. Por defecto, **Google AI Studio** (Gemini 3.5 Flash Lite, gratis)
 - **Docker Compose** para Postgres local · **OpenTelemetry** con atributos `gen_ai.*`
 - **xUnit v3 + FluentAssertions 7.x** · **NetArchTest** para la regla de dependencias
 - **GitHub Actions** → **Azure Container Apps** (OIDC, sin secretos estáticos)
@@ -133,7 +133,7 @@ llama a la API con `Api:BaseUrl` (por defecto `http://localhost:5080`). La pági
 enlaza con `/health`, que comprueba Postgres. Postgres escucha en `localhost:5433` para no
 chocar con un 5432 local; las credenciales por defecto están en `.env.example`.
 
-Para el Máster (F2), configura **Google AI Studio** (Gemini 2.5 Flash, free tier sin
+Para el Máster (F2), configura **Google AI Studio** (Gemini 3.5 Flash Lite, free tier sin
 tarjeta):
 
 1. Entra en https://aistudio.google.com/app/apikey con tu cuenta de Google.
@@ -145,7 +145,11 @@ dotnet user-secrets set "Ai:ApiKey" "<AIza...>" \
   --project src/1.Presentation/Apocrifo.Presentation.WebApi
 ```
 
-El endpoint y el modelo se configuran en `Ai:Endpoint` y `Ai:Model`; por defecto:
+El endpoint y el modelo se configuran en `appsettings.json` (`Ai:Endpoint` y `Ai:Model`).
+En Azure se pasan como variables de entorno `Ai__Endpoint`, `Ai__Model` y `Ai__ApiKey`
+(esta última como secreto de Container Apps).
+
+Valores locales:
 
 - `https://generativelanguage.googleapis.com/v1beta/openai/`
 - `gemini-3.5-flash-lite`

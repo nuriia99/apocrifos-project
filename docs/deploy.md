@@ -138,6 +138,9 @@ gh variable set AZURE_RESOURCE_GROUP --body "rg-apocrifo-dev"
 gh variable set AZURE_CONTAINER_APP --body "ca-apocrifo-dev"
 gh variable set AZURE_CONTAINER_APPS_ENV --body "cae-apocrifo-dev"
 gh variable set AZURE_WEB_APP --body "ca-apocrifo-web-dev"
+gh variable set AI_ENDPOINT --body "https://generativelanguage.googleapis.com/v1beta/openai/"
+gh variable set AI_MODEL --body "gemini-3.5-flash-lite"
+gh secret set AI_API_KEY --body "<AIza...>"
 ```
 
 Verificación (no muestra valores):

@@ -170,12 +170,12 @@ Ver §9. Ni la IA ni la humana hacen push a `main`. Nunca.
 | Registry | **GHCR, paquete público** | Gratis y sin credenciales de pull. Sustituye al ACR |
 
 > **Coste objetivo: 0 €/mes.** Container Apps (free grant con scale-to-zero), GHCR público,
-> Neon free, GitHub Models y los 2.000 minutos de Actions. No hay nada de pago en el camino
+> Neon free, Google AI Studio y los 2.000 minutos de Actions. No hay nada de pago en el camino
 > crítico: si algo se sale del free tier, se ve en la factura y se corrige.
 >
-> **El precio de gratis es el límite de peticiones.** GitHub Models permite del orden de
-> decenas de peticiones al día según modelo. Por eso los evals cachean respuestas (§10, F4a)
-> y el proveedor es intercambiable por configuración.
+> **El precio de gratis es el límite de peticiones.** Google AI Studio impone límites por
+> modelo. Por eso los evals cachean respuestas (§10, F4a) y el proveedor es intercambiable
+> por configuración.
 
 ### Librerías prohibidas (licencia comercial 2025-26)
 

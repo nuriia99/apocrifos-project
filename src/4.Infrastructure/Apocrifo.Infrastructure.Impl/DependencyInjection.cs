@@ -33,8 +33,8 @@ public static class DependencyInjection
         var aiSection = configuration.GetSection(AiOptions.SectionName);
         services.Configure<AiOptions>(options =>
         {
-            options.Endpoint = aiSection["Endpoint"] ?? options.Endpoint;
-            options.Model = aiSection["Model"] ?? options.Model;
+            options.Endpoint = aiSection["Endpoint"];
+            options.Model = aiSection["Model"];
             options.ApiKey = aiSection["ApiKey"];
         });
 
@@ -57,20 +57,27 @@ public static class DependencyInjection
         services.AddSingleton<IChatClient>(serviceProvider =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<AiOptions>>().Value;
-            var apiKey = options.ApiKey;
-            if (string.IsNullOrWhiteSpace(apiKey))
-            {
-                apiKey = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
-            }
 
-            if (string.IsNullOrWhiteSpace(apiKey))
+            if (string.IsNullOrWhiteSpace(options.Endpoint))
             {
                 throw new InvalidOperationException(
-                    "Ai:ApiKey or GITHUB_TOKEN is required for the game master.");
+                    "Ai:Endpoint is required for the game master.");
+            }
+
+            if (string.IsNullOrWhiteSpace(options.Model))
+            {
+                throw new InvalidOperationException(
+                    "Ai:Model is required for the game master.");
+            }
+
+            if (string.IsNullOrWhiteSpace(options.ApiKey))
+            {
+                throw new InvalidOperationException(
+                    "Ai:ApiKey is required for the game master.");
             }
 
             var client = new OpenAIClient(
-                new ApiKeyCredential(apiKey),
+                new ApiKeyCredential(options.ApiKey),
                 new OpenAIClientOptions
                 {
                     Endpoint = new Uri(options.Endpoint, UriKind.Absolute)
