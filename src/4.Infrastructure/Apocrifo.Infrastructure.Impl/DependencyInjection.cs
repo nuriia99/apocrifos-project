@@ -95,7 +95,11 @@ public static class DependencyInjection
                     Endpoint = new Uri(options.Endpoint, UriKind.Absolute)
                 });
 
-            return client.GetChatClient(options.Model).AsIChatClient();
+            return client.GetChatClient(options.Model)
+                .AsIChatClient()
+                .AsBuilder()
+                .UseOpenTelemetry(sourceName: ChatClientGameMaster.ActivitySourceName)
+                .Build();
         });
 
         services.AddSingleton<IGameMaster, ChatClientGameMaster>();

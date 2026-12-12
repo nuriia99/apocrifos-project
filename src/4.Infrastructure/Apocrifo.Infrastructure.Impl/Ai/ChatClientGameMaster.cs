@@ -15,6 +15,8 @@ public sealed class ChatClientGameMaster(
     IChatClient chatClient,
     IOptions<AiOptions> options) : IGameMaster
 {
+    public const string ActivitySourceName = "Apocrifo.Ai";
+
     private const float Temperature = 0.3f;
     private const int MaxOutputTokens = 1500;
     private const decimal TokensPerMillion = 1_000_000m;
@@ -25,11 +27,13 @@ public sealed class ChatClientGameMaster(
         Responde SIEMPRE con un objeto JSON con esta forma:
         {"narration":"...","accepted":true,"rejectionReason":null,"stateChanges":[{"op":"inc","path":"stats.fatiga","value":1}],"citations":["canon:el-canon#tachones"]}
         Reglas:
-        - narration en español, máximo 600 caracteres.
+        - narration en español, máximo 600 caracteres, en segunda persona.
         - accepted=true si la acción es posible; false si no, con rejectionReason.
+        - Si la acción es imposible, absurda o rompe el canon, accepted=false y rejectionReason breve; no inventes stateChanges para justificarla.
+        - No narres como ocurrido nada que no hayas aceptado.
         - stateChanges solo con op set/inc/add/remove y paths válidos; máximo 5.
-        - No uses la escena en stateChanges; el motor aplica la elección.
-        - No inventes personajes, lugares ni objetos fuera del canon.
+        - No uses la escena en stateChanges; la carta actual manda.
+        - No inventes personajes, lugares ni objetos que no aparezcan en el estado, la carta o el canon.
         - citations con referencias canon:... si usas el canon.
         """;
 
@@ -55,6 +59,7 @@ public sealed class ChatClientGameMaster(
 
         var options = new ChatOptions
         {
+            ModelId = _options.Model,
             ResponseFormat = ChatResponseFormat.ForJsonSchema<MasterResponse>(),
             Temperature = Temperature,
             MaxOutputTokens = MaxOutputTokens

@@ -74,7 +74,7 @@ calidad baja.
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
-| **F2** | El Máster: texto libre, validación, trazas | 🟨 F2d |
+| **F2** | El Máster: texto libre, validación, trazas | ✅ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
@@ -83,7 +83,8 @@ calidad baja.
 **F2a completada**: puerto `IGameMaster` y `ChatClientGameMaster` con structured outputs.
 **F2b completada**: validación en dominio, reintento único, degradación y acción libre.
 **F2c completada**: `action_log` con input, propuesta, veredicto, latencia, tokens y coste.
-Siguiente: F2d (trazas OTel `gen_ai.*`).
+**F2d completada**: trazas `gen_ai.*` de cada llamada al modelo (source `Apocrifo.Ai`) y
+prompt ajustado con pruebas manuales. **F2 completada**; siguiente: F3 (canon y RAG).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -169,7 +170,9 @@ dotnet build
 dotnet test
 ```
 
-En `Development`, OpenTelemetry exporta trazas y métricas a consola.
+En `Development`, OpenTelemetry exporta trazas y métricas a consola. Las llamadas al
+Máster salen con la source `Apocrifo.Ai` y atributos `gen_ai.*` (modelo, temperatura,
+tokens y motivos de fin).
 
 La persistencia usa EF Core 10 + Npgsql. La API usa la tabla `sessions` (`id`, `state`
 `jsonb`, `updated_at`, `expires_at`) cuando hay `ConnectionStrings:Default`; si no, cae a

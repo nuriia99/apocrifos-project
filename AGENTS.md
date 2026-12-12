@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F2c completada** (action_log) → siguiente: F2d (trazas OTel) |
+| Fase actual | **F2d completada** (trazas OTel y prompt) → siguiente: F3a (ingest del canon) |
 | Última actualización | 2026-12-12 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
