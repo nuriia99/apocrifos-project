@@ -18,13 +18,13 @@ public sealed class GameApiClient(HttpClient httpClient)
         var tokenResult = await GetCsrfTokenAsync(cancellationToken);
         if (tokenResult.IsFailure)
         {
-            return OperationResult<SessionResponse>.Failure(tokenResult.Error!);
+            return tokenResult.ToFailure<SessionResponse>();
         }
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/sessions");
         request.Headers.Add(CsrfHeader, tokenResult.Value!);
 
-        return await SendAsync(request, cancellationToken);
+        return await SendAsync<SessionResponse>(request, cancellationToken);
     }
 
     public async Task<OperationResult<SessionResponse>> PlayAsync(
@@ -34,7 +34,7 @@ public sealed class GameApiClient(HttpClient httpClient)
         var tokenResult = await GetCsrfTokenAsync(cancellationToken);
         if (tokenResult.IsFailure)
         {
-            return OperationResult<SessionResponse>.Failure(tokenResult.Error!);
+            return tokenResult.ToFailure<SessionResponse>();
         }
 
         using var request = new HttpRequestMessage(
@@ -43,7 +43,26 @@ public sealed class GameApiClient(HttpClient httpClient)
         request.Headers.Add(CsrfHeader, tokenResult.Value!);
         request.Content = JsonContent.Create(new PlayChoiceRequest(choiceId));
 
-        return await SendAsync(request, cancellationToken);
+        return await SendAsync<SessionResponse>(request, cancellationToken);
+    }
+
+    public async Task<OperationResult<FreeActionResponse>> FreeActionAsync(
+        string action,
+        CancellationToken cancellationToken = default)
+    {
+        var tokenResult = await GetCsrfTokenAsync(cancellationToken);
+        if (tokenResult.IsFailure)
+        {
+            return tokenResult.ToFailure<FreeActionResponse>();
+        }
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/api/sessions/current/free-action");
+        request.Headers.Add(CsrfHeader, tokenResult.Value!);
+        request.Content = JsonContent.Create(new PlayFreeActionRequest(action));
+
+        return await SendAsync<FreeActionResponse>(request, cancellationToken);
     }
 
     private async Task<OperationResult<string>> GetCsrfTokenAsync(
@@ -95,7 +114,7 @@ public sealed class GameApiClient(HttpClient httpClient)
         }
     }
 
-    private async Task<OperationResult<SessionResponse>> SendAsync(
+    private async Task<OperationResult<T>> SendAsync<T>(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
@@ -105,23 +124,22 @@ public sealed class GameApiClient(HttpClient httpClient)
 
             if (response.IsSuccessStatusCode)
             {
-                var session = await response.Content.ReadFromJsonAsync<SessionResponse>(
-                    cancellationToken);
+                var value = await response.Content.ReadFromJsonAsync<T>(cancellationToken);
 
-                return session is null
-                    ? OperationResult<SessionResponse>.Failure(
+                return value is null
+                    ? OperationResult<T>.Failure(
                         "api_invalid_response",
                         "La API devolvió una respuesta inválida.")
-                    : OperationResult<SessionResponse>.Success(session);
+                    : OperationResult<T>.Success(value);
             }
 
             var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(
                 cancellationToken);
-            var code = problem?.Extensions.TryGetValue("code", out var value) == true
-                ? value?.ToString()
+            var code = problem?.Extensions.TryGetValue("code", out var codeValue) == true
+                ? codeValue?.ToString()
                 : null;
 
-            return OperationResult<SessionResponse>.Failure(
+            return OperationResult<T>.Failure(
                 code ?? "api_error",
                 problem?.Detail ?? "No se pudo completar la acción.");
         }
@@ -131,21 +149,23 @@ public sealed class GameApiClient(HttpClient httpClient)
         }
         catch (TaskCanceledException)
         {
-            return OperationResult<SessionResponse>.Failure(
+            return OperationResult<T>.Failure(
                 "api_timeout",
                 "La API tardó demasiado en responder.");
         }
         catch (HttpRequestException)
         {
-            return OperationResult<SessionResponse>.Failure(
+            return OperationResult<T>.Failure(
                 "api_unavailable",
                 "No se pudo conectar con la API.");
         }
         catch (JsonException)
         {
-            return OperationResult<SessionResponse>.Failure(
+            return OperationResult<T>.Failure(
                 "api_invalid_response",
                 "La API devolvió una respuesta inválida.");
         }
     }
+
+
 }

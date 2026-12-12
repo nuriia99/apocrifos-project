@@ -21,6 +21,7 @@ public sealed class SessionsController(
     StartSessionHandler startSession,
     GetSessionHandler getSession,
     PlayChoiceHandler playChoice,
+    PlayFreeActionHandler playFreeAction,
     IOptions<GameSessionOptions> sessionOptions) : ControllerBase
 {
     [HttpPost]
@@ -72,6 +73,27 @@ public sealed class SessionsController(
         var result = await playChoice.HandleAsync(
             sessionToken,
             request.ChoiceId,
+            cancellationToken);
+
+        return result.IsFailure
+            ? new ObjectResult(result)
+            : Ok(SessionResponseMapper.ToResponse(result.Value!));
+    }
+
+    [HttpPost("current/free-action")]
+    public async Task<IActionResult> PlayFreeAction(
+        [FromBody] PlayFreeActionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var sessionToken = ReadSessionToken();
+        if (sessionToken is null)
+        {
+            return SessionRequired();
+        }
+
+        var result = await playFreeAction.HandleAsync(
+            sessionToken,
+            request.Action,
             cancellationToken);
 
         return result.IsFailure

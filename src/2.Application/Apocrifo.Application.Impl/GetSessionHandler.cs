@@ -18,14 +18,14 @@ public sealed class GetSessionHandler(
         var stateResult = await sessions.GetAsync(sessionId, cancellationToken);
         if (stateResult.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(stateResult.Error!);
+            return stateResult.ToFailure<SessionView>();
         }
 
         var state = stateResult.Value!;
         var cardResult = await cardCatalog.GetByIdAsync(state.SceneId, cancellationToken);
         if (cardResult.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(cardResult.Error!);
+            return cardResult.ToFailure<SessionView>();
         }
 
         return OperationResult<SessionView>.Success(new SessionView(state, cardResult.Value!));

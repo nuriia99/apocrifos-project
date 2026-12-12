@@ -119,3 +119,23 @@ internal sealed class FakeSessionTokenService : ISessionTokenService
         return $"hash:{token}";
     }
 }
+
+internal sealed class FakeGameMaster : IGameMaster
+{
+    private readonly Queue<OperationResult<MasterResponse>> _responses = new();
+
+    public List<MasterRequest> Requests { get; } = [];
+
+    public void Enqueue(OperationResult<MasterResponse> response)
+    {
+        _responses.Enqueue(response);
+    }
+
+    public Task<OperationResult<MasterResponse>> RespondAsync(
+        MasterRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        Requests.Add(request);
+        return Task.FromResult(_responses.Dequeue());
+    }
+}

@@ -4,9 +4,9 @@ public sealed class AiOptions
 {
     public const string SectionName = "Ai";
 
-    public string Endpoint { get; set; } = "https://models.github.ai/inference";
+    public string? Endpoint { get; set; }
 
-    public string Model { get; set; } = "openai/gpt-4.1-mini";
+    public string? Model { get; set; }
 
     public string? ApiKey { get; set; }
 }

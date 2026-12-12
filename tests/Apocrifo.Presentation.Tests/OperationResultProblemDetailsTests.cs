@@ -21,6 +21,10 @@ public sealed class OperationResultProblemDetailsTests
     [InlineData(ErrorCodes.CardNotFound, StatusCodes.Status500InternalServerError)]
     [InlineData(ErrorCodes.CardInvalid, StatusCodes.Status500InternalServerError)]
     [InlineData(ErrorCodes.InvalidState, StatusCodes.Status500InternalServerError)]
+    [InlineData(ErrorCodes.MasterEmptyResponse, StatusCodes.Status502BadGateway)]
+    [InlineData(ErrorCodes.MasterInvalidJson, StatusCodes.Status502BadGateway)]
+    [InlineData(ErrorCodes.MasterInvalidResponse, StatusCodes.Status502BadGateway)]
+    [InlineData(ErrorCodes.MasterUnavailable, StatusCodes.Status503ServiceUnavailable)]
     [InlineData("save_failed", StatusCodes.Status503ServiceUnavailable)]
     [InlineData("unknown", StatusCodes.Status500InternalServerError)]
     public void StatusFor_maps_the_error_code(string code, int expected)

@@ -26,7 +26,7 @@ internal static class StateChangeApplier
             var result = ApplyChange(draft, change);
             if (result.IsFailure)
             {
-                return OperationResult<GameState>.Failure(result.Error!);
+                return result.ToFailure<GameState>();
             }
         }
 

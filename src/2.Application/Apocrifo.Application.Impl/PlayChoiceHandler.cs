@@ -19,40 +19,40 @@ public sealed class PlayChoiceHandler(
         var stateResult = await sessions.GetAsync(sessionId, cancellationToken);
         if (stateResult.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(stateResult.Error!);
+            return stateResult.ToFailure<SessionView>();
         }
 
         var state = stateResult.Value!;
         var cardResult = await cardCatalog.GetByIdAsync(state.SceneId, cancellationToken);
         if (cardResult.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(cardResult.Error!);
+            return cardResult.ToFailure<SessionView>();
         }
 
         var card = cardResult.Value!;
         var validation = CardValidator.Validate(card);
         if (validation.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(validation.Error!);
+            return validation.ToFailure<SessionView>();
         }
 
         var result = GameEngine.ApplyChoice(state, card, choiceId);
         if (result.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(result.Error!);
+            return result.ToFailure<SessionView>();
         }
 
         var nextState = result.Value!;
         var nextCardResult = await cardCatalog.GetByIdAsync(nextState.SceneId, cancellationToken);
         if (nextCardResult.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(nextCardResult.Error!);
+            return nextCardResult.ToFailure<SessionView>();
         }
 
         var save = await sessions.SaveAsync(sessionId, nextState, cancellationToken);
         if (save.IsFailure)
         {
-            return OperationResult<SessionView>.Failure(save.Error!);
+            return save.ToFailure<SessionView>();
         }
 
         return OperationResult<SessionView>.Success(

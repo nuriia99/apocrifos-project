@@ -1,3 +1,4 @@
+using System.ClientModel;
 using System.Text.Json;
 
 using Apocrifo.Application.Contracts;
@@ -66,7 +67,20 @@ public sealed class ChatClientGameMaster(IChatClient chatClient) : IGameMaster
         catch (Exception exception)
             when (exception is HttpRequestException or TaskCanceledException or IOException)
         {
-            return Failure(
+            return OperationResult<MasterResponse>.Failure(
+                ErrorCodes.MasterUnavailable,
+                "El Máster no está disponible.");
+        }
+        catch (JsonException)
+        {
+            return OperationResult<MasterResponse>.Failure(
+                ErrorCodes.MasterInvalidJson,
+                "El Máster devolvió una respuesta inválida.");
+        }
+        catch (ClientResultException exception)
+            when (exception.Status is 429 or >= 500)
+        {
+            return OperationResult<MasterResponse>.Failure(
                 ErrorCodes.MasterUnavailable,
                 "El Máster no está disponible.");
         }
@@ -74,7 +88,7 @@ public sealed class ChatClientGameMaster(IChatClient chatClient) : IGameMaster
         var text = response.Text;
         if (string.IsNullOrWhiteSpace(text))
         {
-            return Failure(
+            return OperationResult<MasterResponse>.Failure(
                 ErrorCodes.MasterEmptyResponse,
                 "El Máster devolvió una respuesta vacía.");
         }
@@ -83,14 +97,14 @@ public sealed class ChatClientGameMaster(IChatClient chatClient) : IGameMaster
         {
             var master = JsonSerializer.Deserialize<MasterResponse>(text, JsonOptions);
             return master is null
-                ? Failure(
+                ? OperationResult<MasterResponse>.Failure(
                     ErrorCodes.MasterInvalidJson,
                     "El Máster devolvió una respuesta inválida.")
                 : OperationResult<MasterResponse>.Success(master);
         }
         catch (JsonException)
         {
-            return Failure(
+            return OperationResult<MasterResponse>.Failure(
                 ErrorCodes.MasterInvalidJson,
                 "El Máster devolvió una respuesta inválida.");
         }
@@ -103,13 +117,9 @@ public sealed class ChatClientGameMaster(IChatClient chatClient) : IGameMaster
             {
                 state = request.State,
                 card = request.Card,
-                action = request.PlayerAction
+                action = request.PlayerAction,
+                feedback = request.Feedback
             },
             JsonOptions);
-    }
-
-    private static OperationResult<MasterResponse> Failure(string code, string message)
-    {
-        return OperationResult<MasterResponse>.Failure(code, message);
     }
 }
