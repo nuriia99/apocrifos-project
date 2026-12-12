@@ -83,6 +83,8 @@ internal sealed class FakeSessionTokenService : ISessionTokenService
 
 internal sealed class FakeGameMaster : IGameMaster
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly Queue<OperationResult<MasterResponse>> _responses = new();
 
     public List<MasterRequest> Requests { get; } = [];
@@ -92,12 +94,61 @@ internal sealed class FakeGameMaster : IGameMaster
         _responses.Enqueue(response);
     }
 
-    public Task<OperationResult<MasterResponse>> RespondAsync(
+    public Task<MasterCall> RespondAsync(
         MasterRequest request,
         CancellationToken cancellationToken = default)
     {
         Requests.Add(request);
-        return Task.FromResult(_responses.Dequeue());
+        var result = _responses.Dequeue();
+        var rawResponse = result.IsSuccess
+            ? JsonSerializer.Serialize(result.Value, JsonOptions)
+            : string.Empty;
+
+        return Task.FromResult(new MasterCall(
+            result,
+            "fake-model",
+            rawResponse,
+            InputTokens: 10,
+            OutputTokens: 20,
+            Latency: TimeSpan.FromMilliseconds(5),
+            CostUsd: 0.01m));
+    }
+}
+
+internal sealed class FakeActionLogRepository : IActionLogRepository
+{
+    public List<ActionLogEntry> Entries { get; } = [];
+
+    public bool Fail { get; set; }
+
+    public bool Throw { get; set; }
+
+    public Task<OperationResult> AddAsync(
+        ActionLogEntry entry,
+        CancellationToken cancellationToken = default)
+    {
+        if (Throw)
+        {
+            throw new InvalidOperationException("The action log is unavailable.");
+        }
+
+        if (Fail)
+        {
+            return Task.FromResult(OperationResult.Failure(
+                "action_log_failed",
+                "The action log is unavailable."));
+        }
+
+        Entries.Add(entry);
+        return Task.FromResult(OperationResult.Success());
+    }
+}
+
+internal sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow()
+    {
+        return now;
     }
 }
 

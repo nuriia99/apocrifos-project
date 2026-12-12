@@ -10,6 +10,7 @@ using FluentAssertions;
 
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 using Xunit;
@@ -204,7 +205,14 @@ public sealed class SessionsControllerTests
             new StartSessionHandler(catalog, sessions, tokens),
             new GetSessionHandler(catalog, sessions, tokens),
             new PlayChoiceHandler(catalog, sessions, tokens),
-            new PlayFreeActionHandler(catalog, sessions, tokens, master),
+            new PlayFreeActionHandler(
+                catalog,
+                sessions,
+                new FakeActionLogRepository(),
+                tokens,
+                master,
+                TimeProvider.System,
+                NullLogger<PlayFreeActionHandler>.Instance),
             Options.Create(new GameSessionOptions()));
 
         var httpContext = new DefaultHttpContext();

@@ -131,11 +131,28 @@ internal sealed class FakeGameMaster : IGameMaster
         _responses.Enqueue(response);
     }
 
-    public Task<OperationResult<MasterResponse>> RespondAsync(
+    public Task<MasterCall> RespondAsync(
         MasterRequest request,
         CancellationToken cancellationToken = default)
     {
         Requests.Add(request);
-        return Task.FromResult(_responses.Dequeue());
+        return Task.FromResult(new MasterCall(
+            _responses.Dequeue(),
+            "fake-model",
+            string.Empty,
+            InputTokens: 0,
+            OutputTokens: 0,
+            Latency: TimeSpan.Zero,
+            CostUsd: 0m));
+    }
+}
+
+internal sealed class FakeActionLogRepository : IActionLogRepository
+{
+    public Task<OperationResult> AddAsync(
+        ActionLogEntry entry,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(OperationResult.Success());
     }
 }

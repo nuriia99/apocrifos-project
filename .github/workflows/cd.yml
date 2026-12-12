@@ -86,8 +86,7 @@ jobs:
             --environment "${{ vars.AZURE_CONTAINER_APPS_ENV }}" \
             --image "${{ env.IMAGE_NAME }}:${{ github.sha }}" \
             --target-port 8080 \
-            --ingress external \
-            --env-vars "Ai__Endpoint=${{ vars.AI_ENDPOINT }} Ai__Model=${{ vars.AI_MODEL }}"
+            --ingress external
 
           az containerapp secret set \
             --name "${{ vars.AZURE_CONTAINER_APP }}" \
@@ -97,7 +96,7 @@ jobs:
           az containerapp update \
             --name "${{ vars.AZURE_CONTAINER_APP }}" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --set-env-vars "Ai__ApiKey=secretref:ai-api-key" \
+            --set-env-vars "Ai__Endpoint=${{ vars.AI_ENDPOINT }}" "Ai__Model=${{ vars.AI_MODEL }}" "Ai__ApiKey=secretref:ai-api-key" \
             --min-replicas 0 \
             --max-replicas 1
 

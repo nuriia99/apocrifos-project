@@ -74,14 +74,16 @@ calidad baja.
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
-| **F2** | El Máster: texto libre, validación, trazas | 🟨 F2c |
+| **F2** | El Máster: texto libre, validación, trazas | 🟨 F2d |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ⬜ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
-**F0 completada** (F0a-F0c). **F1a completada**: dominio, motor, CLI jugable y 5 cartas.
-**F1b completada**: EF Core, migración `InitialSessions`, tabla `sessions` con `state` en
-`jsonb` y repositorio EF. Siguiente: F1c (controllers de sesión y acción).
+**F0 completada** (F0a-F0c). **F1 completada**: dominio, motor, 20 cartas, API y WebApp.
+**F2a completada**: puerto `IGameMaster` y `ChatClientGameMaster` con structured outputs.
+**F2b completada**: validación en dominio, reintento único, degradación y acción libre.
+**F2c completada**: `action_log` con input, propuesta, veredicto, latencia, tokens y coste.
+Siguiente: F2d (trazas OTel `gen_ai.*`).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -148,6 +150,8 @@ dotnet user-secrets set "Ai:ApiKey" "<AIza...>" \
 El endpoint y el modelo se configuran en `appsettings.json` (`Ai:Endpoint` y `Ai:Model`).
 En Azure se pasan como variables de entorno `Ai__Endpoint`, `Ai__Model` y `Ai__ApiKey`
 (esta última como secreto de Container Apps).
+El coste del `action_log` se calcula con `Ai:InputCostPerMillionTokens` y
+`Ai:OutputCostPerMillionTokens` (USD por millón de tokens); por defecto 0 en el free tier.
 
 Valores locales:
 

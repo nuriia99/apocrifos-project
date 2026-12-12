@@ -1,7 +1,11 @@
-# ADR 0003 — Free tier: GitHub Models, embeddings locales y Azure Container Apps
+# ADR 0003 — Free tier: proveedor de IA intercambiable, embeddings locales y Azure Container Apps
 
 - Estado: Aceptada
 - Fecha: 2026-12-03
+
+> **Revisión 2026-12-12:** el proveedor por defecto pasa de GitHub Models a Google AI
+> Studio (Gemini 3.5 Flash Lite) por disponibilidad del free tier. La decisión de fondo
+> —proveedor intercambiable vía `IChatClient` y configuración— no cambia.
 
 ## Contexto
 
@@ -12,9 +16,10 @@ Los proveedores de IA y los planes gratuitos cambian; el código no debe quedar 
 
 ## Decisión
 
-- **Modelo principal: GitHub Models** a través de `Microsoft.Extensions.AI` (`IChatClient`).
-  El proveedor se cambia por configuración; Google AI Studio/Groq quedan como reserva ante
-  un 429. Azure OpenAI es una opción de pago, fuera del camino crítico.
+- **Modelo principal: Google AI Studio** (Gemini 3.5 Flash Lite) a través de
+  `Microsoft.Extensions.AI` (`IChatClient`). El proveedor se cambia por configuración;
+  GitHub Models/Groq quedan como reserva ante un 429. Azure OpenAI es una opción de pago,
+  fuera del camino crítico.
 - **Embeddings locales** con SmartComponents.LocalEmbeddings (ONNX en proceso). El canon no
   sale de la máquina y no hay coste por API.
 - **Postgres 17 + pgvector**: contenedor local con Docker Compose; Neon free en dev/prod.
@@ -27,8 +32,8 @@ Los proveedores de IA y los planes gratuitos cambian; el código no debe quedar 
 
 ## Consecuencias
 
-- Límite de peticiones diarias en GitHub Models; los evals cachean respuestas y el
-  proveedor es intercambiable.
+- Límite de peticiones en Google AI Studio; los evals cachean respuestas y el proveedor
+  es intercambiable.
 - Cold start al salir de scale-to-zero; aceptable para un juego de un jugador.
 - Regiones y cuotas del free tier pueden cambiar; la infraestructura es reemplazable.
 - El coste se mantiene en 0 € mientras se respeten los free tiers; hay que vigilar la

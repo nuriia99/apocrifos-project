@@ -143,6 +143,11 @@ gh variable set AI_MODEL --body "gemini-3.5-flash-lite"
 gh secret set AI_API_KEY --body "<AIza...>"
 ```
 
+El coste del `action_log` usa `Ai__InputCostPerMillionTokens` y
+`Ai__OutputCostPerMillionTokens` (USD por millón de tokens). Para Google AI Studio free
+tier se quedan en 0; para un proveedor de pago se añaden como variables de entorno del
+contenedor.
+
 Verificación (no muestra valores):
 
 ```bash
@@ -251,6 +256,20 @@ az containerapp update \
   --resource-group rg-apocrifo-dev \
   --set-env-vars ConnectionStrings__Default=secretref:connectionstrings-default
 ```
+
+## Migraciones
+
+La API no aplica migraciones al arrancar. Aplica el esquema contra Neon antes de desplegar
+un cambio de tablas:
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet ef database update \
+  --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl \
+  --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi \
+  --connection "<cadena de Neon>"
+```
+
+La migración `AddActionLog` crea `action_log` y sus índices.
 
 ## Estado actual
 
