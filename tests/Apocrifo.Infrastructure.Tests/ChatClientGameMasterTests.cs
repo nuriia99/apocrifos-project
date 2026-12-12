@@ -5,6 +5,7 @@ using Apocrifo.Infrastructure.Impl.Ai;
 using FluentAssertions;
 
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
 
 using Xunit;
 
@@ -19,28 +20,30 @@ public sealed class ChatClientGameMasterTests
             {"narration":"La puerta cede.","accepted":true,"rejectionReason":null,"stateChanges":[{"op":"inc","path":"stats.fatiga","value":1}],"citations":["canon:el-canon#tachones"]}
             """;
         var capture = new Capture();
-        var master = new ChatClientGameMaster(new FakeChatClient(json, capture));
+        var master = CreateMaster(new FakeChatClient(json, capture));
 
-        var result = await master.RespondAsync(
+        var call = await master.RespondAsync(
             Request(),
             TestContext.Current.CancellationToken);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Value!.Narration.Should().Be("La puerta cede.");
-        result.Value.Accepted.Should().BeTrue();
-        result.Value.RejectionReason.Should().BeNull();
-        result.Value.StateChanges.Should().ContainSingle();
-        result.Value.StateChanges[0].Op.Should().Be("inc");
-        result.Value.StateChanges[0].Path.Should().Be("stats.fatiga");
-        result.Value.StateChanges[0].Value.GetInt32().Should().Be(1);
-        result.Value.Citations.Should().Contain("canon:el-canon#tachones");
+        call.Response.IsSuccess.Should().BeTrue();
+        call.Response.Value!.Narration.Should().Be("La puerta cede.");
+        call.Response.Value.Accepted.Should().BeTrue();
+        call.Response.Value.RejectionReason.Should().BeNull();
+        call.Response.Value.StateChanges.Should().ContainSingle();
+        call.Response.Value.StateChanges[0].Op.Should().Be("inc");
+        call.Response.Value.StateChanges[0].Path.Should().Be("stats.fatiga");
+        call.Response.Value.StateChanges[0].Value.GetInt32().Should().Be(1);
+        call.Response.Value.Citations.Should().Contain("canon:el-canon#tachones");
+        call.Model.Should().Be("test-model");
+        call.RawResponse.Should().Contain("La puerta cede.");
     }
 
     [Fact]
     public async Task RespondAsync_uses_structured_output_and_the_expected_options()
     {
         var capture = new Capture();
-        var master = new ChatClientGameMaster(new FakeChatClient("{}", capture));
+        var master = CreateMaster(new FakeChatClient("{}", capture));
 
         await master.RespondAsync(
             Request(),
@@ -61,7 +64,7 @@ public sealed class ChatClientGameMasterTests
     public async Task RespondAsync_includes_the_retry_feedback_in_the_prompt()
     {
         var capture = new Capture();
-        var master = new ChatClientGameMaster(new FakeChatClient("{}", capture));
+        var master = CreateMaster(new FakeChatClient("{}", capture));
 
         await master.RespondAsync(
             new MasterRequest(
@@ -84,40 +87,82 @@ public sealed class ChatClientGameMasterTests
     [Fact]
     public async Task RespondAsync_returns_empty_response()
     {
-        var master = new ChatClientGameMaster(new FakeChatClient("", new Capture()));
+        var master = CreateMaster(new FakeChatClient("", new Capture()));
 
-        var result = await master.RespondAsync(
+        var call = await master.RespondAsync(
             Request(),
             TestContext.Current.CancellationToken);
 
-        result.Error!.Code.Should().Be(ErrorCodes.MasterEmptyResponse);
+        call.Response.Error!.Code.Should().Be(ErrorCodes.MasterEmptyResponse);
+        call.Model.Should().Be("test-model");
+        call.RawResponse.Should().BeEmpty();
     }
 
     [Fact]
     public async Task RespondAsync_returns_invalid_json()
     {
-        var master = new ChatClientGameMaster(new FakeChatClient("not json", new Capture()));
+        var master = CreateMaster(new FakeChatClient("not json", new Capture()));
 
-        var result = await master.RespondAsync(
+        var call = await master.RespondAsync(
             Request(),
             TestContext.Current.CancellationToken);
 
-        result.Error!.Code.Should().Be(ErrorCodes.MasterInvalidJson);
+        call.Response.Error!.Code.Should().Be(ErrorCodes.MasterInvalidJson);
+        call.RawResponse.Should().Be("not json");
     }
 
     [Fact]
     public async Task RespondAsync_returns_unavailable_when_the_client_fails()
     {
-        var master = new ChatClientGameMaster(
-            new FakeChatClient(
-                () => throw new HttpRequestException("down"),
-                new Capture()));
+        var master = CreateMaster(new FakeChatClient(
+            () => throw new HttpRequestException("down"),
+            new Capture()));
 
-        var result = await master.RespondAsync(
+        var call = await master.RespondAsync(
             Request(),
             TestContext.Current.CancellationToken);
 
-        result.Error!.Code.Should().Be(ErrorCodes.MasterUnavailable);
+        call.Response.Error!.Code.Should().Be(ErrorCodes.MasterUnavailable);
+        call.RawResponse.Should().BeEmpty();
+        call.InputTokens.Should().Be(0);
+        call.OutputTokens.Should().Be(0);
+        call.CostUsd.Should().Be(0m);
+        call.Latency.Should().BeGreaterThanOrEqualTo(TimeSpan.Zero);
+    }
+
+    [Fact]
+    public async Task RespondAsync_reports_usage_and_cost()
+    {
+        const string json = """
+            {"narration":"ok","accepted":false,"rejectionReason":null,"stateChanges":[],"citations":[]}
+            """;
+        var usage = new UsageDetails
+        {
+            InputTokenCount = 1_000_000,
+            OutputTokenCount = 500_000
+        };
+        var master = CreateMaster(new FakeChatClient(json, new Capture(), usage));
+
+        var call = await master.RespondAsync(
+            Request(),
+            TestContext.Current.CancellationToken);
+
+        call.InputTokens.Should().Be(1_000_000);
+        call.OutputTokens.Should().Be(500_000);
+        call.CostUsd.Should().Be(2m);
+        call.Latency.Should().BeGreaterThanOrEqualTo(TimeSpan.Zero);
+    }
+
+    private static ChatClientGameMaster CreateMaster(IChatClient chatClient)
+    {
+        return new ChatClientGameMaster(
+            chatClient,
+            Options.Create(new AiOptions
+            {
+                Model = "test-model",
+                InputCostPerMillionTokens = 1m,
+                OutputCostPerMillionTokens = 2m
+            }));
     }
 
     private static MasterRequest Request()
@@ -138,16 +183,18 @@ public sealed class ChatClientGameMasterTests
     {
         private readonly Func<string> _text;
         private readonly Capture _capture;
+        private readonly UsageDetails? _usage;
 
-        public FakeChatClient(string text, Capture capture)
-            : this(() => text, capture)
+        public FakeChatClient(string text, Capture capture, UsageDetails? usage = null)
+            : this(() => text, capture, usage)
         {
         }
 
-        public FakeChatClient(Func<string> text, Capture capture)
+        public FakeChatClient(Func<string> text, Capture capture, UsageDetails? usage = null)
         {
             _text = text;
             _capture = capture;
+            _usage = usage;
         }
 
         public Task<ChatResponse> GetResponseAsync(
@@ -159,7 +206,10 @@ public sealed class ChatClientGameMasterTests
             _capture.Options = options;
 
             var response = new ChatResponse(
-                new ChatMessage(ChatRole.Assistant, _text()));
+                new ChatMessage(ChatRole.Assistant, _text()))
+            {
+                Usage = _usage
+            };
             return Task.FromResult(response);
         }
 

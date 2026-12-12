@@ -3,13 +3,18 @@ using Apocrifo.Domain;
 using Apocrifo.Domain.RepositoryContracts;
 using Apocrifo.XCutting;
 
+using Microsoft.Extensions.Logging;
+
 namespace Apocrifo.Application.Impl;
 
 public sealed class PlayFreeActionHandler(
     ICardCatalog cardCatalog,
     ISessionRepository sessions,
+    IActionLogRepository actionLogs,
     ISessionTokenService tokens,
-    IGameMaster gameMaster)
+    IGameMaster gameMaster,
+    TimeProvider timeProvider,
+    ILogger<PlayFreeActionHandler> logger)
 {
     public async Task<OperationResult<FreeActionResult>> HandleAsync(
         string sessionToken,
@@ -33,57 +38,113 @@ public sealed class PlayFreeActionHandler(
         }
 
         var card = cardResult.Value!;
-        var request = new MasterRequest(state, card, playerAction);
+        var draft = new ActionLogDraft(sessionId, state.Turn, card.Id, playerAction);
+        var result = await ExecuteAsync(state, card, draft, cancellationToken);
+        await PersistLogAsync(draft, cancellationToken);
+        return result;
+    }
+
+    private async Task<OperationResult<FreeActionResult>> ExecuteAsync(
+        GameState state,
+        Card card,
+        ActionLogDraft draft,
+        CancellationToken cancellationToken)
+    {
+        var request = new MasterRequest(state, card, draft.PlayerAction);
 
         var first = await gameMaster.RespondAsync(request, cancellationToken);
-        if (first.IsFailure)
+        draft.Add(first);
+        if (first.Response.IsFailure)
         {
-            return first.ToFailure<FreeActionResult>();
+            return Fail(draft, first.Response.Error!);
         }
 
-        var response = first.Value!;
+        var response = first.Response.Value!;
         if (!response.Accepted)
         {
+            draft.SetVerdict(ActionLogVerdict.Rejected, response.RejectionReason);
             return Success(response, state, card);
         }
 
         var applied = Apply(state, response);
         if (applied.IsFailure)
         {
-            var retryRequest = request with { Feedback = applied.Error!.Message };
+            draft.RetryReason = applied.Error!.Message;
+            var retryRequest = request with { Feedback = applied.Error.Message };
             var retry = await gameMaster.RespondAsync(retryRequest, cancellationToken);
-            if (retry.IsFailure)
+            draft.Add(retry);
+            if (retry.Response.IsFailure)
             {
-                return retry.ToFailure<FreeActionResult>();
+                return Fail(draft, retry.Response.Error!);
             }
 
-            response = retry.Value!;
+            response = retry.Response.Value!;
             if (!response.Accepted)
             {
+                draft.SetVerdict(ActionLogVerdict.Rejected, response.RejectionReason);
                 return Success(response, state, card);
             }
 
             applied = Apply(state, response);
             if (applied.IsFailure)
             {
-                return Success(Degraded(), state, card);
+                var degraded = Degraded();
+                draft.SetVerdict(ActionLogVerdict.Degraded, degraded.RejectionReason);
+                draft.ErrorCode = applied.Error!.Code;
+                return Success(degraded, state, card);
             }
         }
 
         var nextState = applied.Value!;
-        var save = await sessions.SaveAsync(sessionId, nextState, cancellationToken);
+        var save = await sessions.SaveAsync(draft.SessionId, nextState, cancellationToken);
         if (save.IsFailure)
         {
-            return save.ToFailure<FreeActionResult>();
+            return Fail(draft, save.Error!);
         }
 
         var nextCard = await cardCatalog.GetByIdAsync(nextState.SceneId, cancellationToken);
         if (nextCard.IsFailure)
         {
-            return nextCard.ToFailure<FreeActionResult>();
+            return Fail(draft, nextCard.Error!);
         }
 
+        draft.SetVerdict(ActionLogVerdict.Applied, null);
         return Success(response, nextState, nextCard.Value!);
+    }
+
+    private async Task PersistLogAsync(
+        ActionLogDraft draft,
+        CancellationToken cancellationToken)
+    {
+        var entry = draft.ToEntry(timeProvider.GetUtcNow());
+
+        try
+        {
+            var save = await actionLogs.AddAsync(entry, cancellationToken);
+            if (save.IsFailure)
+            {
+                logger.LogWarning(
+                    "Action log could not be persisted for session {SessionId}: {Code}.",
+                    entry.SessionId,
+                    save.Error!.Code);
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                exception,
+                "Action log could not be persisted for session {SessionId}.",
+                entry.SessionId);
+        }
+    }
+
+    private static OperationResult<FreeActionResult> Fail(
+        ActionLogDraft draft,
+        OperationError error)
+    {
+        draft.SetVerdict(ActionLogVerdict.Failed, error.Message);
+        draft.ErrorCode = error.Code;
+        return OperationResult<FreeActionResult>.Failure(error);
     }
 
     private static OperationResult<GameState> Apply(GameState state, MasterResponse response)
@@ -117,4 +178,82 @@ public sealed class PlayFreeActionHandler(
             []);
     }
 
+    private sealed class ActionLogDraft(
+        string sessionId,
+        int turn,
+        string cardId,
+        string playerAction)
+    {
+        public string SessionId { get; } = sessionId;
+
+        public string PlayerAction { get; } = playerAction;
+
+        public int AttemptCount { get; private set; }
+
+        public string Model { get; private set; } = string.Empty;
+
+        public string Proposal { get; private set; } = string.Empty;
+
+        public string? RetryReason { get; set; }
+
+        public ActionLogVerdict Verdict { get; private set; } = ActionLogVerdict.Failed;
+
+        public string? VerdictReason { get; private set; }
+
+        public string? ErrorCode { get; set; }
+
+        public TimeSpan Latency { get; private set; }
+
+        public long InputTokens { get; private set; }
+
+        public long OutputTokens { get; private set; }
+
+        public decimal CostUsd { get; private set; }
+
+        public void Add(MasterCall call)
+        {
+            AttemptCount++;
+            Latency += call.Latency;
+            InputTokens += call.InputTokens;
+            OutputTokens += call.OutputTokens;
+            CostUsd += call.CostUsd;
+
+            if (!string.IsNullOrWhiteSpace(call.Model))
+            {
+                Model = call.Model;
+            }
+
+            if (!string.IsNullOrWhiteSpace(call.RawResponse))
+            {
+                Proposal = call.RawResponse;
+            }
+        }
+
+        public void SetVerdict(ActionLogVerdict verdict, string? reason)
+        {
+            Verdict = verdict;
+            VerdictReason = reason;
+        }
+
+        public ActionLogEntry ToEntry(DateTimeOffset createdAt)
+        {
+            return new ActionLogEntry(
+                SessionId,
+                turn,
+                cardId,
+                PlayerAction,
+                Model,
+                Proposal,
+                Verdict,
+                VerdictReason,
+                ErrorCode,
+                AttemptCount,
+                RetryReason,
+                Latency,
+                InputTokens,
+                OutputTokens,
+                CostUsd,
+                createdAt);
+        }
+    }
 }

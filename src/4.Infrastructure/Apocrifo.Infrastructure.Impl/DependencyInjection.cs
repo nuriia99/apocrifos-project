@@ -1,7 +1,9 @@
 using System.ClientModel;
+using System.Globalization;
 
 using Apocrifo.Application.Contracts;
 using Apocrifo.Domain.RepositoryContracts;
+using Apocrifo.Infrastructure.Impl.ActionLogs;
 using Apocrifo.Infrastructure.Impl.Ai;
 using Apocrifo.Infrastructure.Impl.Cards;
 using Apocrifo.Infrastructure.Impl.HealthChecks;
@@ -36,6 +38,12 @@ public static class DependencyInjection
             options.Endpoint = aiSection["Endpoint"];
             options.Model = aiSection["Model"];
             options.ApiKey = aiSection["ApiKey"];
+            options.InputCostPerMillionTokens = ParseCost(
+                aiSection["InputCostPerMillionTokens"],
+                "Ai:InputCostPerMillionTokens");
+            options.OutputCostPerMillionTokens = ParseCost(
+                aiSection["OutputCostPerMillionTokens"],
+                "Ai:OutputCostPerMillionTokens");
         });
 
         services.AddHealthChecks()
@@ -47,11 +55,13 @@ public static class DependencyInjection
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             services.AddSingleton<ISessionRepository, InMemorySessionRepository>();
+            services.AddSingleton<IActionLogRepository, InMemoryActionLogRepository>();
         }
         else
         {
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
             services.AddScoped<ISessionRepository, EfSessionRepository>();
+            services.AddScoped<IActionLogRepository, EfActionLogRepository>();
         }
 
         services.AddSingleton<IChatClient>(serviceProvider =>
@@ -89,5 +99,25 @@ public static class DependencyInjection
         services.AddSingleton<IGameMaster, ChatClientGameMaster>();
 
         return services;
+    }
+
+    internal static decimal ParseCost(string? value, string key)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return 0m;
+        }
+
+        if (!decimal.TryParse(
+                value,
+                NumberStyles.Number,
+                CultureInfo.InvariantCulture,
+                out var cost) || cost < 0m)
+        {
+            throw new InvalidOperationException(
+                $"{key} must be a non-negative decimal.");
+        }
+
+        return cost;
     }
 }

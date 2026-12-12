@@ -10,8 +10,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F2b completada** (validación y acción libre) → siguiente: F2c (action_log) |
-| Última actualización | 2026-12-08 |
+| Fase actual | **F2c completada** (action_log) → siguiente: F2d (trazas OTel) |
+| Última actualización | 2026-12-12 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
 | CI/CD | GitHub Actions |
@@ -305,6 +305,14 @@ public sealed record StateChange(string Op, string Path, JsonElement Value);
 - Las cartas son **datos versionados en git**, no filas de BD. Se cargan al arrancar.
 - `action_log` guarda **todo**: input crudo, propuesta del modelo, veredicto del motor,
   latencia, tokens y coste. Sin esto no hay evals ni debugging.
+  Una fila por turno de acción libre: `session_id`, `turn`, `card_id`, `player_action`,
+  `model`, `proposal` (texto crudo, para conservar también el JSON inválido), `verdict`
+  (`Applied`/`Rejected`/`Degraded`/`Failed`), `verdict_reason`, `error_code`,
+  `attempt_count`, `retry_reason`, `latency_ms`, `input_tokens`, `output_tokens`,
+  `cost_usd` y `created_at`.
+- El coste se calcula con `Ai:InputCostPerMillionTokens` y `Ai:OutputCostPerMillionTokens`
+  (USD por millón de tokens); por defecto 0 en el free tier. La escritura es *best-effort*:
+  si falla, se registra un warning y la acción del jugador no se pierde.
 
 ### Ejemplo de carta (formato vinculante)
 
@@ -668,12 +676,12 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
 | CLI | `Apocrifo.Tools.Cli play` con 20 cartas; motor determinista, sin LLM |
-| Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migraciones `InitialSessions` y `AddSessionExpiry` |
+| Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migraciones `InitialSessions`, `AddSessionExpiry` y `AddActionLog` |
 | Sesión | Token aleatorio de 256 bits en cookie HttpOnly/Secure/SameSite=Strict; SHA-256 en `sessions.id`; expiración de 7 días; CSRF y rate limiting |
 | Seguridad | Postgres loopback, Dependabot, actions por SHA, cabeceras y HSTS |
 | Repo | GitHub `nuriia99/apocrifos-project`, público |
