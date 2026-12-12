@@ -33,17 +33,19 @@ public static class DependencyInjection
             options.ConnectionString = connectionString);
 
         var aiSection = configuration.GetSection(AiOptions.SectionName);
+        var inputCost = ParseCost(
+            aiSection["InputCostPerMillionTokens"],
+            "Ai:InputCostPerMillionTokens");
+        var outputCost = ParseCost(
+            aiSection["OutputCostPerMillionTokens"],
+            "Ai:OutputCostPerMillionTokens");
         services.Configure<AiOptions>(options =>
         {
             options.Endpoint = aiSection["Endpoint"];
             options.Model = aiSection["Model"];
             options.ApiKey = aiSection["ApiKey"];
-            options.InputCostPerMillionTokens = ParseCost(
-                aiSection["InputCostPerMillionTokens"],
-                "Ai:InputCostPerMillionTokens");
-            options.OutputCostPerMillionTokens = ParseCost(
-                aiSection["OutputCostPerMillionTokens"],
-                "Ai:OutputCostPerMillionTokens");
+            options.InputCostPerMillionTokens = inputCost;
+            options.OutputCostPerMillionTokens = outputCost;
         });
 
         services.AddHealthChecks()
