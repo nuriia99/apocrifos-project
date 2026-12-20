@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using Apocrifo.Application.Contracts;
 using Apocrifo.Domain;
 using Apocrifo.Infrastructure.Impl.Ai;
@@ -55,9 +57,51 @@ public sealed class ChatClientGameMasterTests
         capture.Messages[1].Text.Should().Contain("intento abrir la puerta");
 
         capture.Options.Should().NotBeNull();
-        capture.Options!.ResponseFormat.Should().NotBeNull();
+        capture.Options!.ModelId.Should().Be("test-model");
+        capture.Options.ResponseFormat.Should().NotBeNull();
         capture.Options.Temperature.Should().Be(0.3f);
         capture.Options.MaxOutputTokens.Should().Be(1500);
+    }
+
+    [Fact]
+    public async Task RespondAsync_emits_gen_ai_activity()
+    {
+        const string json = """
+            {"narration":"ok","accepted":false,"rejectionReason":null,"stateChanges":[],"citations":[]}
+            """;
+        var activities = new List<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == ChatClientGameMaster.ActivitySourceName,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) =>
+                ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = activities.Add
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        var usage = new UsageDetails
+        {
+            InputTokenCount = 10,
+            OutputTokenCount = 20
+        };
+        var inner = new FakeChatClient(json, new Capture(), usage);
+        var instrumented = inner.AsBuilder()
+            .UseOpenTelemetry(sourceName: ChatClientGameMaster.ActivitySourceName)
+            .Build();
+        var master = new ChatClientGameMaster(
+            instrumented,
+            Options.Create(new AiOptions { Model = "test-model" }));
+
+        await master.RespondAsync(
+            Request(),
+            TestContext.Current.CancellationToken);
+
+        activities.Should().ContainSingle();
+        var activity = activities[0];
+        activity.GetTagItem("gen_ai.operation.name").Should().Be("chat");
+        activity.GetTagItem("gen_ai.request.model").Should().Be("test-model");
+        Convert.ToInt64(activity.GetTagItem("gen_ai.usage.input_tokens")).Should().Be(10);
+        Convert.ToInt64(activity.GetTagItem("gen_ai.usage.output_tokens")).Should().Be(20);
     }
 
     [Fact]
@@ -208,7 +252,8 @@ public sealed class ChatClientGameMasterTests
             var response = new ChatResponse(
                 new ChatMessage(ChatRole.Assistant, _text()))
             {
-                Usage = _usage
+                Usage = _usage,
+                ModelId = "test-model"
             };
             return Task.FromResult(response);
         }
