@@ -76,7 +76,7 @@ calidad baja.
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
 | **F2** | El Máster: texto libre, validación, trazas | ✅ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ✅ |
-| **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | 🟨 F4b |
+| **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | 🟨 F4c |
 | **F5** | Pulido (opcional) | ⬜ |
 
 **F0 completada** (F0a-F0c). **F1 completada**: dominio, motor, 20 cartas, API y WebApp.
@@ -92,8 +92,10 @@ simple; comando `search` en el CLI.
 **F3c completada**: el Máster recibe los 5 fragmentos más relevantes del canon, cita solo
 los proporcionados y la API/UI muestran las fuentes. **F3 completada**.
 **F4a completada**: `Apocrifo.Tools.Evals` con 12 casos deterministas (formato e
-invariancia) y caché de respuestas por hash de prompt/modelo. Siguiente: F4b (8 casos con
-juez y baseline).
+invariancia) y caché de respuestas por hash de prompt/modelo.
+**F4b completada**: 8 casos más con juez LLM (canon y tono), caché compartida y
+`content/evals/baseline.json` con umbrales y scores (20/20 en la baseline actual).
+Siguiente: F4c (gate en CI).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -247,20 +249,24 @@ quedan vacías.
 
 ## Evals
 
-`Apocrifo.Tools.Evals` ejecuta los 12 casos deterministas de `content/evals/cases.jsonl`
-(6 de formato y 6 de invariancia):
+`Apocrifo.Tools.Evals` ejecuta los **20 casos** de `content/evals/cases.jsonl`: 6 de
+formato, 6 de invariancia y 8 con juez LLM (canon y tono):
 
 ```powershell
 $env:Ai__Model = "gemini-3.5-flash-lite"
 dotnet run --project tools/Apocrifo.Tools.Evals
 ```
 
-Las respuestas se guardan en `content/evals/cache` con el SHA-256 del prompt y el modelo;
-si están en caché el comando no llama a ninguna API y funciona sin red (solo necesita
-`Ai__Model`). Para regenerarlas contra el modelo real, define también `Ai__Endpoint` y
-`Ai__ApiKey` y añade `--refresh` (opcionalmente `--delay-ms 3000` para no agotar el free
-tier). Si algún caso falla, el comando sale con código 1. El juez de canon/tono, la
-baseline y el gate de CI llegan en F4b/F4c.
+Las respuestas del Máster y del juez se guardan en `content/evals/cache` con el SHA-256
+del prompt y el modelo; si están en caché el comando no llama a ninguna API y funciona sin
+red (solo necesita `Ai__Model`). Para regenerarlas contra el modelo real, define también
+`Ai__Endpoint` y `Ai__ApiKey` y añade `--refresh` (opcionalmente `--delay-ms 3000` para no
+agotar el free tier).
+
+El comando compara los resultados con `content/evals/baseline.json` (formato ≥ 99 %,
+invariancia 100 %, canon ≥ 90 %, tono ≥ 80 %) y sale con código 1 si no se cumplen o si el
+modelo no coincide con el de la baseline. La baseline solo se actualiza explícitamente con
+`--write-baseline` y se revisa en el PR. El gate en CI llega en F4c.
 
 ---
 

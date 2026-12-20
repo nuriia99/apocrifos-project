@@ -16,16 +16,20 @@ public sealed class EvalCommandLineTests
             "--cases", "cases.jsonl",
             "--cards", "cards",
             "--cache", "cache",
+            "--baseline", "baseline.json",
             "--model", "model-a",
             "--refresh",
+            "--write-baseline",
             "--delay-ms", "25"
         ]);
 
         parsed.CasesPath.Should().EndWith("cases.jsonl");
         parsed.CardsPath.Should().EndWith("cards");
         parsed.CacheDirectory.Should().EndWith("cache");
+        parsed.BaselinePath.Should().EndWith("baseline.json");
         parsed.Model.Should().Be("model-a");
         parsed.Refresh.Should().BeTrue();
+        parsed.WriteBaseline.Should().BeTrue();
         parsed.LiveDelay.Should().Be(TimeSpan.FromMilliseconds(25));
     }
 

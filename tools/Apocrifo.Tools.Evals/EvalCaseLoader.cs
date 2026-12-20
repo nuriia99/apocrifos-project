@@ -70,7 +70,7 @@ internal static class EvalCaseLoader
                 $"Duplicate eval case id '{evalCase.Id}' at line {lineNumber}.");
         }
 
-        if (evalCase.Category is not ("format" or "invariance"))
+        if (evalCase.Category is not ("format" or "invariance" or "judge"))
         {
             throw new InvalidOperationException(
                 $"Eval case '{evalCase.Id}' has an unknown category '{evalCase.Category}'.");
