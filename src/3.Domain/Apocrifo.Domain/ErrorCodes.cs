@@ -19,4 +19,8 @@ public static class ErrorCodes
     public const string MasterEmptyResponse = "master_empty_response";
     public const string MasterInvalidJson = "master_invalid_json";
     public const string MasterInvalidResponse = "master_invalid_response";
+    public const string CanonUnavailable = "canon_unavailable";
+    public const string CanonEmpty = "canon_empty";
+    public const string CanonIndexFailed = "canon_index_failed";
+    public const string InvalidEmbedding = "invalid_embedding";
 }

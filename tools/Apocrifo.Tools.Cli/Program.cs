@@ -2,21 +2,41 @@ using Apocrifo.Application.Contracts;
 using Apocrifo.Application.Impl;
 using Apocrifo.Domain;
 using Apocrifo.Domain.RepositoryContracts;
+using Apocrifo.Infrastructure.Impl;
 using Apocrifo.Infrastructure.Impl.Cards;
 using Apocrifo.Infrastructure.Impl.Sessions;
 
 using Microsoft.Extensions.DependencyInjection;
 
 var command = args.Length > 0 ? args[0] : "play";
-if (!string.Equals(command, "play", StringComparison.Ordinal))
+try
 {
-    Console.Error.WriteLine("Uso: Apocrifo.Tools.Cli play [ruta-cartas]");
+    return command switch
+    {
+        "play" => await PlayAsync(args),
+        "ingest" => await IngestAsync(args),
+        _ => Usage()
+    };
+}
+catch (Exception exception)
+    when (exception is DirectoryNotFoundException or InvalidOperationException or IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine(exception.Message);
     return 1;
 }
 
-try
+static int Usage()
 {
-    var cardsPath = args.Length > 1 ? Path.GetFullPath(args[1]) : FindCardsDirectory();
+    Console.Error.WriteLine("Uso:");
+    Console.Error.WriteLine("  Apocrifo.Tools.Cli play [ruta-cartas]");
+    Console.Error.WriteLine("  Apocrifo.Tools.Cli ingest [ruta-canon]");
+    Console.Error.WriteLine("    (ingest usa la variable de entorno ConnectionStrings__Default)");
+    return 1;
+}
+
+static async Task<int> PlayAsync(string[] args)
+{
+    var cardsPath = args.Length > 1 ? Path.GetFullPath(args[1]) : FindContentDirectory("cards");
     var services = new ServiceCollection();
     services.AddApplication();
     services.AddSingleton<ICardCatalog>(new JsonCardCatalog(cardsPath));
@@ -83,10 +103,36 @@ try
         state = played.Value!.State;
     }
 }
-catch (Exception exception) when (exception is DirectoryNotFoundException or InvalidOperationException or IOException)
+
+static async Task<int> IngestAsync(string[] args)
 {
-    Console.Error.WriteLine(exception.Message);
-    return 1;
+    var canonPath = args.Length > 1 ? Path.GetFullPath(args[1]) : FindContentDirectory("canon");
+    var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        Console.Error.WriteLine(
+            "Falta ConnectionStrings__Default. Ejemplo: $env:ConnectionStrings__Default = \"Host=localhost;Port=5433;Database=apocrifo;Username=apocrifo;Password=apocrifo_dev\"");
+        return 1;
+    }
+
+    var services = new ServiceCollection();
+    services.AddApplication();
+    services.AddCanonIngestion(connectionString, canonPath);
+
+    using var provider = services.BuildServiceProvider();
+    using var scope = provider.CreateScope();
+    var handler = scope.ServiceProvider.GetRequiredService<IngestCanonHandler>();
+
+    var result = await handler.HandleAsync(CancellationToken.None);
+    if (result.IsFailure)
+    {
+        Console.Error.WriteLine($"No se pudo ingerir el canon: {result.Error!.Message}");
+        return 1;
+    }
+
+    Console.WriteLine(
+        $"Canon ingerido: {result.Value!.DocumentCount} documentos, {result.Value.ChunkCount} fragmentos.");
+    return 0;
 }
 
 static void Render(Card card, GameState state)
@@ -106,14 +152,14 @@ static void Render(Card card, GameState state)
     }
 }
 
-static string FindCardsDirectory()
+static string FindContentDirectory(string name)
 {
     foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
     {
         var directory = new DirectoryInfo(start);
         while (directory is not null)
         {
-            var candidate = Path.Combine(directory.FullName, "content", "cards");
+            var candidate = Path.Combine(directory.FullName, "content", name);
             if (Directory.Exists(candidate))
             {
                 return candidate;
@@ -124,5 +170,5 @@ static string FindCardsDirectory()
     }
 
     throw new DirectoryNotFoundException(
-        "No se encontró 'content/cards'. Ejecuta desde la raíz del repo o pasa la ruta como argumento.");
+        $"No se encontró 'content/{name}'. Ejecuta desde la raíz del repo o pasa la ruta como argumento.");
 }
