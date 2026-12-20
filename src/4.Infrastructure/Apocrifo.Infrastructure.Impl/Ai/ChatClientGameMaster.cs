@@ -38,7 +38,7 @@ public sealed class ChatClientGameMaster(
         - Si la acción es imposible, absurda o rompe el canon, accepted=false y rejectionReason breve; no inventes stateChanges para justificarla.
         - No narres como ocurrido nada que no hayas aceptado.
         - stateChanges solo con op set/inc/add/remove y paths válidos; máximo 5.
-        - No uses la escena en stateChanges; la carta actual manda.
+        - No propongas cambios sobre la escena (ni `scene` ni `sceneId`); la carta actual manda.
         - Recibirás `canon` con fragmentos de la lore. Úsalos como única fuente para hechos del mundo.
         - citations solo con los citation exactos de los fragmentos de `canon` que uses; si no usas ninguno, deja citations vacío.
         - No inventes personajes, lugares ni objetos que no aparezcan en el estado, la carta o `canon`.

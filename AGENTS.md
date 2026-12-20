@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F3c completada** (fragmentos y citas en el Máster) → siguiente: F4a (evals) |
+| Fase actual | **F4a completada** (evals deterministas y caché) → siguiente: F4b (juez, baseline) |
 | Última actualización | 2026-12-20 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
@@ -250,13 +250,15 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
   Apocrifo.Infrastructure.Tests/        # solo clases testables, sin integración
   Apocrifo.XCutting.Tests/
   Apocrifo.Presentation.Tests/          # controllers y vistas (creado en F0b)
+  Apocrifo.Tools.Evals.Tests/           # tests unitarios del runner de evals
   Apocrifo.Architecture.Tests/          # la regla de dependencias
 /content
   cards/*.json                          # 20 cartas
   canon/*.md                            # lore troceada para RAG
-  evals/cases.jsonl                     # 20 casos de evaluación
+  evals/cases.jsonl                     # 12 casos deterministas (F4a) + 8 con juez (F4b)
+  evals/cache/<hash>.json               # respuestas cacheadas por hash de prompt/modelo
 /tools
-  Apocrifo.Tools.Cli/                   # play (F1a) e ingest (F3)
+  Apocrifo.Tools.Cli/                   # play (F1a), ingest (F3) y search (F3b)
   Apocrifo.Tools.Evals/                 # runner de evaluación (F4)
 /docs
   adr/                                  # decisiones
@@ -687,7 +689,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
@@ -710,6 +712,7 @@ gh pr checks                                                          # estado d
 | Cuota gratuita | 429 del proveedor → `master_quota_exhausted` (HTTP 429) con aviso en la UI y pausa de 60 s; sin fallback de pago |
 | Búsqueda F3b | Híbrida: vector top 20 + full-text español top 20, RRF k=60 y rerank por solape de términos/encabezado; `search` en CLI |
 | RAG F3c | El Máster recibe top 5 fragmentos con su cita; `citations` se filtra a las citas proporcionadas; si la búsqueda falla, se juega sin canon; `FreeActionResponse` y la UI muestran las fuentes |
+| Evals F4a | `Apocrifo.Tools.Evals` con 12 casos JSONL (6 formato, 6 invariancia); caché SHA-256 de prompt+modelo en `content/evals/cache`; `MasterRequest` con modo de prueba, sin juez ni gate aún |
 | Ritmo | **2-3 h/semana**, una sesión = un PR |
 
 ### Abiertas
