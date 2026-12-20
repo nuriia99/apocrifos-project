@@ -118,7 +118,7 @@ public static class DependencyInjection
 
         services.AddPostgresVectorStore(connectionString);
         services.AddSingleton<ICanonSource>(_ => new FileCanonSource(canonDirectory));
-        services.AddSingleton<ICanonEmbedder, SmartComponentsCanonEmbedder>();
+        services.AddSingleton<ICanonEmbedder, EmbeddingGemmaCanonEmbedder>();
         services.AddScoped<ICanonChunkStore, PgVectorCanonChunkStore>();
 
         return services;

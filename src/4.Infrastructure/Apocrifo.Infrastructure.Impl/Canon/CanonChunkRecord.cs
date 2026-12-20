@@ -25,7 +25,7 @@ public sealed class CanonChunkRecord
     public DateTimeOffset UpdatedAt { get; set; }
 
     [VectorStoreVector(
-        SmartComponentsCanonEmbedder.EmbeddingDimensions,
+        EmbeddingGemmaCanonEmbedder.EmbeddingDimensions,
         StorageName = "embedding",
         IndexKind = IndexKind.Hnsw,
         DistanceFunction = DistanceFunction.CosineDistance)]

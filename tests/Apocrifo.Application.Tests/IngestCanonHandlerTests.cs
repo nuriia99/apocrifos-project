@@ -18,7 +18,7 @@ public sealed class IngestCanonHandlerTests
                 "vespera",
                 "# Véspera\n\n## Los tachones\n\nUn tachón borra una parte del mundo.")
         ]);
-        var embedder = new FakeCanonEmbedder(text => [text.Length, 1, 2]);
+        var embedder = new FakeCanonEmbedder((heading, content) => [heading.Length + content.Length, 1, 2]);
         var store = new FakeCanonChunkStore();
         var handler = new IngestCanonHandler(source, embedder, store);
 
@@ -32,9 +32,10 @@ public sealed class IngestCanonHandlerTests
         stored.Chunk.Id.Should().Be("vespera#los-tachones");
         stored.Chunk.Citation.Should().Be("canon:vespera#los-tachones");
         stored.Embedding.ToArray().Should().Equal(
-            "Los tachones\nUn tachón borra una parte del mundo.".Length, 1, 2);
-        embedder.Inputs.Should().ContainSingle()
-            .Which.Should().StartWith("Los tachones\n");
+            "Los tachones".Length + "Un tachón borra una parte del mundo.".Length, 1, 2);
+        var input = embedder.Inputs.Should().ContainSingle().Which;
+        input.Heading.Should().Be("Los tachones");
+        input.Content.Should().Be("Un tachón borra una parte del mundo.");
     }
 
     [Fact]
@@ -44,7 +45,7 @@ public sealed class IngestCanonHandlerTests
             new CanonDocument("uno", "# Uno\n\nTexto uno."),
             new CanonDocument("dos", "# Dos\n\nIntro.\n\n## Sección\n\nTexto dos.")
         ]);
-        var embedder = new FakeCanonEmbedder(_ => [1, 2, 3]);
+        var embedder = new FakeCanonEmbedder((_, _) => [1, 2, 3]);
         var store = new FakeCanonChunkStore();
         var handler = new IngestCanonHandler(source, embedder, store);
 
@@ -63,7 +64,7 @@ public sealed class IngestCanonHandlerTests
                 "canon_unavailable",
                 "missing"));
         var store = new FakeCanonChunkStore();
-        var handler = new IngestCanonHandler(source, new FakeCanonEmbedder(_ => [1, 2, 3]), store);
+        var handler = new IngestCanonHandler(source, new FakeCanonEmbedder((_, _) => [1, 2, 3]), store);
 
         var result = await handler.HandleAsync(TestContext.Current.CancellationToken);
 
@@ -76,7 +77,7 @@ public sealed class IngestCanonHandlerTests
     {
         var source = new FakeCanonSource([new CanonDocument("vacio", "   ")]);
         var store = new FakeCanonChunkStore();
-        var handler = new IngestCanonHandler(source, new FakeCanonEmbedder(_ => [1, 2, 3]), store);
+        var handler = new IngestCanonHandler(source, new FakeCanonEmbedder((_, _) => [1, 2, 3]), store);
 
         var result = await handler.HandleAsync(TestContext.Current.CancellationToken);
 
@@ -88,7 +89,7 @@ public sealed class IngestCanonHandlerTests
     public async Task HandleAsync_rejects_embeddings_with_the_wrong_dimension()
     {
         var source = new FakeCanonSource([new CanonDocument("doc", "# Doc\n\nTexto.")]);
-        var embedder = new FakeCanonEmbedder(_ => [1, 2], dimensions: 3);
+        var embedder = new FakeCanonEmbedder((_, _) => [1, 2], dimensions: 3);
         var store = new FakeCanonChunkStore();
         var handler = new IngestCanonHandler(source, embedder, store);
 
@@ -106,7 +107,7 @@ public sealed class IngestCanonHandlerTests
         {
             Failure = OperationResult.Failure("canon_index_failed", "db down")
         };
-        var handler = new IngestCanonHandler(source, new FakeCanonEmbedder(_ => [1, 2, 3]), store);
+        var handler = new IngestCanonHandler(source, new FakeCanonEmbedder((_, _) => [1, 2, 3]), store);
 
         var result = await handler.HandleAsync(TestContext.Current.CancellationToken);
 
@@ -137,9 +138,9 @@ public sealed class IngestCanonHandlerTests
 
     private sealed class FakeCanonEmbedder : ICanonEmbedder
     {
-        private readonly Func<string, float[]> _embed;
+        private readonly Func<string, string, float[]> _embed;
 
-        public FakeCanonEmbedder(Func<string, float[]> embed, int dimensions = 3)
+        public FakeCanonEmbedder(Func<string, string, float[]> embed, int dimensions = 3)
         {
             _embed = embed;
             Dimensions = dimensions;
@@ -147,12 +148,15 @@ public sealed class IngestCanonHandlerTests
 
         public int Dimensions { get; }
 
-        public List<string> Inputs { get; } = [];
+        public List<(string Heading, string Content)> Inputs { get; } = [];
 
-        public ReadOnlyMemory<float> Embed(string text)
+        public Task<ReadOnlyMemory<float>> EmbedDocumentAsync(
+            string heading,
+            string content,
+            CancellationToken cancellationToken = default)
         {
-            Inputs.Add(text);
-            return _embed(text);
+            Inputs.Add((heading, content));
+            return Task.FromResult<ReadOnlyMemory<float>>(_embed(heading, content));
         }
     }
 

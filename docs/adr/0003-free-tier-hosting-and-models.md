@@ -20,8 +20,8 @@ Los proveedores de IA y los planes gratuitos cambian; el código no debe quedar 
   `Microsoft.Extensions.AI` (`IChatClient`). El proveedor se cambia por configuración;
   GitHub Models/Groq quedan como reserva ante un 429. Azure OpenAI es una opción de pago,
   fuera del camino crítico.
-- **Embeddings locales** con SmartComponents.LocalEmbeddings (ONNX en proceso). El canon no
-  sale de la máquina y no hay coste por API.
+- **Embeddings locales** con ElBruno.LocalEmbeddings + EmbeddingGemma (ONNX en proceso,
+  multilingüe). El canon no sale de la máquina y no hay coste por API.
 - **Postgres 17 + pgvector**: contenedor local con Docker Compose; Neon free en dev/prod.
   El contenedor local usa el puerto 5433 para no chocar con un Postgres de 5432.
 - **Hosting: Azure Container Apps** con scale-to-zero, GHCR público y Log Analytics free

@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.VectorData.PgVector" />
+    <PackageReference Include="ElBruno.LocalEmbeddings" />
+    <PackageReference Include="ElBruno.LocalEmbeddings.EmbeddingGemma" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
@@ -13,7 +15,6 @@
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="OpenAI" />
-    <PackageReference Include="SmartComponents.LocalEmbeddings" />
     <PackageReference Include="System.ClientModel" />
   </ItemGroup>
 
