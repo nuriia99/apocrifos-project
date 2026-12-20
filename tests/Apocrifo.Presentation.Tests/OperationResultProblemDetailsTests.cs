@@ -25,11 +25,28 @@ public sealed class OperationResultProblemDetailsTests
     [InlineData(ErrorCodes.MasterInvalidJson, StatusCodes.Status502BadGateway)]
     [InlineData(ErrorCodes.MasterInvalidResponse, StatusCodes.Status502BadGateway)]
     [InlineData(ErrorCodes.MasterUnavailable, StatusCodes.Status503ServiceUnavailable)]
+    [InlineData(ErrorCodes.MasterQuotaExhausted, StatusCodes.Status429TooManyRequests)]
     [InlineData("save_failed", StatusCodes.Status503ServiceUnavailable)]
     [InlineData("unknown", StatusCodes.Status500InternalServerError)]
     public void StatusFor_maps_the_error_code(string code, int expected)
     {
         OperationResultProblemDetails.StatusFor(code).Should().Be(expected);
+    }
+
+    [Fact]
+    public void Create_maps_free_quota_exhaustion_to_429()
+    {
+        var context = new DefaultHttpContext();
+        var result = OperationResult<GameState>.Failure(
+            ErrorCodes.MasterQuotaExhausted,
+            "Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.");
+
+        var problem = OperationResultProblemDetails.Create(result, context);
+
+        problem.Status.Should().Be(StatusCodes.Status429TooManyRequests);
+        problem.Title.Should().Be("Modo gratuito agotado");
+        problem.Detail.Should().Be("Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.");
+        problem.Extensions["code"].Should().Be(ErrorCodes.MasterQuotaExhausted);
     }
 
     [Fact]

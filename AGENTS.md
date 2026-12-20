@@ -400,6 +400,11 @@ Validación (en `Apocrifo.Domain`, no en el prompt):
 Temperatura 0.2-0.4. Presupuesto: **máx. 1.500 tokens de salida** por turno.
 Structured outputs del proveedor antes que "por favor, responde en JSON".
 
+Si el proveedor devuelve 429 (cuota gratuita agotada), el Máster devuelve
+`master_quota_exhausted` con el mensaje «Se ha agotado el modo gratuito del Máster. Vuelve
+a intentarlo más tarde.», la API responde 429 y se pausan las llamadas 60 s para no insistir.
+Sin fallback automático a proveedores de pago.
+
 ---
 
 ## 9. Flujo de trabajo: PR obligatoria
@@ -696,6 +701,7 @@ gh pr checks                                                          # estado d
 | Modelo | **Google AI Studio** (Gemini 3.5 Flash Lite, gratis), proveedor intercambiable; Azure OpenAI queda como opción de pago |
 | Coste | **0 €/mes**: Container Apps free, GHCR público, Neon free, Google AI Studio y Actions gratis |
 | Política de proveedores | **Google AI Studio en dev**; proveedor intercambiable por configuración; embeddings en local (ONNX). OpenCode Go descartado por su ToS |
+| Cuota gratuita | 429 del proveedor → `master_quota_exhausted` (HTTP 429) con aviso en la UI y pausa de 60 s; sin fallback de pago |
 | Ritmo | **2-3 h/semana**, una sesión = un PR |
 
 ### Abiertas

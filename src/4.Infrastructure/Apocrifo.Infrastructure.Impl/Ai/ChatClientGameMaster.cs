@@ -13,9 +13,15 @@ namespace Apocrifo.Infrastructure.Impl.Ai;
 
 public sealed class ChatClientGameMaster(
     IChatClient chatClient,
-    IOptions<AiOptions> options) : IGameMaster
+    IOptions<AiOptions> options,
+    TimeProvider timeProvider) : IGameMaster
 {
     public const string ActivitySourceName = "Apocrifo.Ai";
+
+    internal const string QuotaExhaustedMessage =
+        "Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.";
+
+    internal static readonly TimeSpan QuotaCooldown = TimeSpan.FromSeconds(60);
 
     private const float Temperature = 0.3f;
     private const int MaxOutputTokens = 1500;
@@ -43,12 +49,23 @@ public sealed class ChatClientGameMaster(
     };
 
     private readonly AiOptions _options = options.Value;
+    private readonly TimeProvider _timeProvider = timeProvider;
+    private long _quotaExhaustedUntilUtcTicks;
 
     public async Task<MasterCall> RespondAsync(
         MasterRequest request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        if (IsQuotaExhausted())
+        {
+            return Failure(
+                ErrorCodes.MasterQuotaExhausted,
+                QuotaExhaustedMessage,
+                string.Empty,
+                TimeSpan.Zero);
+        }
 
         var stopwatch = Stopwatch.StartNew();
         var messages = new List<ChatMessage>
@@ -94,8 +111,16 @@ public sealed class ChatClientGameMaster(
                 string.Empty,
                 stopwatch.Elapsed);
         }
-        catch (ClientResultException exception)
-            when (exception.Status is 429 or >= 500)
+        catch (ClientResultException exception) when (exception.Status == 429)
+        {
+            MarkQuotaExhausted();
+            return Failure(
+                ErrorCodes.MasterQuotaExhausted,
+                QuotaExhaustedMessage,
+                string.Empty,
+                stopwatch.Elapsed);
+        }
+        catch (ClientResultException exception) when (exception.Status >= 500)
         {
             return Failure(
                 ErrorCodes.MasterUnavailable,
@@ -191,6 +216,18 @@ public sealed class ChatClientGameMaster(
     {
         return inputTokens / TokensPerMillion * _options.InputCostPerMillionTokens
             + outputTokens / TokensPerMillion * _options.OutputCostPerMillionTokens;
+    }
+
+    private bool IsQuotaExhausted()
+    {
+        var until = Interlocked.Read(ref _quotaExhaustedUntilUtcTicks);
+        return until > _timeProvider.GetUtcNow().UtcTicks;
+    }
+
+    private void MarkQuotaExhausted()
+    {
+        var until = _timeProvider.GetUtcNow().Add(QuotaCooldown).UtcTicks;
+        Interlocked.Exchange(ref _quotaExhaustedUntilUtcTicks, until);
     }
 
     private static string BuildUserPrompt(MasterRequest request)
