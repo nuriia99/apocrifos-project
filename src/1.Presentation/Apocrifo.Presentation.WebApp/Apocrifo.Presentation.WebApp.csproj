@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\3.Domain\Apocrifo.Domain\Apocrifo.Domain.csproj" />
     <ProjectReference Include="..\Apocrifo.Presentation.Contracts\Apocrifo.Presentation.Contracts.csproj" />
     <ProjectReference Include="..\..\5.XCutting\Apocrifo.XCutting\Apocrifo.XCutting.csproj" />
   </ItemGroup>

@@ -18,10 +18,10 @@
     @if (Game.Session is not { } session)
     {
         <div class="panel intro">
-            <p>
-                Véspera se escribe y se borra. Tú eres el último escriba que recuerda
-                el mundo anterior a los tachones.
-            </p>
+            @foreach (var paragraph in StoryText.PrologueParagraphs)
+            {
+                <p>@paragraph</p>
+            }
             <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
                 @(Game.IsBusy ? "Empezando..." : "Nueva partida")
             </button>
@@ -76,6 +76,7 @@
 
         <aside class="panel state">
             <h2>Estado</h2>
+            <p class="role"><strong>Tu papel:</strong> @StoryText.RoleReminder</p>
             <dl>
                 <dt>Escena</dt>
                 <dd>@session.State.SceneId</dd>

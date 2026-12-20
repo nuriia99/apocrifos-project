@@ -95,6 +95,30 @@ public sealed class ContentCardsTests
     }
 
     [Fact]
+    public async Task Opening_cards_introduce_the_player_role_and_the_investigation()
+    {
+        var first = await Catalog.GetByIdAsync(
+            "acto1-01",
+            TestContext.Current.CancellationToken);
+        var second = await Catalog.GetByIdAsync(
+            "acto1-02",
+            TestContext.Current.CancellationToken);
+
+        first.IsSuccess.Should().BeTrue();
+        first.Value!.Body.Should()
+            .Contain("Eres el último escriba de Véspera")
+            .And.Contain("lo que se escribe en el Canon se vuelve verdad")
+            .And.Contain("custodiar el Canon en el Archivo Mayor")
+            .And.Contain("«no lo recuerdes»");
+
+        second.IsSuccess.Should().BeTrue();
+        second.Value!.Body.Should()
+            .Contain("Tu oficio te obliga a investigar")
+            .And.Contain("La pista del tachón te lleva al Archivo Menor")
+            .And.Contain("alguien ha estado aquí hace poco");
+    }
+
+    [Fact]
     public async Task Every_choice_applies_at_most_five_changes()
     {
         var cards = await LoadAllAsync();

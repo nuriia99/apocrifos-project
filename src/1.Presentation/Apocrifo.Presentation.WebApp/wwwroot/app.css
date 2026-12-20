@@ -193,6 +193,15 @@ a {
     font-style: italic;
 }
 
+.role {
+    background: #fffaf1;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 1rem;
+    padding: 0.65rem 0.8rem;
+}
+
 .state h2,
 .log h2 {
     font-size: 1.1rem;

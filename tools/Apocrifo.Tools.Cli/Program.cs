@@ -51,6 +51,9 @@ static async Task<int> PlayAsync(string[] args)
     var playChoice = scope.ServiceProvider.GetRequiredService<PlayChoiceHandler>();
     var cards = scope.ServiceProvider.GetRequiredService<ICardCatalog>();
 
+    Console.WriteLine(StoryText.Prologue);
+    Console.WriteLine();
+
     var started = await startSession.HandleAsync(
         StartSessionHandler.DefaultStartCardId,
         CancellationToken.None);

@@ -3,7 +3,7 @@
   "act": 1,
   "type": "scene",
   "title": "El tachón",
-  "body": "Despiertas con tinta en los dedos y el Canon abierto en la mesa. Alguien ha tachado una línea mientras dormías. La tinta aún brilla. En el margen, tu propia letra dice: «no lo recuerdes».",
+  "body": "Eres el último escriba de Véspera: en esta ciudad, lo que se escribe en el Canon se vuelve verdad. Tu oficio es custodiar el Canon en el Archivo Mayor. Esta noche despiertas con tinta en los dedos y el Canon abierto: alguien ha tachado una línea mientras dormías. La tinta aún brilla. En el margen, tu propia letra dice: «no lo recuerdes».",
   "choices": [
     {
       "id": "a",
