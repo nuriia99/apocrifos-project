@@ -159,7 +159,7 @@ Ver §9. Ni la IA ni la humana hacen push a `main`. Nunca.
 | Modelo (opcional) | Azure OpenAI o Console por créditos (~0,03 €/partida) | Solo si algún día quieres el camino "de producción" |
 | Modelo (local) | Ollama | Fuera del camino crítico |
 | Vector store | `Microsoft.Extensions.VectorData` sobre pgvector | No casarse con una librería |
-| Embeddings | **SmartComponents.LocalEmbeddings** (ONNX en proceso) | Gratis, sin API y sin red. El canon no sale de la máquina |
+| Embeddings | **ElBruno.LocalEmbeddings 1.6.8 + EmbeddingGemma 1.6.8** (ONNX en proceso, multilingüe) | Gratis, sin API; modelo (~171 MB) se descarga una vez o se aporta local; el canon no sale de la máquina |
 | Resiliencia | `Microsoft.Extensions.Http.Resilience` (Polly v8) | Timeouts, reintentos, circuit breaker |
 | Tests | xUnit v3 + **FluentAssertions 7.x** | Sin tests de integración ni Testcontainers; v8 es comercial |
 | Arch tests | **NetArchTest.Rules** | Verifica P2 en CI |

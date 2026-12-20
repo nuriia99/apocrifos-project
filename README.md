@@ -85,8 +85,8 @@ calidad baja.
 **F2c completada**: `action_log` con input, propuesta, veredicto, latencia, tokens y coste.
 **F2d completada**: trazas `gen_ai.*` de cada llamada al modelo (source `Apocrifo.Ai`) y
 prompt ajustado con pruebas manuales. **F2 completada**.
-**F3a completada**: `ingest` trocea el canon, calcula embeddings locales (384 dims, ONNX)
-y hace upsert en `canon_chunks` (pgvector). Siguiente: F3b (búsqueda híbrida).
+**F3a completada**: `ingest` trocea el canon, calcula embeddings locales multilingües
+(768 dims, ONNX) y hace upsert en `canon_chunks` (pgvector). Siguiente: F3b (búsqueda híbrida).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -101,7 +101,7 @@ Coste: **0 €/mes**. Todo corre en free tiers (Container Apps, GHCR, Neon y Goo
 - **.NET 10 (LTS)** · ASP.NET Core MVC controllers · Blazor Web App
 - **PostgreSQL 17 + pgvector** · EF Core 10 · `Microsoft.Extensions.VectorData` + `CommunityToolkit.VectorData.PgVector`
 - **Microsoft.Extensions.AI** con `IChatClient`; el `ChatClientGameMaster` es agnóstico y el proveedor se elige con `Ai:Endpoint`, `Ai:Model` y `Ai:ApiKey`. Por defecto, **Google AI Studio** (Gemini 3.5 Flash Lite, gratis)
-- **Embeddings locales** con `SmartComponents.LocalEmbeddings` (bge-micro-v2, 384 dims, ONNX en proceso; el canon no sale de la máquina)
+- **Embeddings locales multilingües** con `ElBruno.LocalEmbeddings` 1.6.8 + `EmbeddingGemma` (768 dims, ONNX en proceso; el canon no sale de la máquina)
 - **Docker Compose** para Postgres local · **OpenTelemetry** con atributos `gen_ai.*`
 - **xUnit v3 + FluentAssertions 7.x** · **NetArchTest** para la regla de dependencias
 - **GitHub Actions** → **Azure Container Apps** (OIDC, sin secretos estáticos)
@@ -203,7 +203,8 @@ explica qué requisito falta.
 ## Canon y RAG
 
 `ingest` lee `content/canon/*.md`, trocea por encabezados Markdown (≤ 800 caracteres),
-calcula embeddings locales (bge-micro-v2, 384 dims) y hace upsert en `canon_chunks`:
+calcula embeddings locales multilingües (EmbeddingGemma, 768 dims) y hace upsert en
+`canon_chunks`:
 
 ```bash
 ConnectionStrings__Default="Host=localhost;Port=5433;Database=apocrifo;Username=apocrifo;Password=apocrifo_dev" \
@@ -212,8 +213,8 @@ ConnectionStrings__Default="Host=localhost;Port=5433;Database=apocrifo;Username=
 
 Admite otra carpeta como argumento (`ingest content/canon`). Es idempotente: actualiza los
 chunks existentes y borra los que ya no están en el canon. Necesita Postgres con pgvector
-(`docker compose up -d`); el primer build descarga el modelo ONNX (~17 MB) y lo copia a la
-salida.
+(`docker compose up -d`). La primera ejecución descarga en local el modelo de embeddings
+(~171 MB) y lo cachea; las siguientes funcionan sin red.
 
 ---
 
