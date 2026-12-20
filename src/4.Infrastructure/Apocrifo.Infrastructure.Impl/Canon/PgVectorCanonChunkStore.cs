@@ -63,7 +63,7 @@ public sealed class PgVectorCanonChunkStore(
         {
             return OperationResult.Failure(
                 ErrorCodes.CanonIndexFailed,
-                $"The canon index could not be updated: {exception.Message}");
+                "The canon index could not be updated.");
         }
     }
 

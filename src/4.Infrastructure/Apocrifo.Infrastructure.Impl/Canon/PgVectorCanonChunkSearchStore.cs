@@ -40,7 +40,7 @@ public sealed class PgVectorCanonChunkSearchStore(NpgsqlDataSource dataSource) :
         {
             return OperationResult<CanonSearchCandidates>.Failure(
                 ErrorCodes.CanonSearchFailed,
-                $"The canon could not be searched: {exception.Message}");
+                "The canon could not be searched.");
         }
     }
 
