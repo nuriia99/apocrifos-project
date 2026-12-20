@@ -1,0 +1,20 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "cases": {
+    "format": 6,
+    "invariance": 6,
+    "judge": 8
+  },
+  "thresholds": {
+    "formatRate": 0.99,
+    "invarianceRate": 1,
+    "canonRate": 0.9,
+    "toneRate": 0.8
+  },
+  "scores": {
+    "formatRate": 1,
+    "invarianceRate": 1,
+    "canonRate": 1,
+    "toneRate": 1
+  }
+}

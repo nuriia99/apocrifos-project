@@ -3,9 +3,21 @@ using Apocrifo.Domain;
 
 namespace Apocrifo.Tools.Evals;
 
-internal sealed record EvalCaseResult(EvalCase Case, IReadOnlyList<string> Failures)
+internal sealed record EvalCaseResult(
+    EvalCase Case,
+    IReadOnlyList<string> Failures,
+    JudgeVerdict? Judge = null,
+    string? JudgeErrorCode = null)
 {
-    public bool Passed => Failures.Count == 0;
+    public bool DeterministicPassed => Failures.Count == 0;
+
+    public bool CanonPassed => DeterministicPassed && Judge is { CanonPass: true };
+
+    public bool TonePassed => DeterministicPassed && Judge is { ToneLevel: >= 2 };
+
+    public bool Passed => Case.Category == "judge"
+        ? CanonPassed && TonePassed
+        : DeterministicPassed;
 }
 
 internal static class EvalChecks

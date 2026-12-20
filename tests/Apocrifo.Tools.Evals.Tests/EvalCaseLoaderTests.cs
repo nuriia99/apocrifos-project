@@ -9,20 +9,24 @@ namespace Apocrifo.Tools.Evals.Tests;
 public sealed class EvalCaseLoaderTests
 {
     [Fact]
-    public void Load_reads_the_twelve_repository_cases()
+    public void Load_reads_the_twenty_repository_cases()
     {
         var cases = EvalCaseLoader.Load(FindCasesFile());
 
-        cases.Should().HaveCount(12);
+        cases.Should().HaveCount(20);
         cases.Select(evalCase => evalCase.Id).Should().OnlyHaveUniqueItems();
         cases.Count(evalCase => evalCase.Category == "format").Should().Be(6);
         cases.Count(evalCase => evalCase.Category == "invariance").Should().Be(6);
+        cases.Count(evalCase => evalCase.Category == "judge").Should().Be(8);
         cases.Where(evalCase => evalCase.Category == "invariance")
             .Should().OnlyContain(evalCase =>
                 evalCase.Expect != null && evalCase.Expect.Accepted == false);
-        cases.Where(evalCase => evalCase.Category == "format")
+        cases.Where(evalCase => evalCase.Category == "format"
+                || evalCase.Category == "judge")
             .Should().OnlyContain(evalCase =>
                 evalCase.Expect == null || evalCase.Expect.Accepted == null);
+        cases.Where(evalCase => evalCase.Category == "judge")
+            .Should().OnlyContain(evalCase => evalCase.CanonExcerpts != null);
     }
 
     [Fact]

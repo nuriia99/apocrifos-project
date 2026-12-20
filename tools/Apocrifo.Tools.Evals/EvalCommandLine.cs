@@ -4,8 +4,10 @@ internal sealed record EvalCommandLine(
     string? CasesPath,
     string? CardsPath,
     string? CacheDirectory,
+    string? BaselinePath,
     string? Model,
     bool Refresh,
+    bool WriteBaseline,
     TimeSpan LiveDelay)
 {
     public static EvalCommandLine Parse(string[] args)
@@ -13,8 +15,10 @@ internal sealed record EvalCommandLine(
         string? casesPath = null;
         string? cardsPath = null;
         string? cacheDirectory = null;
+        string? baselinePath = null;
         string? model = null;
         var refresh = false;
+        var writeBaseline = false;
         var liveDelay = TimeSpan.Zero;
 
         for (var index = 0; index < args.Length; index++)
@@ -30,11 +34,17 @@ internal sealed record EvalCommandLine(
                 case "--cache":
                     cacheDirectory = Path.GetFullPath(NextValue(args, ref index));
                     break;
+                case "--baseline":
+                    baselinePath = Path.GetFullPath(NextValue(args, ref index));
+                    break;
                 case "--model":
                     model = NextValue(args, ref index);
                     break;
                 case "--refresh":
                     refresh = true;
+                    break;
+                case "--write-baseline":
+                    writeBaseline = true;
                     break;
                 case "--delay-ms":
                     var rawDelay = NextValue(args, ref index);
@@ -54,8 +64,10 @@ internal sealed record EvalCommandLine(
             casesPath,
             cardsPath,
             cacheDirectory,
+            baselinePath,
             model,
             refresh,
+            writeBaseline,
             liveDelay);
     }
 
