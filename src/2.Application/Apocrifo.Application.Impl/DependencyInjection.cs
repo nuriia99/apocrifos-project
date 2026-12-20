@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<GetSessionHandler>();
         services.AddScoped<PlayChoiceHandler>();
         services.AddScoped<PlayFreeActionHandler>();
+        services.AddScoped<IngestCanonHandler>();
 
         return services;
     }

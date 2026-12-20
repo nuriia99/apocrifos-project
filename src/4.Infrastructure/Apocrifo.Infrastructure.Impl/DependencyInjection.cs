@@ -5,6 +5,7 @@ using Apocrifo.Application.Contracts;
 using Apocrifo.Domain.RepositoryContracts;
 using Apocrifo.Infrastructure.Impl.ActionLogs;
 using Apocrifo.Infrastructure.Impl.Ai;
+using Apocrifo.Infrastructure.Impl.Canon;
 using Apocrifo.Infrastructure.Impl.Cards;
 using Apocrifo.Infrastructure.Impl.HealthChecks;
 using Apocrifo.Infrastructure.Impl.Persistence;
@@ -103,6 +104,22 @@ public static class DependencyInjection
         });
 
         services.AddSingleton<IGameMaster, ChatClientGameMaster>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddCanonIngestion(
+        this IServiceCollection services,
+        string connectionString,
+        string canonDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        ArgumentException.ThrowIfNullOrWhiteSpace(canonDirectory);
+
+        services.AddPostgresVectorStore(connectionString);
+        services.AddSingleton<ICanonSource>(_ => new FileCanonSource(canonDirectory));
+        services.AddSingleton<ICanonEmbedder, SmartComponentsCanonEmbedder>();
+        services.AddScoped<ICanonChunkStore, PgVectorCanonChunkStore>();
 
         return services;
     }
