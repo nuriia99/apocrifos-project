@@ -54,6 +54,11 @@ public sealed class GameSessionState(GameApiClient api)
                 Session = free.Session;
                 _log.Add($"Dices: {action}");
                 _log.Add($"— {free.Narration}");
+                if (free.Citations is { Count: > 0 })
+                {
+                    _log.Add($"Fuentes: {string.Join(", ", free.Citations)}");
+                }
+
                 if (!free.Accepted)
                 {
                     Error = free.RejectionReason;

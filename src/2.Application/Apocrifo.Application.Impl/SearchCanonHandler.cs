@@ -6,10 +6,18 @@ namespace Apocrifo.Application.Impl;
 
 public sealed class SearchCanonHandler(
     ICanonEmbedder embedder,
-    ICanonChunkSearchStore searchStore)
+    ICanonChunkSearchStore searchStore) : ICanonSearcher
 {
     public const int DefaultMaxResults = 5;
     internal const int CandidateCount = 20;
+
+    public Task<OperationResult<IReadOnlyList<CanonSearchHit>>> SearchAsync(
+        string query,
+        int maxResults,
+        CancellationToken cancellationToken = default)
+    {
+        return HandleAsync(query, maxResults, cancellationToken);
+    }
 
     public async Task<OperationResult<IReadOnlyList<CanonSearchHit>>> HandleAsync(
         string query,

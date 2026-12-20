@@ -82,6 +82,36 @@ public sealed class GameSessionStateTests
     }
 
     [Fact]
+    public async Task FreeAction_adds_the_citations_to_the_log()
+    {
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                "/api/sessions/current/free-action" => ApiTestHarness.Json(
+                    ApiTestHarness.FreeAction(
+                        "Un tachón borra una parte del mundo.",
+                        true,
+                        null,
+                        ApiTestHarness.Session(),
+                        ["canon:vespera#los-tachones"])),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        await state.FreeActionAsync(
+            "qué es un tachón",
+            TestContext.Current.CancellationToken);
+
+        state.Log.Should().Contain("Fuentes: canon:vespera#los-tachones");
+    }
+
+    [Fact]
     public async Task FreeAction_rejection_sets_the_error()
     {
         var client = ApiTestHarness.CreateClient((request, _) =>

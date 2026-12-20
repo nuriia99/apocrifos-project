@@ -4,4 +4,5 @@ public sealed record FreeActionResponse(
     string Narration,
     bool Accepted,
     string? RejectionReason,
-    SessionResponse Session);
+    SessionResponse Session,
+    IReadOnlyList<string> Citations);

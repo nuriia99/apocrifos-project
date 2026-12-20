@@ -198,6 +198,92 @@ public sealed class PlayFreeActionHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_sends_canon_excerpts_and_filters_invented_citations()
+    {
+        var fixture = CreateFixture();
+        var excerpt = new CanonSearchHit(
+            new CanonChunk(
+                "vespera#los-tachones",
+                "vespera",
+                "Los tachones",
+                "Un tachón borra una parte del mundo."),
+            0.9,
+            VectorScore: 0.8,
+            LexicalScore: 0.2);
+        fixture.Searcher.Enqueue(
+            OperationResult<IReadOnlyList<CanonSearchHit>>.Success([excerpt]));
+        fixture.Master.Enqueue(OperationResult<MasterResponse>.Success(new MasterResponse(
+            "Un tachón borra parte del mundo.",
+            false,
+            "No es posible.",
+            [],
+            [
+                "canon:vespera#los-tachones",
+                "canon:inventada#nada",
+                "canon:vespera#los-tachones"
+            ])));
+
+        var result = await fixture.Handler.HandleAsync(
+            "session",
+            "qué es un tachón",
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Master.Citations.Should().Equal("canon:vespera#los-tachones");
+        fixture.Searcher.Queries.Should().ContainSingle()
+            .Which.Should().Be("qué es un tachón");
+        fixture.Master.Requests.Should().ContainSingle();
+        fixture.Master.Requests[0].CanonExcerpts.Should().ContainSingle()
+            .Which.Should().Be(new CanonExcerpt(
+                "canon:vespera#los-tachones",
+                "Los tachones",
+                "Un tachón borra una parte del mundo."));
+    }
+
+    [Fact]
+    public async Task HandleAsync_continues_without_canon_when_search_fails()
+    {
+        var fixture = CreateFixture();
+        fixture.Searcher.Enqueue(
+            OperationResult<IReadOnlyList<CanonSearchHit>>.Failure(
+                ErrorCodes.CanonSearchFailed,
+                "down"));
+        fixture.Master.Enqueue(OperationResult<MasterResponse>.Success(new MasterResponse(
+            "La acción ocurre.",
+            true,
+            null,
+            [],
+            ["canon:inventada#nada"])));
+
+        var result = await fixture.Handler.HandleAsync(
+            "session",
+            "intento abrir la puerta",
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Master.Citations.Should().BeEmpty();
+        fixture.Master.Requests[0].CanonExcerpts.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task HandleAsync_continues_without_canon_when_search_throws()
+    {
+        var fixture = CreateFixture();
+        fixture.Searcher.Throw = true;
+        fixture.Master.Enqueue(OperationResult<MasterResponse>.Success(
+            Accepted(ApplicationTestData.Change(StateChange.Inc, "stats.fatiga", 1))));
+
+        var result = await fixture.Handler.HandleAsync(
+            "session",
+            "intento abrir la puerta",
+            TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Master.Citations.Should().BeEmpty();
+        fixture.Master.Requests[0].CanonExcerpts.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task HandleAsync_returns_session_not_found()
     {
         var fixture = CreateFixture(seedSession: false);
@@ -286,6 +372,7 @@ public sealed class PlayFreeActionHandlerTests
         }
 
         var master = new FakeGameMaster();
+        var searcher = new FakeCanonSearcher();
         var actionLogs = new FakeActionLogRepository();
         var handler = new PlayFreeActionHandler(
             new FakeCardCatalog(
@@ -295,15 +382,17 @@ public sealed class PlayFreeActionHandlerTests
             actionLogs,
             tokens,
             master,
+            searcher,
             new FixedTimeProvider(LoggedAt),
             NullLogger<PlayFreeActionHandler>.Instance);
 
-        return new Fixture(handler, sessions, master, actionLogs);
+        return new Fixture(handler, sessions, master, actionLogs, searcher);
     }
 
     private sealed record Fixture(
         PlayFreeActionHandler Handler,
         FakeSessionRepository Sessions,
         FakeGameMaster Master,
-        FakeActionLogRepository ActionLogs);
+        FakeActionLogRepository ActionLogs,
+        FakeCanonSearcher Searcher);
 }

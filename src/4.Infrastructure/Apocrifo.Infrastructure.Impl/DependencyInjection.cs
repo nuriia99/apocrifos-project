@@ -61,12 +61,14 @@ public static class DependencyInjection
         {
             services.AddSingleton<ISessionRepository, InMemorySessionRepository>();
             services.AddSingleton<IActionLogRepository, InMemoryActionLogRepository>();
+            services.AddScoped<ICanonSearcher, EmptyCanonSearcher>();
         }
         else
         {
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
             services.AddScoped<ISessionRepository, EfSessionRepository>();
             services.AddScoped<IActionLogRepository, EfActionLogRepository>();
+            services.AddCanonSearch(connectionString);
         }
 
         services.AddSingleton<IChatClient>(serviceProvider =>
