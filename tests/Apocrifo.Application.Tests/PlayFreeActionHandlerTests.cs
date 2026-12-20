@@ -175,6 +175,29 @@ public sealed class PlayFreeActionHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_propagates_free_quota_exhaustion()
+    {
+        var fixture = CreateFixture();
+        fixture.Master.Enqueue(OperationResult<MasterResponse>.Failure(
+            ErrorCodes.MasterQuotaExhausted,
+            "Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde."));
+
+        var result = await fixture.Handler.HandleAsync(
+            "session",
+            "intento abrir la puerta",
+            TestContext.Current.CancellationToken);
+
+        result.Error!.Code.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        result.Error.Message.Should().Be("Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.");
+        fixture.Sessions.SaveCount.Should().Be(0);
+
+        var entry = fixture.ActionLogs.Entries.Should().ContainSingle().Which;
+        entry.Verdict.Should().Be(ActionLogVerdict.Failed);
+        entry.ErrorCode.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        entry.VerdictReason.Should().Be("Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.");
+    }
+
+    [Fact]
     public async Task HandleAsync_returns_session_not_found()
     {
         var fixture = CreateFixture(seedSession: false);

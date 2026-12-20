@@ -1,4 +1,8 @@
+using System.ClientModel;
+using System.ClientModel.Primitives;
 using System.Diagnostics;
+using System.Net;
+using System.Text;
 
 using Apocrifo.Application.Contracts;
 using Apocrifo.Domain;
@@ -8,6 +12,8 @@ using FluentAssertions;
 
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
+
+using OpenAI;
 
 using Xunit;
 
@@ -90,7 +96,8 @@ public sealed class ChatClientGameMasterTests
             .Build();
         var master = new ChatClientGameMaster(
             instrumented,
-            Options.Create(new AiOptions { Model = "test-model" }));
+            Options.Create(new AiOptions { Model = "test-model" }),
+            TimeProvider.System);
 
         await master.RespondAsync(
             Request(),
@@ -175,6 +182,51 @@ public sealed class ChatClientGameMasterTests
     }
 
     [Fact]
+    public async Task RespondAsync_reports_free_quota_exhausted_and_pauses_further_calls()
+    {
+        var timeProvider = new FakeTimeProvider(
+            new DateTimeOffset(2026, 12, 20, 18, 0, 0, TimeSpan.Zero));
+        var handler = new QuotaHandler();
+        using var httpClient = new HttpClient(handler);
+        var client = new OpenAIClient(
+            new ApiKeyCredential("test-key"),
+            new OpenAIClientOptions
+            {
+                Endpoint = new Uri("https://example.test"),
+                Transport = new HttpClientPipelineTransport(httpClient),
+                RetryPolicy = new NoRetryPolicy()
+            });
+        var master = CreateMaster(
+            client.GetChatClient("test-model").AsIChatClient(),
+            timeProvider);
+
+        var first = await master.RespondAsync(
+            Request(),
+            TestContext.Current.CancellationToken);
+
+        first.Response.Error!.Code.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        first.Response.Error.Message.Should().Be(ChatClientGameMaster.QuotaExhaustedMessage);
+        handler.RequestCount.Should().Be(1);
+
+        var duringCooldown = await master.RespondAsync(
+            Request(),
+            TestContext.Current.CancellationToken);
+
+        duringCooldown.Response.Error!.Code.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        duringCooldown.Latency.Should().Be(TimeSpan.Zero);
+        handler.RequestCount.Should().Be(1);
+
+        timeProvider.Advance(ChatClientGameMaster.QuotaCooldown + TimeSpan.FromSeconds(1));
+
+        var afterCooldown = await master.RespondAsync(
+            Request(),
+            TestContext.Current.CancellationToken);
+
+        afterCooldown.Response.Error!.Code.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        handler.RequestCount.Should().Be(2);
+    }
+
+    [Fact]
     public async Task RespondAsync_reports_usage_and_cost()
     {
         const string json = """
@@ -197,7 +249,9 @@ public sealed class ChatClientGameMasterTests
         call.Latency.Should().BeGreaterThanOrEqualTo(TimeSpan.Zero);
     }
 
-    private static ChatClientGameMaster CreateMaster(IChatClient chatClient)
+    private static ChatClientGameMaster CreateMaster(
+        IChatClient chatClient,
+        TimeProvider? timeProvider = null)
     {
         return new ChatClientGameMaster(
             chatClient,
@@ -206,7 +260,8 @@ public sealed class ChatClientGameMasterTests
                 Model = "test-model",
                 InputCostPerMillionTokens = 1m,
                 OutputCostPerMillionTokens = 2m
-            }));
+            }),
+            timeProvider ?? TimeProvider.System);
     }
 
     private static MasterRequest Request()
@@ -281,5 +336,58 @@ public sealed class ChatClientGameMasterTests
         public IReadOnlyList<ChatMessage>? Messages { get; set; }
 
         public ChatOptions? Options { get; set; }
+    }
+
+    private sealed class QuotaHandler : HttpMessageHandler
+    {
+        public int RequestCount { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            RequestCount++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+            {
+                Content = new StringContent(
+                    """{"error":{"message":"Quota exceeded","type":"insufficient_quota"}}""",
+                    Encoding.UTF8,
+                    "application/json")
+            });
+        }
+    }
+
+    private sealed class NoRetryPolicy : PipelinePolicy
+    {
+        public override void Process(
+            PipelineMessage message,
+            IReadOnlyList<PipelinePolicy> pipeline,
+            int currentIndex)
+        {
+            ProcessNext(message, pipeline, currentIndex);
+        }
+
+        public override ValueTask ProcessAsync(
+            PipelineMessage message,
+            IReadOnlyList<PipelinePolicy> pipeline,
+            int currentIndex)
+        {
+            return ProcessNextAsync(message, pipeline, currentIndex);
+        }
+    }
+
+    private sealed class FakeTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset UtcNow { get; private set; } = now;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return UtcNow;
+        }
+
+        public void Advance(TimeSpan delta)
+        {
+            UtcNow = UtcNow.Add(delta);
+        }
     }
 }

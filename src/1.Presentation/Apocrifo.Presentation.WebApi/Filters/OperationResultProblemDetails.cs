@@ -46,6 +46,7 @@ public static class OperationResultProblemDetails
             ErrorCodes.MasterInvalidJson => StatusCodes.Status502BadGateway,
             ErrorCodes.MasterInvalidResponse => StatusCodes.Status502BadGateway,
             ErrorCodes.MasterUnavailable => StatusCodes.Status503ServiceUnavailable,
+            ErrorCodes.MasterQuotaExhausted => StatusCodes.Status429TooManyRequests,
             SaveFailed => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError
         };
@@ -58,6 +59,7 @@ public static class OperationResultProblemDetails
             StatusCodes.Status400BadRequest => "Solicitud inválida",
             StatusCodes.Status404NotFound => "No encontrado",
             StatusCodes.Status409Conflict => "Conflicto de estado",
+            StatusCodes.Status429TooManyRequests => "Modo gratuito agotado",
             StatusCodes.Status502BadGateway => "El Máster no está disponible",
             StatusCodes.Status503ServiceUnavailable => "Servicio no disponible",
             _ => "Error interno"

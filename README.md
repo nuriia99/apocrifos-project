@@ -156,6 +156,9 @@ En Azure se pasan como variables de entorno `Ai__Endpoint`, `Ai__Model` y `Ai__A
 (esta última como secreto de Container Apps).
 El coste del `action_log` se calcula con `Ai:InputCostPerMillionTokens` y
 `Ai:OutputCostPerMillionTokens` (USD por millón de tokens); por defecto 0 en el free tier.
+Si Google AI Studio agota la cuota gratuita (429), la API responde con el código
+`master_quota_exhausted` y el mensaje «Se ha agotado el modo gratuito del Máster. Vuelve a
+intentarlo más tarde.», y pausa las llamadas 60 s para no insistir. La partida no cambia.
 
 Valores locales:
 

@@ -112,6 +112,40 @@ public sealed class GameSessionStateTests
     }
 
     [Fact]
+    public async Task Free_action_quota_exhaustion_sets_the_message_and_keeps_the_session()
+    {
+        const string message = "Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.";
+        var client = ApiTestHarness.CreateClient((request, _) =>
+        {
+            return Task.FromResult(request.RequestUri!.AbsolutePath switch
+            {
+                "/api/antiforgery/token" => ApiTestHarness.Json(
+                    new AntiforgeryTokenResponse("csrf-token")),
+                "/api/sessions" => ApiTestHarness.Json(ApiTestHarness.Session()),
+                "/api/sessions/current/free-action" => ApiTestHarness.Json(
+                    new ProblemDetails
+                    {
+                        Status = StatusCodes.Status429TooManyRequests,
+                        Detail = message,
+                        Extensions = { ["code"] = "master_quota_exhausted" }
+                    },
+                    (HttpStatusCode)StatusCodes.Status429TooManyRequests),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            });
+        });
+        var state = new GameSessionState(client);
+        await state.StartAsync(TestContext.Current.CancellationToken);
+
+        await state.FreeActionAsync(
+            "intento abrir la puerta",
+            TestContext.Current.CancellationToken);
+
+        state.Error.Should().Be(message);
+        state.Session!.Card.Id.Should().Be("acto1-01");
+        state.Log.Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task Start_failure_sets_the_error_without_a_session()
     {
         var client = ApiTestHarness.CreateClient((request, _) =>
