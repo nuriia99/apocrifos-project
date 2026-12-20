@@ -1,13 +1,17 @@
 ﻿@page "/"
 @inject GameSessionState Game
+@inject ChoiceDeckState Deck
 
 <PageTitle>Apócrifo</PageTitle>
 
 <section class="game">
     <header class="game-header">
-        <p class="eyebrow">Una aventura por cartas</p>
-        <h1>Apócrifo</h1>
-        <p class="lede">Elige una opción. El mundo responde.</p>
+        <div>
+            <p class="eyebrow">Una aventura por cartas · La taberna del escriba</p>
+            <h1>Apócrifo</h1>
+            <p class="lede">Elige una opción. El mundo responde.</p>
+        </div>
+        <div class="seal-top" aria-hidden="true">Canon<br />abierto</div>
     </header>
 
     @if (Game.Error is not null)
@@ -22,93 +26,186 @@
             {
                 <p>@paragraph</p>
             }
-            <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
+            <button class="button primary" @onclick="StartNewGameAsync" disabled="@Game.IsBusy">
                 @(Game.IsBusy ? "Empezando..." : "Nueva partida")
             </button>
         </div>
     }
     else
     {
-        <article class="card">
-            <p class="meta">
-                Acto @session.Card.Act · @TypeLabel(session.Card.Type) · Turno @session.State.Turn
-            </p>
-            <h2>@session.Card.Title</h2>
-            <p class="body">@session.Card.Body</p>
+        <div class="layout">
+            <main class="play-column">
+                <article class="card story-card" aria-label="Carta actual">
+                    <span class="corner tl"></span>
+                    <span class="corner tr"></span>
+                    <span class="corner bl"></span>
+                    <span class="corner br"></span>
+                    <p class="meta">
+                        Acto @session.Card.Act · @TypeLabel(session.Card.Type) · Turno @session.State.Turn
+                    </p>
+                    <h2>@session.Card.Title</h2>
+                    <p class="body">@session.Card.Body</p>
+                    <span class="wax" aria-hidden="true">✦</span>
 
-            @if (session.Card.Type == "ending")
-            {
-                <p class="ending">Fin de la partida.</p>
-                <button class="button primary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
-                    Nueva partida
-                </button>
-            }
-            else
-            {
-                <div class="choices">
-                    @foreach (var choice in session.Card.Choices)
+                    @if (session.Card.Type == "ending")
                     {
-                        <button class="button choice" @onclick="() => Game.PlayAsync(choice)" disabled="@Game.IsBusy">
-                            <span>@choice.Text</span>
-                            @if (!string.IsNullOrWhiteSpace(choice.Requires))
-                            {
-                                <small>Requiere @choice.Requires</small>
-                            }
-                        </button>
+                        <div class="ending-actions">
+                            <p class="ending">Fin de la partida.</p>
+                            <button class="button primary" @onclick="StartNewGameAsync" disabled="@Game.IsBusy">
+                                Nueva partida
+                            </button>
+                        </div>
                     }
-                </div>
+                </article>
 
-                <div class="free-action">
-                    <label for="free-action">O escribe lo que intentas</label>
-                    <textarea id="free-action"
-                              @bind="freeAction"
-                              rows="2"
-                              maxlength="300"
-                              placeholder="Intento sobornar al guardia..."></textarea>
-                    <button class="button secondary"
-                            @onclick="PlayFreeActionAsync"
-                            disabled="@Game.IsBusy">
-                        Enviar acción
+                @if (session.Card.Type != "ending" && session.Card.Choices.Count > 0)
+                {
+                    <section class="choices-wrap" aria-label="Opciones">
+                        <h3 class="section-title">Elige una carta y dale la vuelta</h3>
+                        <div class="choices" @key="session.Card.Id">
+                            @for (var index = 0; index < session.Card.Choices.Count; index++)
+                            {
+                                var choice = session.Card.Choices[index];
+                                var label = ChoiceNumerals[index];
+                                var flipped = Deck.IsFlipped(choice.Id);
+                                var available = ChoiceAvailability.IsAvailable(choice, session.State);
+                                <div class="@($"choice-card{(flipped ? " flipped" : string.Empty)}")"
+                                     role="button"
+                                     tabindex="0"
+                                     aria-pressed="@(flipped ? "true" : "false")"
+                                     aria-label="@CardLabel(label, choice.Text, flipped)"
+                                     @onclick="() => ToggleChoice(choice.Id)"
+                                     @onkeydown="args => HandleCardKeyDown(args, choice.Id)">
+                                    <div class="inner">
+                                        <div class="back" aria-hidden="@(flipped ? "true" : "false")">
+                                            <div class="back-emblem">
+                                                <span class="rune" aria-hidden="true">✦</span>
+                                                <span class="num">@label</span>
+                                                <small>Dar la vuelta</small>
+                                            </div>
+                                        </div>
+                                        <div class="face" aria-hidden="@(flipped ? "false" : "true")">
+                                            <span class="tag">Carta @label · Opción</span>
+                                            <h3>@choice.Text</h3>
+                                            @if (!string.IsNullOrWhiteSpace(choice.Requires))
+                                            {
+                                                <p class="req">Requiere @FormatRequirement(choice.Requires)</p>
+                                            }
+                                            <button class="button primary play"
+                                                    type="button"
+                                                    tabindex="@(flipped && available ? 0 : -1)"
+                                                    disabled="@(Game.IsBusy || !available || !flipped)"
+                                                    @onclick="() => PlayChoiceAsync(choice)"
+                                                    @onclick:stopPropagation="true"
+                                                    @onkeydown:stopPropagation="true">
+                                                @(available ? "Elegir esta carta" : "Carta bloqueada")
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <p class="hint">Clic en una carta para descubrir la opción · puedes girar varias antes de elegir</p>
+                    </section>
+
+                    <div class="free-action">
+                        <label for="free-action">O escribe lo que intentas</label>
+                        <textarea id="free-action"
+                                  @bind="freeAction"
+                                  rows="2"
+                                  maxlength="300"
+                                  placeholder="Intento sobornar al guardia..."
+                                  disabled="@Game.IsBusy"></textarea>
+                        <div class="free-actions">
+                            <small>Acción libre · el Máster responderá</small>
+                            <button class="button primary"
+                                    @onclick="PlayFreeActionAsync"
+                                    disabled="@Game.IsBusy">
+                                Enviar acción
+                            </button>
+                        </div>
+                    </div>
+                }
+            </main>
+
+            <aside class="side-panel">
+                <section class="panel state">
+                    <h2>Estado</h2>
+                    <p class="role"><strong>Tu papel</strong>@StoryText.RoleReminder</p>
+                    <dl>
+                        <dt>Escena</dt>
+                        <dd>@session.State.SceneId</dd>
+                        @foreach (var stat in session.State.Stats)
+                        {
+                            <dt>@stat.Key</dt>
+                            <dd>@stat.Value</dd>
+                        }
+                        <dt>Banderas</dt>
+                        <dd>@(session.State.Flags.Count == 0 ? "—" : string.Join(", ", session.State.Flags))</dd>
+                        <dt>Inventario</dt>
+                        <dd>@(session.State.Inventory.Count == 0 ? "—" : string.Join(", ", session.State.Inventory))</dd>
+                    </dl>
+                    <button class="button secondary" @onclick="StartNewGameAsync" disabled="@Game.IsBusy">
+                        Nueva partida
                     </button>
-                </div>
-            }
-        </article>
+                </section>
 
-        <aside class="panel state">
-            <h2>Estado</h2>
-            <p class="role"><strong>Tu papel:</strong> @StoryText.RoleReminder</p>
-            <dl>
-                <dt>Escena</dt>
-                <dd>@session.State.SceneId</dd>
-                @foreach (var stat in session.State.Stats)
-                {
-                    <dt>@stat.Key</dt>
-                    <dd>@stat.Value</dd>
-                }
-                <dt>Banderas</dt>
-                <dd>@(session.State.Flags.Count == 0 ? "—" : string.Join(", ", session.State.Flags))</dd>
-                <dt>Inventario</dt>
-                <dd>@(session.State.Inventory.Count == 0 ? "—" : string.Join(", ", session.State.Inventory))</dd>
-            </dl>
-            <button class="button secondary" @onclick="() => Game.StartAsync()" disabled="@Game.IsBusy">
-                Nueva partida
-            </button>
-        </aside>
-
-        <section class="panel log">
-            <h2>Diario</h2>
-            <ol>
-                @foreach (var entry in Game.Log)
-                {
-                    <li>@entry</li>
-                }
-            </ol>
-        </section>
+                <section class="panel log" aria-label="Diario">
+                    <h2>Diario</h2>
+                    <ol>
+                        @foreach (var entry in Game.Log)
+                        {
+                            <li>@entry</li>
+                        }
+                    </ol>
+                </section>
+            </aside>
+        </div>
     }
 </section>
 
 @code {
+    private static readonly string[] ChoiceNumerals = ["I", "II", "III", "IV"];
+
     private string freeAction = string.Empty;
+
+    private async Task StartNewGameAsync()
+    {
+        await Game.StartAsync();
+        Deck.Reset();
+    }
+
+    private void ToggleChoice(string choiceId)
+    {
+        if (Game.IsBusy)
+        {
+            return;
+        }
+
+        Deck.Toggle(choiceId);
+    }
+
+    private void HandleCardKeyDown(KeyboardEventArgs args, string choiceId)
+    {
+        if (args.Key is "Enter" or " ")
+        {
+            ToggleChoice(choiceId);
+        }
+    }
+
+    private async Task PlayChoiceAsync(ChoiceResponse choice)
+    {
+        if (Game.IsBusy)
+        {
+            return;
+        }
+
+        await Game.PlayAsync(choice);
+        if (Game.Error is null)
+        {
+            Deck.Reset();
+        }
+    }
 
     private async Task PlayFreeActionAsync()
     {
@@ -120,6 +217,27 @@
 
         freeAction = string.Empty;
         await Game.FreeActionAsync(action);
+        if (Game.Error is null)
+        {
+            Deck.Reset();
+        }
+    }
+
+    private static string CardLabel(string label, string text, bool flipped)
+    {
+        var action = flipped ? "Pulsa para girarla de nuevo." : "Pulsa para girarla.";
+        return $"Carta {label}: {text.TrimEnd('.')}. {action}";
+    }
+
+    private static string FormatRequirement(string requires)
+    {
+        var separator = requires.IndexOf(':');
+        if (separator <= 0 || separator == requires.Length - 1)
+        {
+            return requires;
+        }
+
+        return requires[(separator + 1)..].Replace('_', ' ');
     }
 
     private static string TypeLabel(string type) => type switch

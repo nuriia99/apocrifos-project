@@ -33,6 +33,7 @@ builder.Services.AddScoped(serviceProvider =>
 });
 builder.Services.AddScoped<GameApiClient>();
 builder.Services.AddScoped<GameSessionState>();
+builder.Services.AddScoped<ChoiceDeckState>();
 
 var app = builder.Build();
 
