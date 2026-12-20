@@ -24,7 +24,10 @@ public sealed class IngestCanonHandler(
         {
             foreach (var chunk in CanonChunker.Chunk(document))
             {
-                var embedding = embedder.Embed(BuildEmbeddingText(chunk));
+                var embedding = await embedder.EmbedDocumentAsync(
+                    chunk.Heading,
+                    chunk.Content,
+                    cancellationToken);
                 if (embedding.Length != embedder.Dimensions)
                 {
                     return OperationResult<CanonIngestResult>.Failure(
@@ -51,12 +54,5 @@ public sealed class IngestCanonHandler(
 
         return OperationResult<CanonIngestResult>.Success(
             new CanonIngestResult(documents.Count, embedded.Count));
-    }
-
-    private static string BuildEmbeddingText(CanonChunk chunk)
-    {
-        return string.IsNullOrWhiteSpace(chunk.Heading)
-            ? chunk.Content
-            : $"{chunk.Heading}\n{chunk.Content}";
     }
 }

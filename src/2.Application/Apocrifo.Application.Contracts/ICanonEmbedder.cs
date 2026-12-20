@@ -4,5 +4,8 @@ public interface ICanonEmbedder
 {
     int Dimensions { get; }
 
-    ReadOnlyMemory<float> Embed(string text);
+    Task<ReadOnlyMemory<float>> EmbedDocumentAsync(
+        string heading,
+        string content,
+        CancellationToken cancellationToken = default);
 }

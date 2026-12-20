@@ -119,8 +119,8 @@ static async Task<int> IngestAsync(string[] args)
     services.AddApplication();
     services.AddCanonIngestion(connectionString, canonPath);
 
-    using var provider = services.BuildServiceProvider();
-    using var scope = provider.CreateScope();
+    await using var provider = services.BuildServiceProvider();
+    await using var scope = provider.CreateAsyncScope();
     var handler = scope.ServiceProvider.GetRequiredService<IngestCanonHandler>();
 
     var result = await handler.HandleAsync(CancellationToken.None);
