@@ -17,6 +17,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
+using Npgsql;
+
 using OpenAI;
 
 namespace Apocrifo.Infrastructure.Impl;
@@ -117,11 +119,30 @@ public static class DependencyInjection
         ArgumentException.ThrowIfNullOrWhiteSpace(canonDirectory);
 
         services.AddPostgresVectorStore(connectionString);
+        services.AddSingleton(_ => CreateCanonDataSource(connectionString));
         services.AddSingleton<ICanonSource>(_ => new FileCanonSource(canonDirectory));
         services.AddSingleton<ICanonEmbedder, EmbeddingGemmaCanonEmbedder>();
         services.AddScoped<ICanonChunkStore, PgVectorCanonChunkStore>();
 
         return services;
+    }
+
+    public static IServiceCollection AddCanonSearch(
+        this IServiceCollection services,
+        string connectionString)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
+        services.AddSingleton(_ => CreateCanonDataSource(connectionString));
+        services.AddSingleton<ICanonEmbedder, EmbeddingGemmaCanonEmbedder>();
+        services.AddScoped<ICanonChunkSearchStore, PgVectorCanonChunkSearchStore>();
+
+        return services;
+    }
+
+    private static NpgsqlDataSource CreateCanonDataSource(string connectionString)
+    {
+        return new NpgsqlDataSourceBuilder(connectionString).Build();
     }
 
     internal static decimal ParseCost(string? value, string key)

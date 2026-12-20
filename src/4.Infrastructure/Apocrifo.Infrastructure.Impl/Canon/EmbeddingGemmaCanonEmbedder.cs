@@ -31,17 +31,18 @@ public sealed class EmbeddingGemmaCanonEmbedder : ICanonEmbedder, IAsyncDisposab
         var generator = await GetGeneratorAsync(cancellationToken);
         var title = string.IsNullOrWhiteSpace(heading) ? null : heading;
         var input = EmbeddingGemmaPrompts.CreateDocument(content, title);
-        var embedding = await generator.GenerateEmbeddingAsync(
-            input,
-            cancellationToken: cancellationToken);
+        return await GenerateAsync(generator, input, cancellationToken);
+    }
 
-        if (embedding.Vector.Length != Dimensions)
-        {
-            throw new InvalidOperationException(
-                $"The embedding model returned {embedding.Vector.Length} dimensions; expected {Dimensions}.");
-        }
+    public async Task<ReadOnlyMemory<float>> EmbedQueryAsync(
+        string query,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
-        return embedding.Vector;
+        var generator = await GetGeneratorAsync(cancellationToken);
+        var input = EmbeddingGemmaPrompts.CreateSearchQuery(query);
+        return await GenerateAsync(generator, input, cancellationToken);
     }
 
     public async ValueTask DisposeAsync()
@@ -53,6 +54,24 @@ public sealed class EmbeddingGemmaCanonEmbedder : ICanonEmbedder, IAsyncDisposab
         }
 
         _initializeLock.Dispose();
+    }
+
+    private async Task<ReadOnlyMemory<float>> GenerateAsync(
+        EmbeddingGemmaEmbeddingGenerator generator,
+        string input,
+        CancellationToken cancellationToken)
+    {
+        var embedding = await generator.GenerateEmbeddingAsync(
+            input,
+            cancellationToken: cancellationToken);
+
+        if (embedding.Vector.Length != Dimensions)
+        {
+            throw new InvalidOperationException(
+                $"The embedding model returned {embedding.Vector.Length} dimensions; expected {Dimensions}.");
+        }
+
+        return embedding.Vector;
     }
 
     private async Task<EmbeddingGemmaEmbeddingGenerator> GetGeneratorAsync(

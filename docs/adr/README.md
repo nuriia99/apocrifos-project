@@ -9,3 +9,4 @@ Decisiones de arquitectura de Apócrifo.
 - [0005 — Sesión de la WebApp por circuito](0005-webapp-session.md)
 - [0006 — action_log por turno, con telemetría del Máster](0006-action-log.md)
 - [0007 — Ingesta del canon con embeddings locales y pgvector](0007-canon-ingest.md)
+- [0008 — Búsqueda híbrida del canon con reranking simple](0008-hybrid-canon-search.md)

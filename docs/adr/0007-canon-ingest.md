@@ -32,8 +32,9 @@ y las respuestas del juego tienen que funcionar bien en español.
 - **Vector store** con `Microsoft.Extensions.VectorData.Abstractions` 10.11.1 y
   `CommunityToolkit.VectorData.PgVector` 1.0.2. La colección `canon_chunks` se crea con
   `EnsureCollectionExistsAsync`: clave `id`, datos `source`, `heading`, `citation`,
-  `content` (con índice full-text) y `updated_at`, y vector `embedding` de 768
-  dimensiones con índice HNSW y distancia coseno.
+  `content` (sin índice full-text del conector; F3b crea el índice español, ADR 0008) y
+  `updated_at`, y vector `embedding` de 768 dimensiones con índice HNSW y distancia
+  coseno.
 - **Ingesta** desde `Apocrifo.Tools.Cli ingest [ruta-canon]`, con la cadena de conexión en
   `ConnectionStrings__Default`. Hace upsert de los chunks actuales y borra los que ya no
   existen, de modo que reejecutarla deja la tabla igual.
@@ -51,8 +52,8 @@ y las respuestas del juego tienen que funcionar bien en español.
   máquina en inferencia.
 - La licencia del modelo es la de Google EmbeddingGemma 2 (Apache 2.0 con términos Gemma
   4); hay que revisarla antes de distribuir la imagen. El paquete es MIT.
-- El índice full-text que crea el conector usa la configuración `english` por defecto.
-  F3b debe ajustarlo a `spanish` o crear su propio índice.
+- El índice full-text que creaba el conector usaba `english` por defecto; F3b lo
+  sustituye por el índice `spanish` en `ingest` (ADR 0008).
 - El build ya no descarga el modelo (solo lo hace el primer `ingest`); la imagen WebApi
   no lo incluye hasta que F3c lo necesite.
 

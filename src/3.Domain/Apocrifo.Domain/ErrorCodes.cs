@@ -23,5 +23,6 @@ public static class ErrorCodes
     public const string CanonUnavailable = "canon_unavailable";
     public const string CanonEmpty = "canon_empty";
     public const string CanonIndexFailed = "canon_index_failed";
+    public const string CanonSearchFailed = "canon_search_failed";
     public const string InvalidEmbedding = "invalid_embedding";
 }

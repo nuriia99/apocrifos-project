@@ -8,4 +8,8 @@ public interface ICanonEmbedder
         string heading,
         string content,
         CancellationToken cancellationToken = default);
+
+    Task<ReadOnlyMemory<float>> EmbedQueryAsync(
+        string query,
+        CancellationToken cancellationToken = default);
 }

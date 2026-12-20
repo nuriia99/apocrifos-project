@@ -10,6 +10,7 @@ namespace Apocrifo.Infrastructure.Impl.Canon;
 
 public sealed class PgVectorCanonChunkStore(
     VectorStore vectorStore,
+    NpgsqlDataSource dataSource,
     TimeProvider timeProvider) : ICanonChunkStore
 {
     private const string CollectionName = "canon_chunks";
@@ -24,6 +25,7 @@ public sealed class PgVectorCanonChunkStore(
         {
             var collection = vectorStore.GetCollection<string, CanonChunkRecord>(CollectionName);
             await collection.EnsureCollectionExistsAsync(cancellationToken);
+            await EnsureSearchIndexAsync(cancellationToken);
 
             var updatedAt = timeProvider.GetUtcNow();
             var ids = chunks
@@ -61,7 +63,18 @@ public sealed class PgVectorCanonChunkStore(
         {
             return OperationResult.Failure(
                 ErrorCodes.CanonIndexFailed,
-                $"The canon index could not be updated: {exception.Message}");
+                "The canon index could not be updated.");
         }
+    }
+
+    private async Task EnsureSearchIndexAsync(CancellationToken cancellationToken)
+    {
+        await using var command = dataSource.CreateCommand(
+            """
+            DROP INDEX IF EXISTS canon_chunks_content_index;
+            CREATE INDEX IF NOT EXISTS ix_canon_chunks_content_spanish
+                ON canon_chunks USING gin (to_tsvector('spanish', content));
+            """);
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 }

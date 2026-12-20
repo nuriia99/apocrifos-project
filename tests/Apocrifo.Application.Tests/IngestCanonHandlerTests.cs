@@ -158,6 +158,13 @@ public sealed class IngestCanonHandlerTests
             Inputs.Add((heading, content));
             return Task.FromResult<ReadOnlyMemory<float>>(_embed(heading, content));
         }
+
+        public Task<ReadOnlyMemory<float>> EmbedQueryAsync(
+            string query,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<ReadOnlyMemory<float>>(_embed(string.Empty, query));
+        }
     }
 
     private sealed class FakeCanonChunkStore : ICanonChunkStore
