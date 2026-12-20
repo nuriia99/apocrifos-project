@@ -152,6 +152,37 @@ internal sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     }
 }
 
+internal sealed class FakeCanonSearcher : ICanonSearcher
+{
+    private readonly Queue<OperationResult<IReadOnlyList<CanonSearchHit>>> _results = new();
+
+    public List<string> Queries { get; } = [];
+
+    public bool Throw { get; set; }
+
+    public void Enqueue(OperationResult<IReadOnlyList<CanonSearchHit>> result)
+    {
+        _results.Enqueue(result);
+    }
+
+    public Task<OperationResult<IReadOnlyList<CanonSearchHit>>> SearchAsync(
+        string query,
+        int maxResults,
+        CancellationToken cancellationToken = default)
+    {
+        Queries.Add(query);
+        if (Throw)
+        {
+            throw new InvalidOperationException("The canon search is unavailable.");
+        }
+
+        return Task.FromResult(
+            _results.Count > 0
+                ? _results.Dequeue()
+                : OperationResult<IReadOnlyList<CanonSearchHit>>.Success([]));
+    }
+}
+
 internal sealed class FakeCardCatalog(params Card[] cards) : ICardCatalog
 {
     private readonly Dictionary<string, Card> _cards = cards

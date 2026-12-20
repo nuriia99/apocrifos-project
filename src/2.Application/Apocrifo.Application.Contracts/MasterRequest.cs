@@ -6,4 +6,5 @@ public sealed record MasterRequest(
     GameState State,
     Card Card,
     string PlayerAction,
-    string? Feedback = null);
+    string? Feedback = null,
+    IReadOnlyList<CanonExcerpt>? CanonExcerpts = null);

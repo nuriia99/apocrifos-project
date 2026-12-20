@@ -75,7 +75,7 @@ calidad baja.
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
 | **F2** | El Máster: texto libre, validación, trazas | ✅ |
-| **F3** | Canon y RAG: el Máster cita la lore y no inventa | 🟨 F3c |
+| **F3** | Canon y RAG: el Máster cita la lore y no inventa | ✅ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
@@ -88,7 +88,10 @@ prompt ajustado con pruebas manuales. **F2 completada**.
 **F3a completada**: `ingest` trocea el canon, calcula embeddings locales multilingües
 (768 dims, ONNX) y hace upsert en `canon_chunks` (pgvector).
 **F3b completada**: búsqueda híbrida (vector + full-text español) con RRF y reranking
-simple; comando `search` en el CLI. Siguiente: F3c (fragmentos y citas en el Máster).
+simple; comando `search` en el CLI.
+**F3c completada**: el Máster recibe los 5 fragmentos más relevantes del canon, cita solo
+los proporcionados y la API/UI muestran las fuentes. **F3 completada**; siguiente: F4
+(evals).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -231,6 +234,12 @@ ConnectionStrings__Default="Host=localhost;Port=5433;Database=apocrifo;Username=
 
 Devuelve los 5 fragmentos más relevantes con su cita `canon:...`, puntuación vectorial y
 léxica. La consulta se embebe con el formato de búsqueda de EmbeddingGemma.
+
+En las acciones libres, el Máster recibe esos 5 fragmentos y devuelve sus `citations`; la
+aplicación elimina cualquier cita que no corresponda a los fragmentos entregados. La API
+las expone en `FreeActionResponse.Citations` y la WebApp añade una línea «Fuentes: ...» al
+diario. Si no hay base de datos o la búsqueda falla, se juega sin fragmentos y las citas
+quedan vacías.
 
 ---
 

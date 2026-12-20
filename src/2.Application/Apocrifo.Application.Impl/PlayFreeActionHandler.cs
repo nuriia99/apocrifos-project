@@ -13,9 +13,12 @@ public sealed class PlayFreeActionHandler(
     IActionLogRepository actionLogs,
     ISessionTokenService tokens,
     IGameMaster gameMaster,
+    ICanonSearcher canonSearcher,
     TimeProvider timeProvider,
     ILogger<PlayFreeActionHandler> logger)
 {
+    private const int CanonExcerptCount = 5;
+
     public async Task<OperationResult<FreeActionResult>> HandleAsync(
         string sessionToken,
         string playerAction,
@@ -50,7 +53,15 @@ public sealed class PlayFreeActionHandler(
         ActionLogDraft draft,
         CancellationToken cancellationToken)
     {
-        var request = new MasterRequest(state, card, draft.PlayerAction);
+        var excerpts = await FindExcerptsAsync(draft.PlayerAction, cancellationToken);
+        var allowedCitations = excerpts
+            .Select(excerpt => excerpt.Citation)
+            .ToHashSet(StringComparer.Ordinal);
+        var request = new MasterRequest(
+            state,
+            card,
+            draft.PlayerAction,
+            CanonExcerpts: excerpts);
 
         var first = await gameMaster.RespondAsync(request, cancellationToken);
         draft.Add(first);
@@ -59,7 +70,7 @@ public sealed class PlayFreeActionHandler(
             return Fail(draft, first.Response.Error!);
         }
 
-        var response = first.Response.Value!;
+        var response = WithValidCitations(first.Response.Value!, allowedCitations);
         if (!response.Accepted)
         {
             draft.SetVerdict(ActionLogVerdict.Rejected, response.RejectionReason);
@@ -78,7 +89,7 @@ public sealed class PlayFreeActionHandler(
                 return Fail(draft, retry.Response.Error!);
             }
 
-            response = retry.Response.Value!;
+            response = WithValidCitations(retry.Response.Value!, allowedCitations);
             if (!response.Accepted)
             {
                 draft.SetVerdict(ActionLogVerdict.Rejected, response.RejectionReason);
@@ -110,6 +121,58 @@ public sealed class PlayFreeActionHandler(
 
         draft.SetVerdict(ActionLogVerdict.Applied, null);
         return Success(response, nextState, nextCard.Value!);
+    }
+
+    private async Task<IReadOnlyList<CanonExcerpt>> FindExcerptsAsync(
+        string query,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await canonSearcher.SearchAsync(
+                query,
+                CanonExcerptCount,
+                cancellationToken);
+            if (result.IsSuccess)
+            {
+                return result.Value!
+                    .Select(hit => new CanonExcerpt(
+                        hit.Chunk.Citation,
+                        hit.Chunk.Heading,
+                        hit.Chunk.Content))
+                    .ToList();
+            }
+
+            logger.LogWarning(
+                "Canon search returned {Code}; continuing without canon excerpts.",
+                result.Error!.Code);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(
+                exception,
+                "Canon search failed; continuing without canon excerpts.");
+        }
+
+        return [];
+    }
+
+    private static MasterResponse WithValidCitations(
+        MasterResponse response,
+        IReadOnlySet<string> allowedCitations)
+    {
+        IReadOnlyList<string> citations = response.Citations is null
+            ? []
+            : response.Citations
+                .Where(allowedCitations.Contains)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+
+        return response with { Citations = citations };
     }
 
     private async Task PersistLogAsync(

@@ -61,9 +61,15 @@ internal static class ApiTestHarness
         string narration,
         bool accepted,
         string? rejectionReason,
-        SessionResponse session)
+        SessionResponse session,
+        IReadOnlyList<string>? citations = null)
     {
-        return new FreeActionResponse(narration, accepted, rejectionReason, session);
+        return new FreeActionResponse(
+            narration,
+            accepted,
+            rejectionReason,
+            session,
+            citations ?? []);
     }
 
     private sealed class StubHttpMessageHandler(

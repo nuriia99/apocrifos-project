@@ -159,6 +159,7 @@ public sealed class SessionsControllerTests
             .Subject.Value.Should().BeOfType<FreeActionResponse>().Subject;
         response.Narration.Should().Be("La puerta cede.");
         response.Accepted.Should().BeTrue();
+        response.Citations.Should().BeEmpty();
         response.Session.State.Stats["fatiga"].Should().Be(1);
         response.Session.Card.Id.Should().Be("acto1-01");
     }
@@ -211,6 +212,7 @@ public sealed class SessionsControllerTests
                 new FakeActionLogRepository(),
                 tokens,
                 master,
+                new FakeCanonSearcher(),
                 TimeProvider.System,
                 NullLogger<PlayFreeActionHandler>.Instance),
             Options.Create(new GameSessionOptions()));

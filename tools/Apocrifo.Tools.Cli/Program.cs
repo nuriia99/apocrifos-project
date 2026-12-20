@@ -120,6 +120,7 @@ static async Task<int> IngestAsync(string[] args)
     var services = new ServiceCollection();
     services.AddApplication();
     services.AddCanonIngestion(connectionString, canonPath);
+    services.AddScoped<IngestCanonHandler>();
 
     await using var provider = services.BuildServiceProvider();
     await using var scope = provider.CreateAsyncScope();
@@ -156,6 +157,7 @@ static async Task<int> SearchAsync(string[] args)
     var services = new ServiceCollection();
     services.AddApplication();
     services.AddCanonSearch(connectionString);
+    services.AddScoped<SearchCanonHandler>();
 
     await using var provider = services.BuildServiceProvider();
     await using var scope = provider.CreateAsyncScope();

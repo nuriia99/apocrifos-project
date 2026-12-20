@@ -23,7 +23,8 @@ public static class SessionResponseMapper
             result.Master.Narration,
             result.Master.Accepted,
             result.Master.RejectionReason,
-            ToResponse(result.Session));
+            ToResponse(result.Session),
+            result.Master.Citations ?? []);
     }
 
     private static GameStateResponse ToResponse(GameState state)

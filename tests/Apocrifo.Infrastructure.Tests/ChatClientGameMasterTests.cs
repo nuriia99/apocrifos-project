@@ -3,6 +3,7 @@ using System.ClientModel.Primitives;
 using System.Diagnostics;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 
 using Apocrifo.Application.Contracts;
 using Apocrifo.Domain;
@@ -109,6 +110,33 @@ public sealed class ChatClientGameMasterTests
         activity.GetTagItem("gen_ai.request.model").Should().Be("test-model");
         Convert.ToInt64(activity.GetTagItem("gen_ai.usage.input_tokens")).Should().Be(10);
         Convert.ToInt64(activity.GetTagItem("gen_ai.usage.output_tokens")).Should().Be(20);
+    }
+
+    [Fact]
+    public async Task RespondAsync_includes_canon_excerpts_in_the_prompt()
+    {
+        var capture = new Capture();
+        var master = CreateMaster(new FakeChatClient("{}", capture));
+
+        await master.RespondAsync(
+            Request() with
+            {
+                CanonExcerpts =
+                [
+                    new CanonExcerpt(
+                        "canon:vespera#los-tachones",
+                        "Los tachones",
+                        "Un tachón borra una parte del mundo.")
+                ]
+            },
+            TestContext.Current.CancellationToken);
+
+        capture.Messages![0].Text.Should().Contain("citations solo con los citation exactos");
+        using var prompt = JsonDocument.Parse(capture.Messages[1].Text!);
+        var canon = prompt.RootElement.GetProperty("canon");
+        canon.GetArrayLength().Should().Be(1);
+        canon[0].GetProperty("citation").GetString().Should().Be("canon:vespera#los-tachones");
+        canon[0].GetProperty("content").GetString().Should().Be("Un tachón borra una parte del mundo.");
     }
 
     [Fact]

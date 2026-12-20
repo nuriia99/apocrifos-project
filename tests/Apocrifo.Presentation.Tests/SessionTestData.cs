@@ -156,3 +156,15 @@ internal sealed class FakeActionLogRepository : IActionLogRepository
         return Task.FromResult(OperationResult.Success());
     }
 }
+
+internal sealed class FakeCanonSearcher : ICanonSearcher
+{
+    public Task<OperationResult<IReadOnlyList<CanonSearchHit>>> SearchAsync(
+        string query,
+        int maxResults,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(
+            OperationResult<IReadOnlyList<CanonSearchHit>>.Success([]));
+    }
+}
