@@ -10,7 +10,7 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F3a completada** (ingest del canon) → siguiente: F3b (búsqueda híbrida) |
+| Fase actual | **F3b completada** (búsqueda híbrida) → siguiente: F3c (fragmentos y citas en el Máster) |
 | Última actualización | 2026-12-20 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
@@ -681,7 +681,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
@@ -702,6 +702,7 @@ gh pr checks                                                          # estado d
 | Coste | **0 €/mes**: Container Apps free, GHCR público, Neon free, Google AI Studio y Actions gratis |
 | Política de proveedores | **Google AI Studio en dev**; proveedor intercambiable por configuración; embeddings en local (ONNX). OpenCode Go descartado por su ToS |
 | Cuota gratuita | 429 del proveedor → `master_quota_exhausted` (HTTP 429) con aviso en la UI y pausa de 60 s; sin fallback de pago |
+| Búsqueda F3b | Híbrida: vector top 20 + full-text español top 20, RRF k=60 y rerank por solape de términos/encabezado; `search` en CLI |
 | Ritmo | **2-3 h/semana**, una sesión = un PR |
 
 ### Abiertas

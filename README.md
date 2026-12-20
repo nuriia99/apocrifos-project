@@ -75,7 +75,7 @@ calidad baja.
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
 | **F2** | El Máster: texto libre, validación, trazas | ✅ |
-| **F3** | Canon y RAG: el Máster cita la lore y no inventa | 🟨 F3b |
+| **F3** | Canon y RAG: el Máster cita la lore y no inventa | 🟨 F3c |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ⬜ |
 | **F5** | Pulido (opcional) | ⬜ |
 
@@ -86,7 +86,9 @@ calidad baja.
 **F2d completada**: trazas `gen_ai.*` de cada llamada al modelo (source `Apocrifo.Ai`) y
 prompt ajustado con pruebas manuales. **F2 completada**.
 **F3a completada**: `ingest` trocea el canon, calcula embeddings locales multilingües
-(768 dims, ONNX) y hace upsert en `canon_chunks` (pgvector). Siguiente: F3b (búsqueda híbrida).
+(768 dims, ONNX) y hace upsert en `canon_chunks` (pgvector).
+**F3b completada**: búsqueda híbrida (vector + full-text español) con RRF y reranking
+simple; comando `search` en el CLI. Siguiente: F3c (fragmentos y citas en el Máster).
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -218,6 +220,17 @@ Admite otra carpeta como argumento (`ingest content/canon`). Es idempotente: act
 chunks existentes y borra los que ya no están en el canon. Necesita Postgres con pgvector
 (`docker compose up -d`). La primera ejecución descarga en local el modelo de embeddings
 (~171 MB) y lo cachea; las siguientes funcionan sin red.
+
+Para buscar en el canon (búsqueda híbrida: similitud vectorial + texto completo en español
++ reranking simple):
+
+```bash
+ConnectionStrings__Default="Host=localhost;Port=5433;Database=apocrifo;Username=apocrifo;Password=apocrifo_dev" \
+  dotnet run --project tools/Apocrifo.Tools.Cli -- search "los tachones"
+```
+
+Devuelve los 5 fragmentos más relevantes con su cita `canon:...`, puntuación vectorial y
+léxica. La consulta se embebe con el formato de búsqueda de EmbeddingGemma.
 
 ---
 

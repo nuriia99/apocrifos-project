@@ -18,7 +18,7 @@ public sealed class CanonChunkRecord
     [VectorStoreData(StorageName = "citation")]
     public string Citation { get; set; } = string.Empty;
 
-    [VectorStoreData(StorageName = "content", IsFullTextIndexed = true)]
+    [VectorStoreData(StorageName = "content")]
     public string Content { get; set; } = string.Empty;
 
     [VectorStoreData(StorageName = "updated_at")]

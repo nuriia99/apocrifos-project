@@ -25,4 +25,14 @@ public sealed class EmbeddingGemmaCanonEmbedderTests
 
         await action.Should().ThrowAsync<ArgumentException>();
     }
+
+    [Fact]
+    public async Task EmbedQueryAsync_rejects_blank_query_before_loading_the_model()
+    {
+        await using var embedder = new EmbeddingGemmaCanonEmbedder();
+
+        var action = () => embedder.EmbedQueryAsync(" ");
+
+        await action.Should().ThrowAsync<ArgumentException>();
+    }
 }

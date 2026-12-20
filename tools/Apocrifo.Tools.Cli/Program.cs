@@ -15,6 +15,7 @@ try
     {
         "play" => await PlayAsync(args),
         "ingest" => await IngestAsync(args),
+        "search" => await SearchAsync(args),
         _ => Usage()
     };
 }
@@ -30,7 +31,8 @@ static int Usage()
     Console.Error.WriteLine("Uso:");
     Console.Error.WriteLine("  Apocrifo.Tools.Cli play [ruta-cartas]");
     Console.Error.WriteLine("  Apocrifo.Tools.Cli ingest [ruta-canon]");
-    Console.Error.WriteLine("    (ingest usa la variable de entorno ConnectionStrings__Default)");
+    Console.Error.WriteLine("  Apocrifo.Tools.Cli search <consulta>");
+    Console.Error.WriteLine("    (ingest y search usan la variable de entorno ConnectionStrings__Default)");
     return 1;
 }
 
@@ -133,6 +135,64 @@ static async Task<int> IngestAsync(string[] args)
     Console.WriteLine(
         $"Canon ingerido: {result.Value!.DocumentCount} documentos, {result.Value.ChunkCount} fragmentos.");
     return 0;
+}
+
+static async Task<int> SearchAsync(string[] args)
+{
+    var query = string.Join(' ', args.Skip(1)).Trim();
+    if (query.Length == 0)
+    {
+        return Usage();
+    }
+
+    var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        Console.Error.WriteLine(
+            "Falta ConnectionStrings__Default. Ejemplo: $env:ConnectionStrings__Default = \"Host=localhost;Port=5433;Database=apocrifo;Username=apocrifo;Password=apocrifo_dev\"");
+        return 1;
+    }
+
+    var services = new ServiceCollection();
+    services.AddApplication();
+    services.AddCanonSearch(connectionString);
+
+    await using var provider = services.BuildServiceProvider();
+    await using var scope = provider.CreateAsyncScope();
+    var handler = scope.ServiceProvider.GetRequiredService<SearchCanonHandler>();
+
+    var result = await handler.HandleAsync(query, SearchCanonHandler.DefaultMaxResults, CancellationToken.None);
+    if (result.IsFailure)
+    {
+        Console.Error.WriteLine($"No se pudo buscar en el canon: {result.Error!.Message}");
+        return 1;
+    }
+
+    var hits = result.Value!;
+    if (hits.Count == 0)
+    {
+        Console.WriteLine("Sin resultados en el canon.");
+        return 0;
+    }
+
+    for (var index = 0; index < hits.Count; index++)
+    {
+        var hit = hits[index];
+        Console.WriteLine();
+        Console.WriteLine(
+            $"{index + 1}. {hit.Chunk.Citation} — {hit.Chunk.Heading} (score {hit.Score:F4}, vector {hit.VectorScore:F3}, léxico {hit.LexicalScore:F3})");
+        Console.WriteLine(Truncate(hit.Chunk.Content, 240));
+    }
+
+    return 0;
+}
+
+static string Truncate(string text, int maxLength)
+{
+    var singleLine = text.ReplaceLineEndings(" ");
+    return singleLine.Length <= maxLength
+        ? singleLine
+        : $"{singleLine[..maxLength]}…";
 }
 
 static void Render(Card card, GameState state)
