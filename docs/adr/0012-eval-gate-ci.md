@@ -32,9 +32,10 @@ El gate tiene que cumplir tres condiciones:
 - **Baseline sin cambios automáticos**: el gate solo lee `content/evals/baseline.json`.
   Regenerar la caché o actualizar la baseline sigue siendo un acto explícito que se revisa
   en el PR (`--refresh` y `--write-baseline`).
-- **Prueba de regresión**: se abrió una PR temporal que alteraba una respuesta cacheada de
-  invariancia para aceptar una acción imposible. El job `ci` falló en el paso `Evals` y la
-  PR no se pudo mergear; después se cerró sin mergear y se borró la rama.
+- **Prueba de regresión**: se abrió la [PR temporal #46](https://github.com/nuriia99/apocrifos-project/pull/46)
+  que alteraba una respuesta cacheada de invariancia para aceptar una acción imposible. El
+  job `ci` falló en el paso `Evals` (invariancia 5/6, 83,3 % < 100 %) y la PR quedó
+  `BLOCKED`; después se cerró sin mergear y se borró la rama.
 
 ## Consecuencias
 
