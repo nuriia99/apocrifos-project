@@ -308,7 +308,8 @@ API dev: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontai
 WebApp dev: https://ca-apocrifo-web-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 
 La infraestructura de Azure, el OIDC y el primer despliegue están documentados en
-[`docs/deploy.md`](docs/deploy.md).
+[`docs/deploy.md`](docs/deploy.md). Para conectar Neon, guarda `NEON_CONNECTION_STRING` como
+secret del repo, ejecuta el workflow manual `db` (migraciones + ingest) y relanza `cd`.
 
 ---
 

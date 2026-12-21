@@ -20,6 +20,28 @@ public sealed class CiWorkflowTests
         workflow.Should().NotContain("Ai__Endpoint");
     }
 
+    [Fact]
+    public void Db_workflow_migrates_and_ingests_with_the_neon_secret()
+    {
+        var workflow = File.ReadAllText(FindRepoFile(".github/workflows/db.yml"));
+
+        workflow.Should().Contain("workflow_dispatch");
+        workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
+        workflow.Should().Contain("dotnet ef database update");
+        workflow.Should().Contain("ConnectionStrings__Default");
+        workflow.Should().Contain(" ingest");
+    }
+
+    [Fact]
+    public void Cd_workflow_wires_the_neon_connection_when_the_secret_exists()
+    {
+        var workflow = File.ReadAllText(FindRepoFile(".github/workflows/cd.yml"));
+
+        workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
+        workflow.Should().Contain("connectionstrings-default");
+        workflow.Should().Contain("ConnectionStrings__Default=secretref:connectionstrings-default");
+    }
+
     private static string FindRepoFile(string relativePath)
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
