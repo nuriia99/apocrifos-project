@@ -3,8 +3,12 @@ using Apocrifo.Application.Impl;
 using Apocrifo.Domain;
 using Apocrifo.Domain.RepositoryContracts;
 using Apocrifo.Infrastructure.Impl;
+using Apocrifo.Infrastructure.Impl.Canon;
 using Apocrifo.Infrastructure.Impl.Cards;
 using Apocrifo.Infrastructure.Impl.Sessions;
+
+using ElBruno.LocalEmbeddings.EmbeddingGemma;
+using ElBruno.LocalEmbeddings.EmbeddingGemma.Options;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +20,7 @@ try
         "play" => await PlayAsync(args),
         "ingest" => await IngestAsync(args),
         "search" => await SearchAsync(args),
+        "download-model" => await DownloadModelAsync(args),
         _ => Usage()
     };
 }
@@ -32,7 +37,8 @@ static int Usage()
     Console.Error.WriteLine("  Apocrifo.Tools.Cli play [ruta-cartas]");
     Console.Error.WriteLine("  Apocrifo.Tools.Cli ingest [ruta-canon]");
     Console.Error.WriteLine("  Apocrifo.Tools.Cli search <consulta>");
-    Console.Error.WriteLine("    (ingest y search usan la variable de entorno ConnectionStrings__Default)");
+    Console.Error.WriteLine("  Apocrifo.Tools.Cli download-model [ruta-caché]");
+    Console.Error.WriteLine("    (ingest y search usan ConnectionStrings__Default y Embeddings__ModelPath/Embeddings__CacheDirectory)");
     return 1;
 }
 
@@ -122,7 +128,7 @@ static async Task<int> IngestAsync(string[] args)
 
     var services = new ServiceCollection();
     services.AddApplication();
-    services.AddCanonIngestion(connectionString, canonPath);
+    services.AddCanonIngestion(connectionString, canonPath, GetEmbeddingOptions());
     services.AddScoped<IngestCanonHandler>();
 
     await using var provider = services.BuildServiceProvider();
@@ -159,7 +165,7 @@ static async Task<int> SearchAsync(string[] args)
 
     var services = new ServiceCollection();
     services.AddApplication();
-    services.AddCanonSearch(connectionString);
+    services.AddCanonSearch(connectionString, GetEmbeddingOptions());
     services.AddScoped<SearchCanonHandler>();
 
     await using var provider = services.BuildServiceProvider();
@@ -190,6 +196,41 @@ static async Task<int> SearchAsync(string[] args)
     }
 
     return 0;
+}
+
+static async Task<int> DownloadModelAsync(string[] args)
+{
+    var cacheDirectory = args.Length > 1
+        ? Path.GetFullPath(args[1])
+        : Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ElBruno",
+            "LocalEmbeddings",
+            "models");
+    Directory.CreateDirectory(cacheDirectory);
+
+    var options = new EmbeddingGemmaOptions
+    {
+        OutputDimensions = EmbeddingGemmaCanonEmbedder.EmbeddingDimensions,
+        CacheDirectory = cacheDirectory,
+        EnsureModelDownloaded = true
+    };
+
+    await using var generator = await EmbeddingGemmaEmbeddingGenerator.CreateAsync(
+        options,
+        CancellationToken.None);
+    Console.WriteLine(
+        $"Modelo de embeddings listo en {Path.Combine(cacheDirectory, "embeddinggemma-2")}.");
+    return 0;
+}
+
+static EmbeddingModelOptions GetEmbeddingOptions()
+{
+    return new EmbeddingModelOptions
+    {
+        ModelPath = Environment.GetEnvironmentVariable("Embeddings__ModelPath"),
+        CacheDirectory = Environment.GetEnvironmentVariable("Embeddings__CacheDirectory")
+    };
 }
 
 static string Truncate(string text, int maxLength)

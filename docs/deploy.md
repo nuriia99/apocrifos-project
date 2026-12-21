@@ -180,6 +180,9 @@ desde Actions → `cd` → Run workflow.
 
 La WebApp recibe `Api__BaseUrl` con el FQDN de la API; no necesita CORS porque las
 llamadas salen del servidor de Blazor. La API se despliega primero y la WebApp después.
+La imagen de la API incluye EmbeddingGemma en `/app/models/embeddinggemma-2` y fija
+`Embeddings__ModelPath` en el Dockerfile, así que Container Apps no descarga el modelo al
+arrancar ni al escalar desde cero.
 
 Comandos equivalentes para hacerlo a mano:
 

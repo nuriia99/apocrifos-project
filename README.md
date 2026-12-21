@@ -229,7 +229,16 @@ ConnectionStrings__Default="Host=localhost;Port=5433;Database=apocrifo;Username=
 Admite otra carpeta como argumento (`ingest content/canon`). Es idempotente: actualiza los
 chunks existentes y borra los que ya no están en el canon. Necesita Postgres con pgvector
 (`docker compose up -d`). La primera ejecución descarga en local el modelo de embeddings
-(~171 MB) y lo cachea; las siguientes funcionan sin red.
+(~171 MB) y lo cachea; las siguientes funcionan sin red. Para precargarlo o usar una copia
+local:
+
+```bash
+dotnet run --project tools/Apocrifo.Tools.Cli -- download-model
+Embeddings__ModelPath="/ruta/a/embeddinggemma-2" \
+  dotnet run --project tools/Apocrifo.Tools.Cli -- search "los tachones"
+```
+
+También se puede indicar `Embeddings__CacheDirectory` para cambiar la carpeta de caché.
 
 Para buscar en el canon (búsqueda híbrida: similitud vectorial + texto completo en español
 + reranking simple):
@@ -284,7 +293,9 @@ docker run --rm -p 8080:8080 \
   apocrifo-webapi
 ```
 
-En Docker Desktop, `host.docker.internal` apunta al host. La imagen escucha en 8080.
+En Docker Desktop, `host.docker.internal` apunta al host. La imagen escucha en 8080 e
+incluye el modelo EmbeddingGemma (~171 MB) en `/app/models/embeddinggemma-2`; el `docker
+build` lo descarga una vez con la CLI y en ejecución no necesita red para los embeddings.
 CI (`.github/workflows/ci.yml`) ejecuta build, tests, evals en modo caché, formato y `docker build` en cada PR.
 
 ---

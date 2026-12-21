@@ -57,6 +57,12 @@ public static class DependencyInjection
         services.AddSingleton<ICardCatalog>(_ => new JsonCardCatalog(
             CardCatalogPath.Resolve(configuration["Cards:Path"], contentRootPath)));
 
+        var embeddingOptions = new EmbeddingModelOptions
+        {
+            ModelPath = configuration["Embeddings:ModelPath"],
+            CacheDirectory = configuration["Embeddings:CacheDirectory"]
+        };
+
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             services.AddSingleton<ISessionRepository, InMemorySessionRepository>();
@@ -68,7 +74,7 @@ public static class DependencyInjection
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
             services.AddScoped<ISessionRepository, EfSessionRepository>();
             services.AddScoped<IActionLogRepository, EfActionLogRepository>();
-            services.AddCanonSearch(connectionString);
+            services.AddCanonSearch(connectionString, embeddingOptions);
         }
 
         services.AddSingleton<IChatClient>(serviceProvider =>
@@ -115,7 +121,8 @@ public static class DependencyInjection
     public static IServiceCollection AddCanonIngestion(
         this IServiceCollection services,
         string connectionString,
-        string canonDirectory)
+        string canonDirectory,
+        EmbeddingModelOptions? embeddingOptions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         ArgumentException.ThrowIfNullOrWhiteSpace(canonDirectory);
@@ -123,7 +130,8 @@ public static class DependencyInjection
         services.AddPostgresVectorStore(connectionString);
         services.AddSingleton(_ => CreateCanonDataSource(connectionString));
         services.AddSingleton<ICanonSource>(_ => new FileCanonSource(canonDirectory));
-        services.AddSingleton<ICanonEmbedder, EmbeddingGemmaCanonEmbedder>();
+        services.AddSingleton<ICanonEmbedder>(
+            _ => new EmbeddingGemmaCanonEmbedder(embeddingOptions));
         services.AddScoped<ICanonChunkStore, PgVectorCanonChunkStore>();
 
         return services;
@@ -131,12 +139,14 @@ public static class DependencyInjection
 
     public static IServiceCollection AddCanonSearch(
         this IServiceCollection services,
-        string connectionString)
+        string connectionString,
+        EmbeddingModelOptions? embeddingOptions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
         services.AddSingleton(_ => CreateCanonDataSource(connectionString));
-        services.AddSingleton<ICanonEmbedder, EmbeddingGemmaCanonEmbedder>();
+        services.AddSingleton<ICanonEmbedder>(
+            _ => new EmbeddingGemmaCanonEmbedder(embeddingOptions));
         services.AddScoped<ICanonChunkSearchStore, PgVectorCanonChunkSearchStore>();
 
         return services;

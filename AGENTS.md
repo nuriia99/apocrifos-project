@@ -690,7 +690,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
@@ -716,6 +716,7 @@ gh pr checks                                                          # estado d
 | Evals F4a | `Apocrifo.Tools.Evals` con 12 casos JSONL (6 formato, 6 invariancia); caché SHA-256 de prompt+modelo en `content/evals/cache`; `MasterRequest` con modo de prueba, sin juez ni gate aún |
 | Evals F4b | 8 casos `judge` (canon y tono) con juez LLM estructurado (`canonPass`, `toneLevel` 1-3), caché compartida y `content/evals/baseline.json` con umbrales (formato 99%, invariancia 100%, canon 90%, tono 80%) y scores; baseline solo se escribe con `--write-baseline` |
 | Evals F4c | Gate en CI dentro del check obligatorio `ci`: `Apocrifo.Tools.Evals` en modo caché y sin secretos; una caché incompleta o un umbral incumplido bloquea la PR; prueba con PR temporal fallida |
+| Embeddings en Azure | El modelo EmbeddingGemma va incluido en la imagen de la API (`/app/models/embeddinggemma-2`); `Embeddings__ModelPath` desactiva la descarga en runtime y `Apocrifo.Tools.Cli download-model` lo precarga en local |
 | Ritmo | **2-3 h/semana**, una sesión = un PR |
 
 ### Abiertas

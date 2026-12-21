@@ -15,3 +15,4 @@ Decisiones de arquitectura de Apócrifo.
 - [0011 — Juez LLM para canon y tono y baseline de evals](0011-judge-and-baseline.md)
 - [0012 — Gate de evals en CI](0012-eval-gate-ci.md)
 - [0013 — Retomar partida entre recargas en la WebApp](0013-webapp-resume-session.md)
+- [0014 — Modelo de embeddings incluido en la imagen de la API](0014-embedding-model-image.md)
