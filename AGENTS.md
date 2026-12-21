@@ -10,8 +10,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F4b completada** (juez y baseline) → siguiente: F4c (gate en CI) |
-| Última actualización | 2026-12-20 |
+| Fase actual | **F4c completada** (gate en CI) → siguiente: F5 opcional |
+| Última actualización | 2026-12-21 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
 | CI/CD | GitHub Actions |
@@ -715,6 +715,7 @@ gh pr checks                                                          # estado d
 | RAG F3c | El Máster recibe top 5 fragmentos con su cita; `citations` se filtra a las citas proporcionadas; si la búsqueda falla, se juega sin canon; `FreeActionResponse` y la UI muestran las fuentes |
 | Evals F4a | `Apocrifo.Tools.Evals` con 12 casos JSONL (6 formato, 6 invariancia); caché SHA-256 de prompt+modelo en `content/evals/cache`; `MasterRequest` con modo de prueba, sin juez ni gate aún |
 | Evals F4b | 8 casos `judge` (canon y tono) con juez LLM estructurado (`canonPass`, `toneLevel` 1-3), caché compartida y `content/evals/baseline.json` con umbrales (formato 99%, invariancia 100%, canon 90%, tono 80%) y scores; baseline solo se escribe con `--write-baseline` |
+| Evals F4c | Gate en CI dentro del check obligatorio `ci`: `Apocrifo.Tools.Evals` en modo caché y sin secretos; una caché incompleta o un umbral incumplido bloquea la PR; prueba con PR temporal fallida |
 | Ritmo | **2-3 h/semana**, una sesión = un PR |
 
 ### Abiertas

@@ -41,6 +41,9 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release --no-build
 
+      - name: Evals
+        run: dotnet run --project tools/Apocrifo.Tools.Evals/Apocrifo.Tools.Evals.csproj --configuration Release --no-build --no-restore -- --model gemini-3.5-flash-lite
+
       - name: Format
         run: dotnet format Apocrifo.sln --verify-no-changes
 
