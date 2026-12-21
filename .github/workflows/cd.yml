@@ -79,6 +79,8 @@ jobs:
         run: az extension add --name containerapp --upgrade --yes
 
       - name: Deploy API container app
+        env:
+          NEON_CONNECTION_STRING: ${{ secrets.NEON_CONNECTION_STRING }}
         run: |
           az containerapp up \
             --name "${{ vars.AZURE_CONTAINER_APP }}" \
@@ -88,15 +90,29 @@ jobs:
             --target-port 8080 \
             --ingress external
 
+          secrets=("ai-api-key=${{ secrets.AI_API_KEY }}")
+          if [ -n "$NEON_CONNECTION_STRING" ]; then
+            secrets+=("connectionstrings-default=$NEON_CONNECTION_STRING")
+          fi
+
           az containerapp secret set \
             --name "${{ vars.AZURE_CONTAINER_APP }}" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --secrets ai-api-key="${{ secrets.AI_API_KEY }}"
+            --secrets "${secrets[@]}"
+
+          env_vars=(
+            "Ai__Endpoint=${{ vars.AI_ENDPOINT }}"
+            "Ai__Model=${{ vars.AI_MODEL }}"
+            "Ai__ApiKey=secretref:ai-api-key"
+          )
+          if [ -n "$NEON_CONNECTION_STRING" ]; then
+            env_vars+=("ConnectionStrings__Default=secretref:connectionstrings-default")
+          fi
 
           az containerapp update \
             --name "${{ vars.AZURE_CONTAINER_APP }}" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --set-env-vars "Ai__Endpoint=${{ vars.AI_ENDPOINT }}" "Ai__Model=${{ vars.AI_MODEL }}" "Ai__ApiKey=secretref:ai-api-key" \
+            --set-env-vars "${env_vars[@]}" \
             --min-replicas 0 \
             --max-replicas 1
 

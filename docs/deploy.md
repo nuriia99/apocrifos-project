@@ -246,7 +246,23 @@ az containerapp show \
 ```
 
 Sin Neon configurado, `/health` responde `200 Degraded`; es el comportamiento esperado.
-Cuando haya cadena de Postgres:
+Para conectar Neon:
+
+1. Crea un proyecto gratuito en Neon y copia la cadena de conexión (con
+   `sslmode=require`).
+2. Guarda la cadena como secret del repositorio:
+
+   ```bash
+   gh secret set NEON_CONNECTION_STRING
+   ```
+
+3. Ejecuta el workflow manual `db` (Actions → `db` → Run workflow) para aplicar las
+   migraciones EF y, opcionalmente, ingerir el canon en Neon.
+4. Relanza `cd` o haz un push a `main`. Si `NEON_CONNECTION_STRING` existe, el workflow
+   `cd` guarda el secreto `connectionstrings-default` en la Container App y fija
+   `ConnectionStrings__Default=secretref:connectionstrings-default` automáticamente.
+
+Comandos manuales equivalentes, si no se usa el workflow:
 
 ```bash
 az containerapp secret set \
@@ -297,7 +313,8 @@ La migración `AddActionLog` crea `action_log` y sus índices.
 - Container Apps: free grant de 180k vCPU-s/mes y 2M peticiones, con scale-to-zero.
 - Log Analytics: 5 GB/mes gratis; por encima, se factura.
 - GHCR público: gratis.
-- Neon free: pendiente para F1b.
+- Neon free: base de datos de desarrollo; configurar `NEON_CONNECTION_STRING` y ejecutar
+  el workflow `db` para migrar e ingerir el canon.
 
 Crear una alerta de presupuesto en Azure Portal (Cost Management + Billing) para avisar
 si se sale del free tier.
