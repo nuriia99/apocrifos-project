@@ -27,6 +27,14 @@ public sealed class GameApiClient(HttpClient httpClient)
         return await SendAsync<SessionResponse>(request, cancellationToken);
     }
 
+    public async Task<OperationResult<SessionResponse>> GetCurrentAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/sessions/current");
+
+        return await SendAsync<SessionResponse>(request, cancellationToken);
+    }
+
     public async Task<OperationResult<SessionResponse>> PlayAsync(
         string choiceId,
         CancellationToken cancellationToken = default)

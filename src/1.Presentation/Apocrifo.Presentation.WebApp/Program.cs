@@ -12,6 +12,17 @@ builder.Services.AddRazorComponents()
 
 builder.Services.Configure<GameApiOptions>(
     builder.Configuration.GetSection(GameApiOptions.SectionName));
+builder.Services.Configure<WebAppSessionOptions>(
+    builder.Configuration.GetSection(WebAppSessionOptions.SectionName));
+builder.Services.AddControllersWithViews();
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = "apocrifo.webapp.antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+builder.Services.AddScoped<GameApiCookieJar>();
 
 builder.Services.AddScoped(serviceProvider =>
 {
@@ -21,9 +32,10 @@ builder.Services.AddScoped(serviceProvider =>
         throw new InvalidOperationException("Api:BaseUrl is required.");
     }
 
+    var cookies = serviceProvider.GetRequiredService<GameApiCookieJar>();
     var handler = new HttpClientHandler
     {
-        CookieContainer = new CookieContainer()
+        CookieContainer = cookies.Container
     };
 
     return new HttpClient(handler)
@@ -45,6 +57,7 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 
+app.MapControllers();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

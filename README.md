@@ -192,8 +192,10 @@ tokens y motivos de fin).
 
 La persistencia usa EF Core 10 + Npgsql. La API usa la tabla `sessions` (`id`, `state`
 `jsonb`, `updated_at`, `expires_at`) cuando hay `ConnectionStrings:Default`; si no, cae a
-memoria para poder arrancar sin base de datos. La UI guarda la sesión de la API por
-circuito de Blazor Server: al recargar la página se empieza una partida nueva.
+memoria para poder arrancar sin base de datos. La WebApp guarda la sesión de la API en una
+cookie propia HttpOnly (`apocrifo.webapp.session`) y la retoma con
+`GET /api/sessions/current` al recargar la página, también tras reiniciar la WebApp. El
+diario visible se reinicia al recargar; el estado de la partida no.
 La tabla `canon_chunks` (pgvector) la crea el conector de VectorData al ejecutar `ingest`;
 no tiene migración de EF Core.
 

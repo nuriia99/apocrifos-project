@@ -14,3 +14,4 @@ Decisiones de arquitectura de Apócrifo.
 - [0010 — Evals deterministas y caché de respuestas por hash de prompt/modelo](0010-deterministic-evals-cache.md)
 - [0011 — Juez LLM para canon y tono y baseline de evals](0011-judge-and-baseline.md)
 - [0012 — Gate de evals en CI](0012-eval-gate-ci.md)
+- [0013 — Retomar partida entre recargas en la WebApp](0013-webapp-resume-session.md)
