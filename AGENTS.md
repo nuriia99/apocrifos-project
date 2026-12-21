@@ -367,9 +367,9 @@ Reglas de contenido:
 
 | Acto | Cartas | Función |
 |---|---|---|
-| I. El sello roto | acto1-01 … acto1-07 | Descubrimiento. Enseña las reglas del mundo jugando |
-| II. La mano que borra | acto2-01 … acto2-08 | Persecución. Aparece el antagonista y el coste personal |
-| III. Lo que no debe escribirse | acto3-01 … acto3-05 | Decisión final y **3 desenlaces** |
+| I. El sello roto | acto1-01 … acto1-07 | Descubrimiento. Enseña las reglas del mundo y presenta al Prefecto, su lista y el testigo |
+| II. La mano que borra | acto2-01 … acto2-08 | Tres rutas exclusivas: Prefecto, copista y mujer sin línea |
+| III. Lo que no debe escribirse | acto3-01 … acto3-05 | Cada ruta resuelve su misterio con un final cerrado |
 
 Las escribe el agente (yo) en F1, a partir de la premisa de §1. La autora veta tono y
 personajes antes de que se mergee.

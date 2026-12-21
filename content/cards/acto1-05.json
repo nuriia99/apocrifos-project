@@ -3,7 +3,7 @@
   "act": 1,
   "type": "scene",
   "title": "Lo que queda escrito",
-  "body": "El Canon se cierra con un suspiro de papel. La mujer ya no está. En la primera página queda una línea nueva, escrita con tu letra. No sabes si la escribiste tú. Amanece sobre Véspera, y el mundo sigue siendo lo que está escrito.",
+  "body": "El Canon se cierra con un suspiro de papel. La mujer ya no está. En la primera página queda una línea nueva, trazada con tu letra. No sabes quién la escribió. Amanece sobre Véspera, y el mundo sigue siendo lo que está escrito.",
   "choices": [
     {
       "id": "a",

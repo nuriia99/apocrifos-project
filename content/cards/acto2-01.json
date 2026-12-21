@@ -3,13 +3,14 @@
   "act": 2,
   "type": "scene",
   "title": "La ciudad corregida",
-  "body": "Véspera amanece con calles que no estaban ayer. La gente saluda con nombres nuevos. En la plaza hay tres caminos: la casa del Prefecto, el taller del copista y un callejón donde la mujer sin línea fuma sin sombra.",
+  "body": "Véspera amanece con calles que no estaban ayer. La gente saluda con nombres nuevos. En la plaza hay tres caminos: la casa del Prefecto —quien decide qué correcciones son legales—, el taller del copista y un callejón donde la mujer sin línea fuma sin sombra. En una panadería, un hombre repite «yo estaba allí»; nadie recuerda su cara.",
   "choices": [
     {
       "id": "a",
       "text": "Ir a la casa del Prefecto.",
       "requires": null,
       "effects": [
+        { "op": "add", "path": "flags.ruta_prefecto", "value": true },
         { "op": "set", "path": "scene", "value": "acto2-02" }
       ]
     },
@@ -18,6 +19,7 @@
       "text": "Buscar el taller del copista.",
       "requires": null,
       "effects": [
+        { "op": "add", "path": "flags.ruta_copista", "value": true },
         { "op": "set", "path": "scene", "value": "acto2-03" }
       ]
     },
@@ -26,6 +28,7 @@
       "text": "Entrar en el callejón de la mujer.",
       "requires": null,
       "effects": [
+        { "op": "add", "path": "flags.ruta_mujer", "value": true },
         { "op": "set", "path": "scene", "value": "acto2-04" }
       ]
     }

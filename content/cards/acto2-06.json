@@ -3,7 +3,7 @@
   "act": 2,
   "type": "scene",
   "title": "El precio de un nombre",
-  "body": "El borrador te encuentra en el Archivo Menor. No tiene cara, pero tiene tu letra. «Los nombres son la última tinta», dice. «Dame uno y te dejo recordar». La mujer sin línea espera en el umbral.",
+  "body": "El borrador te encuentra en el Archivo Menor. No tiene cara, pero tiene tu letra. «Los nombres son la última tinta», dice. «Dame uno y te dejo recordar». La mujer sin línea espera en el umbral: asegura que el nombre que ofrece es el primero que se borró en Véspera. Si lo entregas, ella desaparecerá; si lo proteges, podrás escribir su nombre en la página en blanco.",
   "choices": [
     {
       "id": "a",
@@ -11,25 +11,25 @@
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_entregado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-07" }
+        { "op": "set", "path": "scene", "value": "acto3-04" }
       ]
     },
     {
       "id": "b",
-      "text": "Entregar el nombre de la mujer.",
+      "text": "Proteger el nombre de la mujer.",
       "requires": "flag:aliado_mujer",
       "effects": [
-        { "op": "add", "path": "flags.nombre_de_mujer_entregado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-07" }
+        { "op": "add", "path": "flags.nombre_de_mujer_protegido", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-04" }
       ]
     },
     {
       "id": "c",
-      "text": "Negarte.",
+      "text": "Negarte y llevarla contigo.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_conservado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-07" }
+        { "op": "set", "path": "scene", "value": "acto3-04" }
       ]
     }
   ]

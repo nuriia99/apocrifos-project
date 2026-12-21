@@ -3,24 +3,24 @@
   "act": 3,
   "type": "scene",
   "title": "El Archivo de lo No Escrito",
-  "body": "El Archivo de lo No Escrito es una sala de estantes vacíos. Cada estante tiene un nombre que nunca llegó a escribirse. En el centro, el borrador sostiene una pluma sin tinta y una página con tu rostro.",
+  "body": "El Archivo de lo No Escrito es una sala de estantes vacíos. Cada estante tiene un nombre que nunca llegó a escribirse. En el centro, el borrador sostiene una pluma sin tinta y una página con tu rostro. Detrás de él, la lista del Prefecto arde sin consumirse: en ella están los nombres de todos los escribas que borró para que Véspera no se rompiera.",
   "choices": [
     {
       "id": "a",
-      "text": "Entrar.",
+      "text": "Coger la lista y salir.",
       "requires": null,
       "effects": [
-        { "op": "add", "path": "flags.archivo_abierto", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-02" }
+        { "op": "add", "path": "flags.lista_recuperada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-03" }
       ]
     },
     {
       "id": "b",
-      "text": "Leer los nombres de los estantes.",
+      "text": "Leer los nombres en voz alta.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombres_leidos", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-02" }
+        { "op": "set", "path": "scene", "value": "acto3-03" }
       ]
     },
     {
@@ -29,7 +29,7 @@
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.archivo_ardiendo", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-02" }
+        { "op": "set", "path": "scene", "value": "acto3-03" }
       ]
     }
   ]

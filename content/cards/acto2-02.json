@@ -3,7 +3,7 @@
   "act": 2,
   "type": "scene",
   "title": "El Prefecto",
-  "body": "El Prefecto te recibe entre mapas de una ciudad que aún no existe. «El Canon no se toca», dice. «Pero se puede corregir». Sobre la mesa, tu nombre aparece en una lista de escribas desaparecidos.",
+  "body": "El Prefecto es el guardián del orden escrito: decide qué correcciones son legales y guarda la llave del Archivo Mayor. Te recibe entre mapas de una ciudad que aún no existe. «El Canon no se toca», dice, «pero se puede corregir». Sobre la mesa hay una lista de escribas desaparecidos: todos recordaban el mundo anterior. Tu nombre es el último de la lista.",
   "choices": [
     {
       "id": "a",

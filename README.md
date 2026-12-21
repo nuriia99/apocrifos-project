@@ -37,7 +37,7 @@ sistema va de mantener al modelo dentro del canon.
 - **Con texto libre:** escribes lo que quieras intentar. Si es coherente con el mundo, pasa;
   si es imposible, el Máster lo rechaza y te dice por qué, sin romper nada.
 - **Sin cuentas:** una partida, una cookie. Se guarda y se retoma.
-- **20 cartas, 3 actos, 3 desenlaces.**
+- **20 cartas, 3 actos y 3 rutas con su propio misterio y desenlace resuelto.**
 
 ---
 

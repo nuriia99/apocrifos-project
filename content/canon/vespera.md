@@ -46,4 +46,6 @@ blanco que huele a papel nuevo.
 
 La mujer sin línea no aparece en ninguna página. Puede estar en varios lugares a la vez y
 recuerda versiones del mundo que ya no existen. No es una aliada segura ni una enemiga
-declarada: representa lo que el Canon dejó fuera.
+declarada: representa lo que el Canon dejó fuera. En la ruta de la mujer se descubre que
+es la primera escriba de Véspera, el primer nombre que el Canon borró para fundar la
+ciudad.

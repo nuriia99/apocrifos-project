@@ -3,15 +3,15 @@
   "act": 2,
   "type": "scene",
   "title": "El testigo borrado",
-  "body": "En una panadería, un hombre repite la misma frase mientras amasa: «Yo estaba allí». Nadie recuerda su cara. Es el único testigo de la primera corrección, y empieza a desaparecer del papel.",
+  "body": "En una panadería, un hombre repite mientras amasa: «Yo estaba allí». Es el testigo de la primera corrección: el único que recuerda el nombre borrado del Canon. Nadie recuerda su cara y empieza a desaparecer del papel. Si se borra del todo, la lista del Prefecto quedará sin prueba y nadie sabrá quién borró a los escribas.",
   "choices": [
     {
       "id": "a",
-      "text": "Salvarlo.",
+      "text": "Salvarlo y llevarlo ante el Prefecto.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.testigo_salvado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-06" }
+        { "op": "set", "path": "scene", "value": "acto2-08" }
       ]
     },
     {
@@ -20,16 +20,17 @@
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.testigo_interrogado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-06" }
+        { "op": "set", "path": "scene", "value": "acto2-08" }
       ]
     },
     {
       "id": "c",
-      "text": "Dejarlo desaparecer.",
+      "text": "Copiar su testimonio y dejarlo desaparecer.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.testigo_dejado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-06" }
+        { "op": "add", "path": "flags.testimonio_copiado", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-08" }
       ]
     }
   ]

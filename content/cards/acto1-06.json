@@ -3,7 +3,7 @@
   "act": 1,
   "type": "scene",
   "title": "La línea nueva",
-  "body": "La línea nueva dice: «El último escriba eligió recordar». Alguien llama a tu puerta. Es un aprendiz del Prefecto, con una convocatoria y una llave de más. En el pasillo, la mujer sin línea espera. La ciudad empieza a corregirse.",
+  "body": "La línea nueva dice: «El último escriba aún recuerda». Alguien llama a tu puerta: es un aprendiz del Prefecto, el guardián que decide qué correcciones son legales. Trae una convocatoria y una llave de más. En el pasillo, la mujer sin línea espera. La ciudad empieza a corregirse.",
   "choices": [
     {
       "id": "a",

@@ -3,11 +3,11 @@
   "act": 3,
   "type": "ending",
   "title": "El canon intacto",
-  "body": "Aceptas el Canon. Véspera sigue siendo lo que está escrito, con sus calles nuevas y sus nombres prestados. Tú vuelves al Archivo Menor, con tinta en los dedos y una línea que no recuerdas haber escrito. Alguien, en algún margen, ya está corrigiendo.",
+  "body": "Vuelves al Prefecto con la lista y el testimonio del testigo. Él no lo niega: borró a los escribas que recordaban el mundo anterior para contener las correcciones que rompían Véspera. Mantienes el Canon, pero restauras sus nombres en el margen y le quitas la llave del Archivo Mayor. Véspera sigue siendo lo que está escrito; ahora sabes quién escribe y por qué. El Prefecto firma su retirada.",
   "choices": [
     {
       "id": "a",
-      "text": "Quedarte con lo escrito.",
+      "text": "Quedarte con lo escrito y vigilar el Canon.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_canon", "value": true }
@@ -15,7 +15,7 @@
     },
     {
       "id": "b",
-      "text": "Volver a empezar.",
+      "text": "Cerrar el Archivo y volver a tu mesa.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_reinicio", "value": true }

@@ -3,29 +3,32 @@
   "act": 3,
   "type": "scene",
   "title": "La mano que borra",
-  "body": "El borrador tiene tu cara, pero no tus recuerdos. «Cada vez que me lees, me escribes», dice. «Cada vez que me olvidas, me borras». Te ofrece la pluma. Detrás, el Canon espera su última corrección.",
+  "body": "El borrador tiene tu cara, pero no tus recuerdos. «Cada vez que me lees, me escribes», dice. «Cada vez que me olvidas, me borras». Es la mano que el Canon creó para corregir sus propias contradicciones: tu letra de una versión anterior. Te ofrece la pluma. Detrás, el Canon espera su última corrección.",
   "choices": [
     {
       "id": "a",
-      "text": "Aceptar el Canon tal como está.",
+      "text": "Aceptar la pluma y escribir un Canon nuevo.",
       "requires": null,
       "effects": [
-        { "op": "set", "path": "scene", "value": "acto3-03" }
+        { "op": "add", "path": "flags.nuevo_canon_escrito", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-05" }
       ]
     },
     {
       "id": "b",
-      "text": "Borrar el Canon.",
-      "requires": "flag:nombre_conservado",
+      "text": "Rechazar la pluma y escribir con tu propia mano.",
+      "requires": null,
       "effects": [
-        { "op": "set", "path": "scene", "value": "acto3-04" }
+        { "op": "add", "path": "flags.nuevo_canon_propio", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-05" }
       ]
     },
     {
       "id": "c",
-      "text": "Escribir un Canon nuevo.",
-      "requires": "flag:nombre_escrito",
+      "text": "Leer la copia sin encuadernar antes de escribir.",
+      "requires": null,
       "effects": [
+        { "op": "add", "path": "flags.nuevo_canon_leido", "value": true },
         { "op": "set", "path": "scene", "value": "acto3-05" }
       ]
     }
