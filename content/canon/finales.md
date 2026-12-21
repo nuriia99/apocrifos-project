@@ -1,30 +1,34 @@
 # Los tres finales
 
-El arco termina en el Archivo de lo No Escrito. El escriba elige qué hacer con el Canon.
-Los tres finales son coherentes con el mundo; ninguno es "el bueno" por defecto.
+El arco tiene tres rutas y cada una resuelve un misterio distinto. Ningún final es "el
+bueno" por defecto, pero los tres cierran el conflicto que plantean.
 
-## El canon intacto
+## El canon intacto (ruta del Prefecto)
 
-El escriba acepta el Canon. Véspera sigue siendo lo que está escrito, con sus calles
-nuevas y sus nombres prestados. El precio es la memoria: el escriba vuelve al Archivo
-Menor sin recordar del todo lo que ha corregido. El Canon sigue necesitando correctores.
-Es el final de la continuidad y del coste aceptado.
+El escriba llega al Archivo de lo No Escrito con la lista del Prefecto y el testimonio del
+testigo. El Prefecto borró a los escribas que recordaban el mundo anterior para contener
+las correcciones que rompían Véspera. El escriba mantiene el Canon, restaura sus nombres en el
+margen y le quita la llave del Archivo Mayor. El misterio de los escribas desaparecidos
+queda resuelto: se sabe quién los borró, por qué y qué pasa con el Prefecto.
 
-## La página en blanco
+## La página en blanco (ruta de la mujer sin línea)
 
-El escriba borra el Canon. La ciudad no cae: se queda sin texto. La gente sigue viviendo,
-pero sin nombres ni historias. La mujer sin línea ofrece una pluma. Es el final de la
-libertad y del vacío: todo está por escribir, incluido lo que se perdió.
+El escriba borra el Canon y descubre que la mujer sin línea es la primera escriba de
+Véspera, el primer nombre que el Canon borró para fundar la ciudad. Ya no es un hueco: es
+una elección. Escriba o no su nombre en la página vacía, ella deja de estar fuera del
+texto. El misterio de la mujer queda resuelto y la ciudad despierta sin Canon, pero sin
+deudas con lo no escrito.
 
-## El nuevo canon
+## El nuevo canon (ruta del copista)
 
-El escriba escribe un Canon nuevo con sus errores, los nombres de los que se quedaron y una
-línea para la mujer sin línea. Véspera despierta distinta, pero despierta. El borrador y el
-escriba comparten la primera página. Es el final de la mezcla: no se recupera el mundo
-anterior, pero se escribe uno habitable.
+El escriba descubre que la copia sin encuadernar es el borrador original, que los márgenes
+son sus propias correcciones anteriores y que el borrador es su mano de otra versión.
+Escribe un Canon nuevo con sus errores, los nombres de los que se quedaron y una línea para
+la mujer sin línea. El borrador se detiene porque ya no tiene que corregir lo que no
+existe. El misterio de las copias y del borrador queda resuelto.
 
 ## Lo que comparten
 
+- Cada final cierra el misterio de su ruta.
 - El Canon no desaparece sin consecuencias.
-- Los nombres olvidados no vuelven solos.
-- La mujer sin línea no es una recompensa; es una pregunta abierta.
+- Los nombres olvidados no vuelven solos: alguien tiene que escribirlos.

@@ -3,7 +3,7 @@
   "act": 2,
   "type": "scene",
   "title": "El margen del Canon",
-  "body": "El margen del Canon está lleno de tu letra. Hay correcciones que no recuerdas, nombres tachados y una frase repetida: «no lo recuerdes». Al final, una línea espera a ser escrita o borrada.",
+  "body": "El margen del Canon está lleno de tu letra. Hay correcciones que no recuerdas, nombres tachados y una frase repetida: «no lo recuerdes». El copista dice que la cuarta copia no es una copia: es el borrador original que el Canon genera cuando acumula correcciones contradictorias. Al final, una línea espera a ser escrita o borrada.",
   "choices": [
     {
       "id": "a",
@@ -11,7 +11,7 @@
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_escrito", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-08" }
+        { "op": "set", "path": "scene", "value": "acto3-02" }
       ]
     },
     {
@@ -20,7 +20,7 @@
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.lineas_leidas", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-08" }
+        { "op": "set", "path": "scene", "value": "acto3-02" }
       ]
     },
     {
@@ -29,7 +29,7 @@
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_tachado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-08" }
+        { "op": "set", "path": "scene", "value": "acto3-02" }
       ]
     }
   ]

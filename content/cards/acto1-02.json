@@ -3,7 +3,7 @@
   "act": 1,
   "type": "scene",
   "title": "El Archivo Menor",
-  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce. La puerta está sellada con cera roja y la cera sigue blanda: alguien ha estado aquí hace poco.",
+  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce. La puerta está sellada con cera roja y la cera sigue blanda: alguien ha estado aquí hace poco. Solo el Prefecto y los escribas tienen llave.",
   "choices": [
     {
       "id": "a",

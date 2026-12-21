@@ -2,12 +2,12 @@
   "id": "acto2-08",
   "act": 2,
   "type": "scene",
-  "title": "El rastro del borrador",
-  "body": "El rastro del borrador baja por una escalera que no existía esta mañana. Al final hay una puerta sin pomo y un letrero: «Archivo de lo No Escrito». La mujer sin línea no te sigue. El Canon, sí.",
+  "title": "El rastro de la lista",
+  "body": "La pista del testigo lleva bajo el Archivo Menor. Allí el Prefecto guarda las páginas que manda tachar y la lista original de escribas desaparecidos. Al final hay una puerta sin pomo y un letrero: «Archivo de lo No Escrito». La mujer sin línea no te sigue. El Canon, sí.",
   "choices": [
     {
       "id": "a",
-      "text": "Seguir el rastro.",
+      "text": "Abrir la puerta y buscar la lista.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.rastro_seguido", "value": true },
@@ -16,7 +16,7 @@
     },
     {
       "id": "b",
-      "text": "Volver al Archivo Menor.",
+      "text": "Volver al Archivo Menor a por pruebas.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.vuelta_archivo", "value": true },
@@ -25,7 +25,7 @@
     },
     {
       "id": "c",
-      "text": "Destruir el rastro.",
+      "text": "Derribar la puerta.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.rastro_destruido", "value": true },

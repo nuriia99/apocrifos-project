@@ -3,11 +3,11 @@
   "act": 1,
   "type": "scene",
   "title": "El precio de recordar",
-  "body": "La mujer señala la página en blanco. «Escribir tiene un precio», dice. El Canon espera. Tu mano tiembla; la tinta ya está en la pluma.",
+  "body": "La mujer señala el margen en blanco. «Escribir tiene un precio», dice. El Canon espera. Tu mano tiembla; la tinta ya está en la pluma.",
   "choices": [
     {
       "id": "a",
-      "text": "Escribir tu nombre.",
+      "text": "Escribir tu nombre en el margen.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_escrito", "value": true },
