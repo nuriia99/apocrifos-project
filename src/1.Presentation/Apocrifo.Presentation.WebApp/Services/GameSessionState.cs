@@ -1,3 +1,4 @@
+using Apocrifo.Domain;
 using Apocrifo.Presentation.Contracts;
 using Apocrifo.XCutting;
 
@@ -5,6 +6,8 @@ namespace Apocrifo.Presentation.WebApp.Services;
 
 public sealed class GameSessionState(GameApiClient api)
 {
+    private const string SessionTokenMissing = "session_token_missing";
+
     private readonly List<string> _log = [];
 
     public SessionResponse? Session { get; private set; }
@@ -15,17 +18,18 @@ public sealed class GameSessionState(GameApiClient api)
 
     public string? Error { get; private set; }
 
-    public async Task StartAsync(CancellationToken cancellationToken = default)
+    public async Task ResumeAsync(CancellationToken cancellationToken = default)
     {
         await RunAsync(
-            token => api.StartAsync(token),
+            token => api.GetCurrentAsync(token),
             session =>
             {
                 Session = session;
                 _log.Clear();
-                _log.Add($"Empiezas en: {session.Card.Title}");
+                _log.Add($"Estás en: {session.Card.Title}");
             },
-            cancellationToken);
+            cancellationToken,
+            ignoreMissingSession: true);
     }
 
     public async Task PlayAsync(
@@ -70,7 +74,8 @@ public sealed class GameSessionState(GameApiClient api)
     private async Task RunAsync<T>(
         Func<CancellationToken, Task<OperationResult<T>>> operation,
         Action<T> apply,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool ignoreMissingSession = false)
     {
         if (IsBusy)
         {
@@ -85,6 +90,11 @@ public sealed class GameSessionState(GameApiClient api)
             var result = await operation(cancellationToken);
             if (result.IsFailure)
             {
+                if (ignoreMissingSession && IsMissingSession(result.Error!.Code))
+                {
+                    return;
+                }
+
                 Error = result.Error!.Message;
                 return;
             }
@@ -95,5 +105,10 @@ public sealed class GameSessionState(GameApiClient api)
         {
             IsBusy = false;
         }
+    }
+
+    private static bool IsMissingSession(string code)
+    {
+        return code is ErrorCodes.SessionNotFound or SessionTokenMissing;
     }
 }

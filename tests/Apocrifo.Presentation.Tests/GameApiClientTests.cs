@@ -45,6 +45,32 @@ public sealed class GameApiClientTests
     }
 
     [Fact]
+    public async Task GetCurrentAsync_requests_the_current_session_without_csrf()
+    {
+        var requests = new List<CapturedRequest>();
+        var client = ApiTestHarness.CreateClient(async (request, cancellationToken) =>
+        {
+            requests.Add(await CaptureAsync(request, cancellationToken));
+
+            return request.RequestUri!.AbsolutePath switch
+            {
+                "/api/sessions/current" => ApiTestHarness.Json(
+                    ApiTestHarness.Session("acto1-02", 2, "acto1-02")),
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            };
+        });
+
+        var result = await client.GetCurrentAsync(TestContext.Current.CancellationToken);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Card.Id.Should().Be("acto1-02");
+        requests.Should().ContainSingle();
+        requests[0].Path.Should().Be("/api/sessions/current");
+        requests[0].Method.Should().Be(HttpMethod.Get);
+        requests[0].CsrfToken.Should().BeNull();
+    }
+
+    [Fact]
     public async Task PlayAsync_sends_the_choice_with_the_csrf_token()
     {
         var requests = new List<CapturedRequest>();

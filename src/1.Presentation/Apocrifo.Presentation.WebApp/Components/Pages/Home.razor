@@ -1,6 +1,8 @@
 ﻿@page "/"
 @inject GameSessionState Game
 @inject ChoiceDeckState Deck
+@inject GameApiCookieJar CookieJar
+@inject PersistentComponentState PersistentState
 
 <PageTitle>Apócrifo</PageTitle>
 
@@ -14,9 +16,9 @@
         <div class="seal-top" aria-hidden="true">Canon<br />abierto</div>
     </header>
 
-    @if (Game.Error is not null)
+    @if (Game.Error is not null || !string.IsNullOrWhiteSpace(StartError))
     {
-        <div class="alert" role="alert">@Game.Error</div>
+        <div class="alert" role="alert">@(Game.Error ?? StartError)</div>
     }
 
     @if (Game.Session is not { } session)
@@ -26,9 +28,10 @@
             {
                 <p>@paragraph</p>
             }
-            <button class="button primary" @onclick="StartNewGameAsync" disabled="@Game.IsBusy">
-                @(Game.IsBusy ? "Empezando..." : "Nueva partida")
-            </button>
+            <form class="session-start" method="post" action="/session/start">
+                <AntiforgeryToken />
+                <button class="button primary" type="submit">Nueva partida</button>
+            </form>
         </div>
     }
     else
@@ -51,9 +54,10 @@
                     {
                         <div class="ending-actions">
                             <p class="ending">Fin de la partida.</p>
-                            <button class="button primary" @onclick="StartNewGameAsync" disabled="@Game.IsBusy">
-                                Nueva partida
-                            </button>
+                            <form class="session-start" method="post" action="/session/start">
+                                <AntiforgeryToken />
+                                <button class="button primary" type="submit">Nueva partida</button>
+                            </form>
                         </div>
                     }
                 </article>
@@ -145,9 +149,10 @@
                         <dt>Inventario</dt>
                         <dd>@(session.State.Inventory.Count == 0 ? "—" : string.Join(", ", session.State.Inventory))</dd>
                     </dl>
-                    <button class="button secondary" @onclick="StartNewGameAsync" disabled="@Game.IsBusy">
-                        Nueva partida
-                    </button>
+                    <form class="session-start" method="post" action="/session/start">
+                        <AntiforgeryToken />
+                        <button class="button secondary" type="submit">Nueva partida</button>
+                    </form>
                 </section>
 
                 <section class="panel log" aria-label="Diario">
@@ -165,14 +170,58 @@
 </section>
 
 @code {
+    private const string SessionTokenStateKey = "apocrifo.session.token";
+
     private static readonly string[] ChoiceNumerals = ["I", "II", "III", "IV"];
 
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = "startError")]
+    private string? StartError { get; set; }
+
+    private string? _prerenderToken;
+    private string? _circuitToken;
     private string freeAction = string.Empty;
 
-    private async Task StartNewGameAsync()
+    protected override void OnInitialized()
     {
-        await Game.StartAsync();
-        Deck.Reset();
+        if (HttpContext is not null)
+        {
+            var token = WebAppSessionCookie.Read(HttpContext.Request);
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _prerenderToken = token;
+                PersistentState.RegisterOnPersisting(PersistSessionTokenAsync);
+            }
+        }
+        else if (PersistentState.TryTakeFromJson<string>(SessionTokenStateKey, out var token)
+                 && !string.IsNullOrWhiteSpace(token))
+        {
+            _circuitToken = token;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = _prerenderToken ?? _circuitToken;
+        if (token is null)
+        {
+            return;
+        }
+
+        CookieJar.SeedSession(token);
+        await Game.ResumeAsync();
+    }
+
+    private Task PersistSessionTokenAsync()
+    {
+        if (_prerenderToken is not null)
+        {
+            PersistentState.PersistAsJson(SessionTokenStateKey, _prerenderToken);
+        }
+
+        return Task.CompletedTask;
     }
 
     private void ToggleChoice(string choiceId)
