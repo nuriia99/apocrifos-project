@@ -76,7 +76,7 @@ calidad baja.
 | **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
 | **F2** | El Máster: texto libre, validación, trazas | ✅ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ✅ |
-| **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | 🟨 F4c |
+| **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ✅ |
 | **F5** | Pulido (opcional) | ⬜ |
 
 **F0 completada** (F0a-F0c). **F1 completada**: dominio, motor, 20 cartas, API y WebApp.
@@ -95,7 +95,8 @@ los proporcionados y la API/UI muestran las fuentes. **F3 completada**.
 invariancia) y caché de respuestas por hash de prompt/modelo.
 **F4b completada**: 8 casos más con juez LLM (canon y tono), caché compartida y
 `content/evals/baseline.json` con umbrales y scores (20/20 en la baseline actual).
-Siguiente: F4c (gate en CI).
+**F4c completada**: gate de evals en CI dentro del check obligatorio `ci`, en modo caché y
+sin secretos; una regresión de calidad bloquea el merge. **F4 completada**.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -266,7 +267,9 @@ agotar el free tier).
 El comando compara los resultados con `content/evals/baseline.json` (formato ≥ 99 %,
 invariancia 100 %, canon ≥ 90 %, tono ≥ 80 %) y sale con código 1 si no se cumplen o si el
 modelo no coincide con el de la baseline. La baseline solo se actualiza explícitamente con
-`--write-baseline` y se revisa en el PR. El gate en CI llega en F4c.
+`--write-baseline` y se revisa en el PR. El gate se ejecuta en cada PR dentro del check
+obligatorio `ci` en modo caché, sin `Ai__Endpoint` ni `Ai__ApiKey`: una caché incompleta o
+un umbral incumplido hace fallar la PR.
 
 ---
 
@@ -280,7 +283,7 @@ docker run --rm -p 8080:8080 \
 ```
 
 En Docker Desktop, `host.docker.internal` apunta al host. La imagen escucha en 8080.
-CI (`.github/workflows/ci.yml`) ejecuta build, tests, formato y `docker build` en cada PR.
+CI (`.github/workflows/ci.yml`) ejecuta build, tests, evals en modo caché, formato y `docker build` en cada PR.
 
 ---
 
