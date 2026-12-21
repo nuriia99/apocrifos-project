@@ -3,11 +3,11 @@
   "act": 2,
   "type": "scene",
   "title": "El precio de un nombre",
-  "body": "El borrador te encuentra en el Archivo Menor. No tiene cara, pero tiene tu letra. «Los nombres son la última tinta», dice. «Dame uno y te dejo recordar». La mujer sin línea espera en el umbral: asegura que el nombre que ofrece es el primero que se borró en Véspera. Si lo entregas, ella desaparecerá; si lo proteges, podrás escribir su nombre en la página en blanco.",
+  "body": "El borrador te encuentra en el Archivo Menor. No tiene cara, pero tiene tu letra. «Los nombres son la última tinta», dice. «Dame uno y te dejo recordar». La mujer sin línea espera en el umbral: es el primer nombre que se borró en Véspera. Para devolverle una línea hay que borrar el Canon entero. Si entregas su nombre, desaparecerá; si lo proteges, podrás escribirlo en la página en blanco.",
   "choices": [
     {
       "id": "a",
-      "text": "Entregar tu nombre.",
+      "text": "Entregar tu nombre y borrar el Canon.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_entregado", "value": true },
@@ -16,7 +16,7 @@
     },
     {
       "id": "b",
-      "text": "Proteger el nombre de la mujer.",
+      "text": "Proteger el nombre de la mujer y borrar el Canon.",
       "requires": "flag:aliado_mujer",
       "effects": [
         { "op": "add", "path": "flags.nombre_de_mujer_protegido", "value": true },
@@ -25,7 +25,7 @@
     },
     {
       "id": "c",
-      "text": "Negarte y llevarla contigo.",
+      "text": "Negarte a entregar un nombre y borrar el Canon.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_conservado", "value": true },

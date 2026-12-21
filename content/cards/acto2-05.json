@@ -3,7 +3,7 @@
   "act": 2,
   "type": "scene",
   "title": "El testigo borrado",
-  "body": "En una panadería, un hombre repite mientras amasa: «Yo estaba allí». Es el testigo de la primera corrección: el único que recuerda el nombre borrado del Canon. Nadie recuerda su cara y empieza a desaparecer del papel. Si se borra del todo, la lista del Prefecto quedará sin prueba y nadie sabrá quién borró a los escribas.",
+  "body": "En una panadería, un hombre repite mientras amasa: «Yo estaba allí». Es el testigo de la primera corrección: el único que recuerda el nombre borrado del Canon. Nadie recuerda su cara y empieza a desaparecer del papel. Si se borra del todo sin dejar testimonio, la lista del Prefecto quedará sin prueba y nadie sabrá quién borró a los escribas.",
   "choices": [
     {
       "id": "a",

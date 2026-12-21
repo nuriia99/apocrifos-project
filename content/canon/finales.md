@@ -5,9 +5,9 @@ bueno" por defecto, pero los tres cierran el conflicto que plantean.
 
 ## El canon intacto (ruta del Prefecto)
 
-El escriba llega al Archivo de lo No Escrito con la lista del Prefecto y el testigo. El
-Prefecto borró a los escribas que recordaban el mundo anterior para contener las
-correcciones que rompían Véspera. El escriba mantiene el Canon, restaura sus nombres en el
+El escriba llega al Archivo de lo No Escrito con la lista del Prefecto y el testimonio del
+testigo. El Prefecto borró a los escribas que recordaban el mundo anterior para contener
+las correcciones que rompían Véspera. El escriba mantiene el Canon, restaura sus nombres en el
 margen y le quita la llave del Archivo Mayor. El misterio de los escribas desaparecidos
 queda resuelto: se sabe quién los borró, por qué y qué pasa con el Prefecto.
 
