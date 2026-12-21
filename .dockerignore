@@ -7,7 +7,6 @@
 .idea/
 TestResults/
 tests/
-tools/
 docs/
 *.user
 *.suo

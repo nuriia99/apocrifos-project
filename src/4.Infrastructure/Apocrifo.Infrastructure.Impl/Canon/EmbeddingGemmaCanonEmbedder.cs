@@ -9,15 +9,17 @@ namespace Apocrifo.Infrastructure.Impl.Canon;
 public sealed class EmbeddingGemmaCanonEmbedder : ICanonEmbedder, IAsyncDisposable
 {
     public const int EmbeddingDimensions = 768;
+    private const int MaxSequenceLength = 8192;
 
-    private readonly EmbeddingGemmaOptions _options = new()
-    {
-        OutputDimensions = EmbeddingDimensions,
-        MaxSequenceLength = 8192
-    };
+    private readonly EmbeddingGemmaOptions _options;
 
     private readonly SemaphoreSlim _initializeLock = new(1, 1);
     private EmbeddingGemmaEmbeddingGenerator? _generator;
+
+    public EmbeddingGemmaCanonEmbedder(EmbeddingModelOptions? options = null)
+    {
+        _options = CreateGeneratorOptions(options ?? new EmbeddingModelOptions());
+    }
 
     public int Dimensions => EmbeddingDimensions;
 
@@ -54,6 +56,30 @@ public sealed class EmbeddingGemmaCanonEmbedder : ICanonEmbedder, IAsyncDisposab
         }
 
         _initializeLock.Dispose();
+    }
+
+    internal static EmbeddingGemmaOptions CreateGeneratorOptions(EmbeddingModelOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        var generatorOptions = new EmbeddingGemmaOptions
+        {
+            OutputDimensions = EmbeddingDimensions,
+            MaxSequenceLength = MaxSequenceLength,
+            EnsureModelDownloaded = string.IsNullOrWhiteSpace(options.ModelPath)
+        };
+
+        if (!string.IsNullOrWhiteSpace(options.ModelPath))
+        {
+            generatorOptions.ModelPath = options.ModelPath;
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.CacheDirectory))
+        {
+            generatorOptions.CacheDirectory = options.CacheDirectory;
+        }
+
+        return generatorOptions;
     }
 
     private async Task<ReadOnlyMemory<float>> GenerateAsync(
