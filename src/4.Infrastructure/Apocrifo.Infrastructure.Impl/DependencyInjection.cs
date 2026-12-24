@@ -31,6 +31,10 @@ public static class DependencyInjection
         string contentRootPath)
     {
         var connectionString = configuration.GetConnectionString("Default");
+        if (!string.IsNullOrWhiteSpace(connectionString))
+        {
+            connectionString = NeonConnectionString.Normalize(connectionString);
+        }
 
         services.Configure<PostgresOptions>(options =>
             options.ConnectionString = connectionString);
@@ -126,6 +130,7 @@ public static class DependencyInjection
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         ArgumentException.ThrowIfNullOrWhiteSpace(canonDirectory);
+        connectionString = NeonConnectionString.Normalize(connectionString);
 
         services.AddPostgresVectorStore(connectionString);
         services.AddSingleton(_ => CreateCanonDataSource(connectionString));
@@ -143,6 +148,7 @@ public static class DependencyInjection
         EmbeddingModelOptions? embeddingOptions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        connectionString = NeonConnectionString.Normalize(connectionString);
 
         services.AddSingleton(_ => CreateCanonDataSource(connectionString));
         services.AddSingleton<ICanonEmbedder>(

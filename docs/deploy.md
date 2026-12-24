@@ -248,8 +248,9 @@ az containerapp show \
 Sin Neon configurado, `/health` responde `200 Degraded`; es el comportamiento esperado.
 Para conectar Neon:
 
-1. Crea un proyecto gratuito en Neon y copia la cadena de conexión (con
-   `sslmode=require`).
+1. Crea un proyecto gratuito en Neon y copia la cadena de conexión. Vale tanto la URL
+   `postgresql://...` (con `sslmode=require`) como el formato `Host=...;Database=...`;
+   la API normaliza la URL a formato Npgsql al leer la configuración.
 2. Guarda la cadena como secret del repositorio:
 
    ```bash

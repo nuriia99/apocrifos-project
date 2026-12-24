@@ -47,13 +47,12 @@ jobs:
 
       - name: Apply EF migrations
         env:
-          NEON_CONNECTION_STRING: ${{ secrets.NEON_CONNECTION_STRING }}
+          ConnectionStrings__Default: ${{ secrets.NEON_CONNECTION_STRING }}
           ASPNETCORE_ENVIRONMENT: Development
         run: |
           dotnet ef database update \
             --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl \
-            --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi \
-            --connection "$NEON_CONNECTION_STRING"
+            --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi
 
       - name: Ingest canon
         if: ${{ inputs.ingest }}

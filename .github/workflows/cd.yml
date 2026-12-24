@@ -91,7 +91,7 @@ jobs:
             --ingress external
 
           secrets=("ai-api-key=${{ secrets.AI_API_KEY }}")
-          if [ -n "$NEON_CONNECTION_STRING" ]; then
+          if [ -n "${NEON_CONNECTION_STRING:-}" ]; then
             secrets+=("connectionstrings-default=$NEON_CONNECTION_STRING")
           fi
 
@@ -105,7 +105,7 @@ jobs:
             "Ai__Model=${{ vars.AI_MODEL }}"
             "Ai__ApiKey=secretref:ai-api-key"
           )
-          if [ -n "$NEON_CONNECTION_STRING" ]; then
+          if [ -n "${NEON_CONNECTION_STRING:-}" ]; then
             env_vars+=("ConnectionStrings__Default=secretref:connectionstrings-default")
           fi
 

@@ -28,7 +28,10 @@ public sealed class CiWorkflowTests
         workflow.Should().Contain("workflow_dispatch");
         workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
         workflow.Should().Contain("dotnet ef database update");
-        workflow.Should().Contain("ConnectionStrings__Default");
+        workflow.Split("ConnectionStrings__Default: ${{ secrets.NEON_CONNECTION_STRING }}")
+            .Should()
+            .HaveCount(3);
+        workflow.Should().NotContain("python");
         workflow.Should().Contain(" ingest");
     }
 
@@ -40,6 +43,7 @@ public sealed class CiWorkflowTests
         workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
         workflow.Should().Contain("connectionstrings-default");
         workflow.Should().Contain("ConnectionStrings__Default=secretref:connectionstrings-default");
+        workflow.Should().NotContain("python");
     }
 
     private static string FindRepoFile(string relativePath)
