@@ -30,6 +30,20 @@ class NormalizeNeonConnectionStringTests(unittest.TestCase):
             "SSL Mode=require",
         )
 
+    def test_accepts_a_quoted_or_prefixed_neon_url(self) -> None:
+        url = "postgresql://user:pass@ep-test.neon.tech/neondb?sslmode=require"
+
+        self.assertEqual(
+            normalize_neon_connection_string(f'"{url}"'),
+            "Host=ep-test.neon.tech;Port=5432;Database=neondb;Username=user;"
+            "Password=pass;SSL Mode=require",
+        )
+        self.assertEqual(
+            normalize_neon_connection_string(f"psql '{url}'"),
+            "Host=ep-test.neon.tech;Port=5432;Database=neondb;Username=user;"
+            "Password=pass;SSL Mode=require",
+        )
+
     def test_keeps_key_value_connection_string_unchanged(self) -> None:
         value = "Host=db.example.test;Database=app;Username=user;Password=pass"
 

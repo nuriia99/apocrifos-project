@@ -4,17 +4,30 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from urllib.parse import parse_qs, unquote, urlparse
 
 
 def normalize_neon_connection_string(value: str) -> str:
     raw = value.strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"', "`"):
+        raw = raw[1:-1].strip()
+
     if not raw:
         raise ValueError("La cadena de conexión de Neon está vacía.")
 
     if not raw.lower().startswith(("postgres://", "postgresql://")):
-        return raw
+        if "=" in raw.split(";", 1)[0]:
+            return raw
+
+        match = re.search(r"postgres(?:ql)?://\S+", raw, re.IGNORECASE)
+        if not match:
+            raise ValueError(
+                "NEON_CONNECTION_STRING debe ser una URL postgresql:// o una cadena key=value."
+            )
+
+        raw = match.group(0).rstrip("'\"`")
 
     parsed = urlparse(raw)
     if not parsed.hostname or not parsed.username:
@@ -54,6 +67,11 @@ def main() -> int:
         print(str(exception), file=sys.stderr)
         return 1
 
+    print(
+        "Neon connection string format: "
+        + ("key-value" if normalized is value.strip() else "postgres-url"),
+        file=sys.stderr,
+    )
     print(normalized)
     return 0
 
