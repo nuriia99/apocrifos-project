@@ -35,9 +35,6 @@ jobs:
       - name: Restore
         run: dotnet restore Apocrifo.sln
 
-      - name: Workflow script tests
-        run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
-
       - name: Build
         run: dotnet build Apocrifo.sln --configuration Release --no-restore
 

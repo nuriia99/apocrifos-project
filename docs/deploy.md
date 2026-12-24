@@ -250,7 +250,7 @@ Para conectar Neon:
 
 1. Crea un proyecto gratuito en Neon y copia la cadena de conexión. Vale tanto la URL
    `postgresql://...` (con `sslmode=require`) como el formato `Host=...;Database=...`;
-   los workflows la normalizan a formato Npgsql antes de usarla.
+   la API normaliza la URL a formato Npgsql al leer la configuración.
 2. Guarda la cadena como secret del repositorio:
 
    ```bash
