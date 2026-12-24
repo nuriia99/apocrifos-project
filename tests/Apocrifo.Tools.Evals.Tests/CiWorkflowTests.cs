@@ -29,6 +29,9 @@ public sealed class CiWorkflowTests
         workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
         workflow.Should().Contain("dotnet ef database update");
         workflow.Should().Contain("ConnectionStrings__Default");
+        workflow.Split("ConnectionStrings__Default: ${{ secrets.NEON_CONNECTION_STRING }}")
+            .Should()
+            .HaveCount(3);
         workflow.Should().Contain(" ingest");
     }
 
