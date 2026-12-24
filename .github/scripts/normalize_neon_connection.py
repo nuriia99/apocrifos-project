@@ -18,7 +18,7 @@ def normalize_neon_connection_string(value: str) -> str:
         raise ValueError("La cadena de conexión de Neon está vacía.")
 
     if not raw.lower().startswith(("postgres://", "postgresql://")):
-        if "=" in raw.split(";", 1)[0]:
+        if "://" not in raw and "=" in raw:
             return raw
 
         match = re.search(r"postgres(?:ql)?://\S+", raw, re.IGNORECASE)
