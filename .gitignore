@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 secrets.json
 .env.*
 !.env.example
+
+# Notas de aprendizaje (locales)
+docs/learning/
