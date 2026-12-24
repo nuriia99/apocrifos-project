@@ -27,11 +27,9 @@ public sealed class CiWorkflowTests
 
         workflow.Should().Contain("workflow_dispatch");
         workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
+        workflow.Should().Contain("normalize_neon_connection.py");
         workflow.Should().Contain("dotnet ef database update");
-        workflow.Should().Contain("ConnectionStrings__Default");
-        workflow.Split("ConnectionStrings__Default: ${{ secrets.NEON_CONNECTION_STRING }}")
-            .Should()
-            .HaveCount(3);
+        workflow.Should().Contain("DB_CONNECTION_STRING");
         workflow.Should().Contain(" ingest");
     }
 
@@ -41,6 +39,7 @@ public sealed class CiWorkflowTests
         var workflow = File.ReadAllText(FindRepoFile(".github/workflows/cd.yml"));
 
         workflow.Should().Contain("secrets.NEON_CONNECTION_STRING");
+        workflow.Should().Contain("normalize_neon_connection.py");
         workflow.Should().Contain("connectionstrings-default");
         workflow.Should().Contain("ConnectionStrings__Default=secretref:connectionstrings-default");
     }

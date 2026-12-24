@@ -33,31 +33,29 @@ jobs:
       - name: Restore
         run: dotnet restore Apocrifo.sln
 
-      - name: Require Neon connection string
+      - name: Normalize Neon connection string
         env:
           NEON_CONNECTION_STRING: ${{ secrets.NEON_CONNECTION_STRING }}
         run: |
-          if [ -z "$NEON_CONNECTION_STRING" ]; then
-            echo "Falta el secret NEON_CONNECTION_STRING en el repositorio." >&2
-            exit 1
-          fi
+          NORMALIZED=$(python3 .github/scripts/normalize_neon_connection.py)
+          echo "::add-mask::$NORMALIZED"
+          {
+            echo "DB_CONNECTION_STRING=$NORMALIZED"
+            echo "ConnectionStrings__Default=$NORMALIZED"
+          } >> "$GITHUB_ENV"
 
       - name: Install EF Core tools
         run: dotnet tool install --global dotnet-ef --version 10.0.15
 
       - name: Apply EF migrations
         env:
-          NEON_CONNECTION_STRING: ${{ secrets.NEON_CONNECTION_STRING }}
-          ConnectionStrings__Default: ${{ secrets.NEON_CONNECTION_STRING }}
           ASPNETCORE_ENVIRONMENT: Development
         run: |
           dotnet ef database update \
             --project src/4.Infrastructure/Apocrifo.Infrastructure.Impl \
             --startup-project src/1.Presentation/Apocrifo.Presentation.WebApi \
-            --connection "$NEON_CONNECTION_STRING"
+            --connection "$DB_CONNECTION_STRING"
 
       - name: Ingest canon
         if: ${{ inputs.ingest }}
-        env:
-          ConnectionStrings__Default: ${{ secrets.NEON_CONNECTION_STRING }}
         run: dotnet run --project tools/Apocrifo.Tools.Cli --configuration Release -- ingest
