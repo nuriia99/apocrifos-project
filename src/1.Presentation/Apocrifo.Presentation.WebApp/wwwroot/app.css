@@ -54,6 +54,11 @@ p {
     margin-top: 0;
 }
 
+h1:focus,
+h1:focus-visible {
+    outline: none;
+}
+
 a {
     color: var(--gold);
 }
