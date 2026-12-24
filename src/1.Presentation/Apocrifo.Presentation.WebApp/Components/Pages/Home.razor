@@ -7,15 +7,6 @@
 <PageTitle>Apócrifo</PageTitle>
 
 <section class="game">
-    <header class="game-header">
-        <div>
-            <p class="eyebrow">Una aventura por cartas · La taberna del escriba</p>
-            <h1>Apócrifo</h1>
-            <p class="lede">Elige una opción. El mundo responde.</p>
-        </div>
-        <div class="seal-top" aria-hidden="true">Canon<br />abierto</div>
-    </header>
-
     @if (Game.Error is not null || !string.IsNullOrWhiteSpace(StartError))
     {
         <div class="alert" role="alert">@(Game.Error ?? StartError)</div>
@@ -39,10 +30,6 @@
         <div class="layout">
             <main class="play-column">
                 <article class="card story-card" aria-label="Carta actual">
-                    <span class="corner tl"></span>
-                    <span class="corner tr"></span>
-                    <span class="corner bl"></span>
-                    <span class="corner br"></span>
                     <p class="meta">
                         Acto @session.Card.Act · @TypeLabel(session.Card.Type) · Turno @session.State.Turn
                     </p>
@@ -65,8 +52,9 @@
                 @if (session.Card.Type != "ending" && session.Card.Choices.Count > 0)
                 {
                     <section class="choices-wrap" aria-label="Opciones">
-                        <h3 class="section-title">Elige una carta y dale la vuelta</h3>
-                        <div class="choices" @key="session.Card.Id">
+                        <h3 class="section-title">@($"{session.Card.Choices.Count} cartas boca abajo · elige una y gírala")</h3>
+                        <p class="deck-caption">La esquina levantada y la flecha te dicen que hay algo escrito detrás.</p>
+                        <div class="@($"hand{(session.Card.Choices.Count == 2 ? " hand-pair" : string.Empty)}")" @key="session.Card.Id">
                             @for (var index = 0; index < session.Card.Choices.Count; index++)
                             {
                                 var choice = session.Card.Choices[index];
@@ -82,10 +70,21 @@
                                      @onkeydown="args => HandleCardKeyDown(args, choice.Id)">
                                     <div class="inner">
                                         <div class="back" aria-hidden="@(flipped ? "true" : "false")">
-                                            <div class="back-emblem">
-                                                <span class="rune" aria-hidden="true">✦</span>
-                                                <span class="num">@label</span>
-                                                <small>Dar la vuelta</small>
+                                            <span class="back-top">
+                                                <span>Carta @label</span>
+                                                <span>@($"{session.Card.Choices.Count} caminos")</span>
+                                            </span>
+                                            <span class="peel" aria-hidden="true"></span>
+                                            <div class="back-main">
+                                                <span class="numeral" aria-hidden="true">@label</span>
+                                                <div class="flip-ring" aria-hidden="true">
+                                                    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M51 32a19 19 0 1 1-6-14" />
+                                                        <path d="M47 7v12H35" />
+                                                    </svg>
+                                                </div>
+                                                <span class="flip-label">Girar carta</span>
+                                                <small>Boca abajo</small>
                                             </div>
                                         </div>
                                         <div class="face" aria-hidden="@(flipped ? "false" : "true")">
@@ -109,7 +108,7 @@
                                 </div>
                             }
                         </div>
-                        <p class="hint">Clic en una carta para descubrir la opción · puedes girar varias antes de elegir</p>
+                        <p class="hint">Toca una carta para darle la vuelta · puedes girar varias antes de elegir</p>
                     </section>
 
                     <div class="free-action">
@@ -134,7 +133,7 @@
 
             <aside class="side-panel">
                 <section class="panel state">
-                    <h2>Estado</h2>
+                    <h2>Ficha del escriba</h2>
                     <p class="role"><strong>Tu papel</strong>@StoryText.RoleReminder</p>
                     <dl>
                         <dt>Escena</dt>
@@ -155,8 +154,8 @@
                     </form>
                 </section>
 
-                <section class="panel log" aria-label="Diario">
-                    <h2>Diario</h2>
+                <section class="panel log" aria-label="Registro">
+                    <h2>Registro</h2>
                     <ol>
                         @foreach (var entry in Game.Log)
                         {
