@@ -1,0 +1,30 @@
+name: pr-security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-security:
+    name: pr-security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Mini auditoria de archivos y secretos
+        run: bash scripts/check-sensitive.sh
+
+      - name: Mini auditoria de APIs peligrosas y puertas traseras
+        run: bash scripts/check-backdoors.sh
