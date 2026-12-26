@@ -6,7 +6,7 @@
 
 <PageTitle>Apócrifo</PageTitle>
 
-<section class="game">
+<section class="game" aria-busy="@(Game.IsBusy ? "true" : "false")">
     @if (Game.Error is not null || !string.IsNullOrWhiteSpace(StartError))
     {
         <div class="alert" role="alert">@(Game.Error ?? StartError)</div>
@@ -28,7 +28,7 @@
     else
     {
         <div class="layout">
-            <main class="play-column">
+            <div class="play-column">
                 <article class="card story-card" aria-label="Carta actual">
                     <p class="meta">
                         Acto @session.Card.Act · @TypeLabel(session.Card.Type) · Turno @session.State.Turn
@@ -129,7 +129,7 @@
                         </div>
                     </div>
                 }
-            </main>
+            </div>
 
             <aside class="side-panel">
                 <section class="panel state">
@@ -154,7 +154,7 @@
                     </form>
                 </section>
 
-                <section class="panel log" aria-label="Registro">
+                <section class="panel log" aria-label="Registro" aria-live="polite">
                     <h2>Registro</h2>
                     <ol>
                         @foreach (var entry in Game.Log)

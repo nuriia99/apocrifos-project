@@ -1,6 +1,7 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="app-shell">
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
     <header class="app-header">
         <div class="brand-block">
             <h1 class="brand"><a href="/">Apócrifo</a></h1>
@@ -8,7 +9,7 @@
         </div>
         <span class="archive-plate" aria-hidden="true">Archivo<br />abierto</span>
     </header>
-    <main>
+    <main id="main-content" tabindex="-1">
         @Body
     </main>
 </div>
