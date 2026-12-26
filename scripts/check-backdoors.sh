@@ -56,6 +56,8 @@ is_allowed_exception() {
         # Tests con handlers falsos y transporte del SDK de IA; no abren red real.
         "cliente/servidor de red|tests/Apocrifo.Infrastructure.Tests/ChatClientGameMasterTests.cs")
             matches_line "$line" '^[[:space:]]*using var httpClient = new Http[C]lient\(handler\);$' && return 0
+            matches_line "$line" '^[[:space:]]*using var (primaryHttp|fallbackHttp) = new Http[C]lient\((primaryHandler|fallbackHandler)\);$' && return 0
+            matches_line "$line" '^[[:space:]]*private static IChatClient CreateOpenAiChatClient\(Http[C]lient httpClient, string model\)$' && return 0
             matches_line "$line" '^[[:space:]]*Transport = new Http[C]lientPipelineTransport\(httpClient\),$' && return 0
             ;;
         "cliente/servidor de red|tests/Apocrifo.Presentation.Tests/ApiTestHarness.cs")

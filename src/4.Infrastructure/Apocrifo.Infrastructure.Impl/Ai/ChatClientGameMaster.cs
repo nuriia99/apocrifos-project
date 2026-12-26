@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace Apocrifo.Infrastructure.Impl.Ai;
 
 public sealed class ChatClientGameMaster(
-    IChatClient chatClient,
+    GameMasterClients clients,
     IOptions<AiOptions> options,
     TimeProvider timeProvider) : IGameMaster
 {
@@ -52,7 +52,8 @@ public sealed class ChatClientGameMaster(
 
     private readonly AiOptions _options = options.Value;
     private readonly TimeProvider _timeProvider = timeProvider;
-    private long _quotaExhaustedUntilUtcTicks;
+    private long _primaryQuotaExhaustedUntilUtcTicks;
+    private long _fallbackQuotaExhaustedUntilUtcTicks;
 
     public async Task<MasterCall> RespondAsync(
         MasterRequest request,
@@ -60,16 +61,46 @@ public sealed class ChatClientGameMaster(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (IsQuotaExhausted())
+        var primary = PrimaryRoute();
+        var fallback = FallbackRoute();
+
+        if (IsQuotaExhausted(isFallback: false))
         {
-            return Failure(
-                ErrorCodes.MasterQuotaExhausted,
-                QuotaExhaustedMessage,
-                string.Empty,
-                TimeSpan.Zero);
+            if (fallback is not null && !IsQuotaExhausted(isFallback: true))
+            {
+                return await CallRouteAsync(
+                    fallback,
+                    request,
+                    Stopwatch.StartNew(),
+                    cancellationToken);
+            }
+
+            return QuotaFailure(fallback ?? primary, TimeSpan.Zero);
         }
 
         var stopwatch = Stopwatch.StartNew();
+        var primaryCall = await CallRouteAsync(primary, request, stopwatch, cancellationToken);
+        if (primaryCall.Response.IsSuccess
+            || fallback is null
+            || primaryCall.Response.Error?.Code != ErrorCodes.MasterQuotaExhausted)
+        {
+            return primaryCall;
+        }
+
+        if (IsQuotaExhausted(isFallback: true))
+        {
+            return QuotaFailure(fallback, stopwatch.Elapsed);
+        }
+
+        return await CallRouteAsync(fallback, request, stopwatch, cancellationToken);
+    }
+
+    private async Task<MasterCall> CallRouteAsync(
+        ModelRoute route,
+        MasterRequest request,
+        Stopwatch stopwatch,
+        CancellationToken cancellationToken)
+    {
         var messages = new List<ChatMessage>
         {
             new(ChatRole.System, SystemPrompt),
@@ -78,7 +109,7 @@ public sealed class ChatClientGameMaster(
 
         var options = new ChatOptions
         {
-            ModelId = _options.Model,
+            ModelId = route.Model,
             ResponseFormat = ChatResponseFormat.ForJsonSchema<MasterResponse>(),
             Temperature = Temperature,
             MaxOutputTokens = MaxOutputTokens
@@ -87,7 +118,7 @@ public sealed class ChatClientGameMaster(
         ChatResponse response;
         try
         {
-            response = await chatClient.GetResponseAsync(
+            response = await route.Client.GetResponseAsync(
                 messages,
                 options,
                 cancellationToken);
@@ -100,6 +131,7 @@ public sealed class ChatClientGameMaster(
             when (exception is HttpRequestException or TaskCanceledException or IOException)
         {
             return Failure(
+                route,
                 ErrorCodes.MasterUnavailable,
                 "El Máster no está disponible.",
                 string.Empty,
@@ -108,6 +140,7 @@ public sealed class ChatClientGameMaster(
         catch (JsonException)
         {
             return Failure(
+                route,
                 ErrorCodes.MasterInvalidJson,
                 "El Máster devolvió una respuesta inválida.",
                 string.Empty,
@@ -115,16 +148,13 @@ public sealed class ChatClientGameMaster(
         }
         catch (ClientResultException exception) when (exception.Status == 429)
         {
-            MarkQuotaExhausted();
-            return Failure(
-                ErrorCodes.MasterQuotaExhausted,
-                QuotaExhaustedMessage,
-                string.Empty,
-                stopwatch.Elapsed);
+            MarkQuotaExhausted(route.IsFallback);
+            return QuotaFailure(route, stopwatch.Elapsed);
         }
         catch (ClientResultException exception) when (exception.Status >= 500)
         {
             return Failure(
+                route,
                 ErrorCodes.MasterUnavailable,
                 "El Máster no está disponible.",
                 string.Empty,
@@ -135,11 +165,11 @@ public sealed class ChatClientGameMaster(
         if (string.IsNullOrWhiteSpace(text))
         {
             return Failure(
+                route,
                 ErrorCodes.MasterEmptyResponse,
                 "El Máster devolvió una respuesta vacía.",
                 text,
-                stopwatch.Elapsed,
-                response);
+                stopwatch.Elapsed);
         }
 
         try
@@ -147,16 +177,18 @@ public sealed class ChatClientGameMaster(
             var master = JsonSerializer.Deserialize<MasterResponse>(text, JsonOptions);
             return master is null
                 ? Failure(
+                    route,
                     ErrorCodes.MasterInvalidJson,
                     "El Máster devolvió una respuesta inválida.",
                     text,
                     stopwatch.Elapsed,
                     response)
-                : Success(master, text, stopwatch.Elapsed, response);
+                : Success(route, master, text, stopwatch.Elapsed, response);
         }
         catch (JsonException)
         {
             return Failure(
+                route,
                 ErrorCodes.MasterInvalidJson,
                 "El Máster devolvió una respuesta inválida.",
                 text,
@@ -165,7 +197,18 @@ public sealed class ChatClientGameMaster(
         }
     }
 
+    private MasterCall QuotaFailure(ModelRoute route, TimeSpan latency)
+    {
+        return Failure(
+            route,
+            ErrorCodes.MasterQuotaExhausted,
+            QuotaExhaustedMessage,
+            string.Empty,
+            latency);
+    }
+
     private MasterCall Success(
+        ModelRoute route,
         MasterResponse master,
         string rawResponse,
         TimeSpan latency,
@@ -176,15 +219,16 @@ public sealed class ChatClientGameMaster(
 
         return new MasterCall(
             OperationResult<MasterResponse>.Success(master),
-            _options.Model ?? string.Empty,
+            route.Model,
             rawResponse,
             inputTokens,
             outputTokens,
             latency,
-            CalculateCost(inputTokens, outputTokens));
+            CalculateCost(route, inputTokens, outputTokens));
     }
 
     private MasterCall Failure(
+        ModelRoute route,
         string code,
         string message,
         string rawResponse,
@@ -196,12 +240,12 @@ public sealed class ChatClientGameMaster(
 
         return new MasterCall(
             OperationResult<MasterResponse>.Failure(code, message),
-            _options.Model ?? string.Empty,
+            route.Model,
             rawResponse,
             inputTokens,
             outputTokens,
             latency,
-            CalculateCost(inputTokens, outputTokens));
+            CalculateCost(route, inputTokens, outputTokens));
     }
 
     private static long InputTokens(ChatResponse? response)
@@ -214,22 +258,60 @@ public sealed class ChatClientGameMaster(
         return response?.Usage?.OutputTokenCount ?? 0;
     }
 
-    private decimal CalculateCost(long inputTokens, long outputTokens)
+    private static decimal CalculateCost(
+        ModelRoute route,
+        long inputTokens,
+        long outputTokens)
     {
-        return inputTokens / TokensPerMillion * _options.InputCostPerMillionTokens
-            + outputTokens / TokensPerMillion * _options.OutputCostPerMillionTokens;
+        return inputTokens / TokensPerMillion * route.InputCostPerMillionTokens
+            + outputTokens / TokensPerMillion * route.OutputCostPerMillionTokens;
     }
 
-    private bool IsQuotaExhausted()
+    private ModelRoute PrimaryRoute()
     {
-        var until = Interlocked.Read(ref _quotaExhaustedUntilUtcTicks);
+        return new ModelRoute(
+            clients.Primary,
+            _options.Model ?? string.Empty,
+            _options.InputCostPerMillionTokens,
+            _options.OutputCostPerMillionTokens,
+            IsFallback: false);
+    }
+
+    private ModelRoute? FallbackRoute()
+    {
+        if (clients.Fallback is null
+            || _options.Fallback is not { } fallback
+            || string.IsNullOrWhiteSpace(fallback.Model))
+        {
+            return null;
+        }
+
+        return new ModelRoute(
+            clients.Fallback,
+            fallback.Model,
+            fallback.InputCostPerMillionTokens,
+            fallback.OutputCostPerMillionTokens,
+            IsFallback: true);
+    }
+
+    private bool IsQuotaExhausted(bool isFallback)
+    {
+        var until = isFallback
+            ? Interlocked.Read(ref _fallbackQuotaExhaustedUntilUtcTicks)
+            : Interlocked.Read(ref _primaryQuotaExhaustedUntilUtcTicks);
         return until > _timeProvider.GetUtcNow().UtcTicks;
     }
 
-    private void MarkQuotaExhausted()
+    private void MarkQuotaExhausted(bool isFallback)
     {
         var until = _timeProvider.GetUtcNow().Add(QuotaCooldown).UtcTicks;
-        Interlocked.Exchange(ref _quotaExhaustedUntilUtcTicks, until);
+        if (isFallback)
+        {
+            Interlocked.Exchange(ref _fallbackQuotaExhaustedUntilUtcTicks, until);
+            return;
+        }
+
+        Interlocked.Exchange(ref _primaryQuotaExhaustedUntilUtcTicks, until);
     }
 
     private static string BuildUserPrompt(MasterRequest request)
@@ -245,4 +327,11 @@ public sealed class ChatClientGameMaster(
             },
             JsonOptions);
     }
+
+    private sealed record ModelRoute(
+        IChatClient Client,
+        string Model,
+        decimal InputCostPerMillionTokens,
+        decimal OutputCostPerMillionTokens,
+        bool IsFallback);
 }
