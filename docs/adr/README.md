@@ -17,3 +17,4 @@ Decisiones de arquitectura de Apócrifo.
 - [0013 — Retomar partida entre recargas en la WebApp](0013-webapp-resume-session.md)
 - [0014 - Modelo de embeddings incluido en la imagen de la API](0014-embedding-model-image.md)
 - [0015 - Modelo de reserva gratuito ante un 429](0015-reserve-model-fallback.md)
+- [0016 - Caché en memoria de búsquedas exitosas del canon](0016-canon-search-cache.md)

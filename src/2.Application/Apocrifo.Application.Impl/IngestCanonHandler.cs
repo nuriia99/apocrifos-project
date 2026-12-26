@@ -6,7 +6,7 @@ namespace Apocrifo.Application.Impl;
 
 public sealed class IngestCanonHandler(
     ICanonSource source,
-    ICanonEmbedder embedder,
+    ICanonDocumentEmbedder embedder,
     ICanonChunkStore store)
 {
     public async Task<OperationResult<CanonIngestResult>> HandleAsync(

@@ -19,13 +19,10 @@ public static class DependencyInjection
     {
         services.AddApplication();
         services.Configure<GameSessionOptions>(configuration.GetSection(GameSessionOptions.SectionName));
+        services.Configure<CanonSearchOptions>(configuration.GetSection(CanonSearchOptions.SectionName));
+        services.Configure<CanonSearchCacheOptions>(
+            configuration.GetSection(CanonSearchCacheOptions.SectionName));
         services.AddInfrastructure(configuration, environment.ContentRootPath);
-        if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString("Default")))
-        {
-            services.AddScoped<SearchCanonHandler>();
-            services.AddScoped<ICanonSearcher>(serviceProvider =>
-                serviceProvider.GetRequiredService<SearchCanonHandler>());
-        }
 
         services.AddPresentationMvc();
         services.AddApocrifoForwardedHeaders();

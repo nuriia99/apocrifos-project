@@ -693,7 +693,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429 |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429, 0016 caché en memoria de búsquedas del canon |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
@@ -714,7 +714,7 @@ gh pr checks                                                          # estado d
 | Coste | **0 €/mes**: Container Apps free, GHCR público, Neon free, Google AI Studio y Actions gratis |
 | Política de proveedores | **Google AI Studio en dev**; proveedor intercambiable por configuración; embeddings en local (ONNX). OpenCode Go descartado por su ToS |
 | Cuota gratuita | 429 del principal → pausa 60 s y reintento con reserva gratuita opcional (`Ai:Fallback:*`); si no hay reserva o también falla, `master_quota_exhausted` (HTTP 429); sin fallback de pago |
-| Búsqueda F3b | Híbrida: vector top 20 + full-text español top 20, RRF k=60 y rerank por solape de términos/encabezado; `search` en CLI |
+| Búsqueda F3b | Híbrida: vector top 20 + full-text español top 20, RRF k=60 y rerank por solape de términos/encabezado; `search` en CLI; caché en memoria 5 min / 256 entradas de búsquedas exitosas (ADR 0016) |
 | RAG F3c | El Máster recibe top 5 fragmentos con su cita; `citations` se filtra a las citas proporcionadas; si la búsqueda falla, se juega sin canon; `FreeActionResponse` y la UI muestran las fuentes |
 | Evals F4a | `Apocrifo.Tools.Evals` con 12 casos JSONL (6 formato, 6 invariancia); caché SHA-256 de prompt+modelo en `content/evals/cache`; `MasterRequest` con modo de prueba, sin juez ni gate aún |
 | Evals F4b | 8 casos `judge` (canon y tono) con juez LLM estructurado (`canonPass`, `toneLevel` 1-3), caché compartida y `content/evals/baseline.json` con umbrales (formato 99%, invariancia 100%, canon 90%, tono 80%) y scores; baseline solo se escribe con `--write-baseline` |

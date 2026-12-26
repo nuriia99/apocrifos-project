@@ -6,7 +6,7 @@ using ElBruno.LocalEmbeddings.EmbeddingGemma.Options;
 
 namespace Apocrifo.Infrastructure.Impl.Canon;
 
-public sealed class EmbeddingGemmaCanonEmbedder : ICanonEmbedder, IAsyncDisposable
+public sealed class EmbeddingGemmaCanonEmbedder : ICanonQueryEmbedder, ICanonDocumentEmbedder, IAsyncDisposable
 {
     public const int EmbeddingDimensions = 768;
     private const int MaxSequenceLength = 8192;

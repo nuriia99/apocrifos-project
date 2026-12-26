@@ -136,7 +136,7 @@ public sealed class IngestCanonHandlerTests
         }
     }
 
-    private sealed class FakeCanonEmbedder : ICanonEmbedder
+    private sealed class FakeCanonEmbedder : ICanonDocumentEmbedder
     {
         private readonly Func<string, string, float[]> _embed;
 
@@ -157,13 +157,6 @@ public sealed class IngestCanonHandlerTests
         {
             Inputs.Add((heading, content));
             return Task.FromResult<ReadOnlyMemory<float>>(_embed(heading, content));
-        }
-
-        public Task<ReadOnlyMemory<float>> EmbedQueryAsync(
-            string query,
-            CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<ReadOnlyMemory<float>>(_embed(string.Empty, query));
         }
     }
 

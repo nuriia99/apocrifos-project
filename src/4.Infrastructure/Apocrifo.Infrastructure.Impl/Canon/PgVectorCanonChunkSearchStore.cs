@@ -24,17 +24,21 @@ public sealed class PgVectorCanonChunkSearchStore(NpgsqlDataSource dataSource) :
 
         try
         {
-            var vectorCandidates = await FindVectorCandidatesAsync(
+            var vectorTask = FindVectorCandidatesAsync(
                 queryEmbedding,
                 candidateCount,
                 cancellationToken);
-            var lexicalCandidates = await FindLexicalCandidatesAsync(
+            var lexicalTask = FindLexicalCandidatesAsync(
                 query,
                 candidateCount,
                 cancellationToken);
 
+            await Task.WhenAll(vectorTask, lexicalTask);
+
             return OperationResult<CanonSearchCandidates>.Success(
-                new CanonSearchCandidates(vectorCandidates, lexicalCandidates));
+                new CanonSearchCandidates(
+                    await vectorTask,
+                    await lexicalTask));
         }
         catch (Exception exception) when (exception is NpgsqlException or InvalidOperationException)
         {

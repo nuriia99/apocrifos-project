@@ -11,6 +11,7 @@ using ElBruno.LocalEmbeddings.EmbeddingGemma;
 using ElBruno.LocalEmbeddings.EmbeddingGemma.Options;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 var command = args.Length > 0 ? args[0] : "play";
 try
@@ -166,13 +167,18 @@ static async Task<int> SearchAsync(string[] args)
     var services = new ServiceCollection();
     services.AddApplication();
     services.AddCanonSearch(connectionString, GetEmbeddingOptions());
-    services.AddScoped<SearchCanonHandler>();
 
     await using var provider = services.BuildServiceProvider();
     await using var scope = provider.CreateAsyncScope();
-    var handler = scope.ServiceProvider.GetRequiredService<SearchCanonHandler>();
+    var searcher = scope.ServiceProvider.GetRequiredService<ICanonSearcher>();
+    var searchOptions = scope.ServiceProvider
+        .GetRequiredService<IOptions<CanonSearchOptions>>()
+        .Value;
 
-    var result = await handler.HandleAsync(query, SearchCanonHandler.DefaultMaxResults, CancellationToken.None);
+    var result = await searcher.SearchAsync(
+        query,
+        searchOptions.DefaultMaxResults,
+        CancellationToken.None);
     if (result.IsFailure)
     {
         Console.Error.WriteLine($"No se pudo buscar en el canon: {result.Error!.Message}");

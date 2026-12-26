@@ -120,7 +120,7 @@ public static class DependencyInjection
         services.AddPostgresVectorStore(connectionString);
         services.AddSingleton(_ => CreateCanonDataSource(connectionString));
         services.AddSingleton<ICanonSource>(_ => new FileCanonSource(canonDirectory));
-        services.AddSingleton<ICanonEmbedder>(
+        services.AddSingleton<ICanonDocumentEmbedder>(
             _ => new EmbeddingGemmaCanonEmbedder(embeddingOptions));
         services.AddScoped<ICanonChunkStore, PgVectorCanonChunkStore>();
 
@@ -136,7 +136,7 @@ public static class DependencyInjection
         connectionString = NeonConnectionString.Normalize(connectionString);
 
         services.AddSingleton(_ => CreateCanonDataSource(connectionString));
-        services.AddSingleton<ICanonEmbedder>(
+        services.AddSingleton<ICanonQueryEmbedder>(
             _ => new EmbeddingGemmaCanonEmbedder(embeddingOptions));
         services.AddScoped<ICanonChunkSearchStore, PgVectorCanonChunkSearchStore>();
 
