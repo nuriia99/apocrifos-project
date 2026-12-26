@@ -112,6 +112,40 @@ a {
     color: var(--brass);
 }
 
+a:focus-visible,
+.skip-link:focus {
+    outline: 2px solid #f0c36e;
+    outline-offset: 3px;
+}
+
+.skip-link {
+    background: var(--parchment);
+    border: 2px solid var(--brass);
+    border-radius: 2px;
+    color: var(--paper-ink);
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    left: 16px;
+    letter-spacing: 0.1em;
+    padding: 8px 12px;
+    position: fixed;
+    text-decoration: none;
+    text-transform: uppercase;
+    top: 12px;
+    transform: translateY(calc(-100% - 24px));
+    transition: transform 120ms ease;
+    z-index: 30;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+main:focus {
+    outline: none;
+}
+
 .app-shell {
     min-height: 100vh;
     position: relative;
@@ -797,6 +831,11 @@ a {
 
 .free-action textarea:disabled {
     opacity: 0.65;
+}
+
+.free-action textarea:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
 }
 
 .free-actions {
