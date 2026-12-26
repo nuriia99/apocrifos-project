@@ -16,12 +16,17 @@ justificar infraestructura de caché compartida.
 
 ## Decisión
 
-- **Caché en proceso con `IMemoryCache`** en `Apocrifo.Application.Impl`.
+- **Caché en proceso con `IMemoryCache`** en `Apocrifo.Application.Impl`, separada de la
+  búsqueda en dos servicios:
+  - `CanonSearchCache`: concentra la configuración de la caché, la clave por `query` y
+    `maxResults`, el límite y la expiración.
+  - `CachedCanonSearcher` (implementación de `ICanonSearcher`): decora a
+    `SearchCanonHandler`, que queda como búsqueda pura sin conocer la caché.
 - Clave por `query` y `maxResults` (el reranking depende del límite); solo se guardan
   búsquedas **exitosas**, nunca fallos ni embeddings inválidos.
 - Límite de **256 entradas** y expiración absoluta de **5 minutos** (`Size = 1` por entrada).
-- El registro de `IMemoryCache` vive en `AddApplication()`; consume un único singleton
-  compartido entre los scaffolds de `SearchCanonHandler` (API y CLI).
+- El registro de `IMemoryCache` y `CanonSearchCache` vive en `AddApplication()`; API y CLI
+  registran `SearchCanonHandler` y resuelven `ICanonSearcher` como `CachedCanonSearcher`.
 - Ingesta y búsqueda no comparten proceso: si se reingiere el canon, la caché puede
   servir resultados anteriores como máximo durante 5 minutos.
 

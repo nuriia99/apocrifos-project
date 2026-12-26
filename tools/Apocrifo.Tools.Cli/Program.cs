@@ -167,12 +167,16 @@ static async Task<int> SearchAsync(string[] args)
     services.AddApplication();
     services.AddCanonSearch(connectionString, GetEmbeddingOptions());
     services.AddScoped<SearchCanonHandler>();
+    services.AddScoped<ICanonSearcher, CachedCanonSearcher>();
 
     await using var provider = services.BuildServiceProvider();
     await using var scope = provider.CreateAsyncScope();
-    var handler = scope.ServiceProvider.GetRequiredService<SearchCanonHandler>();
+    var searcher = scope.ServiceProvider.GetRequiredService<ICanonSearcher>();
 
-    var result = await handler.HandleAsync(query, SearchCanonHandler.DefaultMaxResults, CancellationToken.None);
+    var result = await searcher.SearchAsync(
+        query,
+        SearchCanonHandler.DefaultMaxResults,
+        CancellationToken.None);
     if (result.IsFailure)
     {
         Console.Error.WriteLine($"No se pudo buscar en el canon: {result.Error!.Message}");

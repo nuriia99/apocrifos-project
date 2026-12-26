@@ -23,8 +23,7 @@ public static class DependencyInjection
         if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString("Default")))
         {
             services.AddScoped<SearchCanonHandler>();
-            services.AddScoped<ICanonSearcher>(serviceProvider =>
-                serviceProvider.GetRequiredService<SearchCanonHandler>());
+            services.AddScoped<ICanonSearcher, CachedCanonSearcher>();
         }
 
         services.AddPresentationMvc();
