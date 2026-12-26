@@ -51,7 +51,7 @@ try
         commandLine.Refresh,
         commandLine.LiveDelay);
     var master = new ChatClientGameMaster(
-        chatClient,
+        new GameMasterClients(chatClient),
         Options.Create(new AiOptions { Model = model }),
         TimeProvider.System);
     var judge = new EvalJudge(chatClient, model);

@@ -148,6 +148,11 @@ El coste del `action_log` usa `Ai__InputCostPerMillionTokens` y
 tier se quedan en 0; para un proveedor de pago se añaden como variables de entorno del
 contenedor.
 
+Si se configura un modelo de reserva gratuito ante 429 (`Ai__Fallback__Endpoint`,
+`Ai__Fallback__Model` y `Ai__Fallback__ApiKey` como secreto), añade también esas variables
+al contenedor de la API; sin ellas el comportamiento es el actual (pausa y
+`master_quota_exhausted`).
+
 Verificación (no muestra valores):
 
 ```bash

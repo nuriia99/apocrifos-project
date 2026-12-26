@@ -96,7 +96,7 @@ public sealed class ChatClientGameMasterTests
             .UseOpenTelemetry(sourceName: ChatClientGameMaster.ActivitySourceName)
             .Build();
         var master = new ChatClientGameMaster(
-            instrumented,
+            new GameMasterClients(instrumented),
             Options.Create(new AiOptions { Model = "test-model" }),
             TimeProvider.System);
 
@@ -277,17 +277,167 @@ public sealed class ChatClientGameMasterTests
         call.Latency.Should().BeGreaterThanOrEqualTo(TimeSpan.Zero);
     }
 
+    [Fact]
+    public async Task RespondAsync_uses_fallback_when_primary_quota_is_exhausted()
+    {
+        const string json = """
+            {"narration":"Desde la reserva.","accepted":true,"rejectionReason":null,"stateChanges":[],"citations":[]}
+            """;
+        var timeProvider = new FakeTimeProvider(
+            new DateTimeOffset(2026, 12, 20, 18, 0, 0, TimeSpan.Zero));
+        var handler = new QuotaHandler();
+        using var httpClient = new HttpClient(handler);
+        var capture = new Capture();
+        var usage = new UsageDetails
+        {
+            InputTokenCount = 1_000_000,
+            OutputTokenCount = 500_000
+        };
+        var fallback = new FakeChatClient(json, capture, usage);
+        var master = CreateMaster(
+            CreateOpenAiChatClient(httpClient, "test-model"),
+            timeProvider,
+            fallback);
+
+        var call = await master.RespondAsync(
+            Request(),
+            TestContext.Current.CancellationToken);
+
+        call.Response.IsSuccess.Should().BeTrue();
+        call.Response.Value!.Narration.Should().Be("Desde la reserva.");
+        call.Model.Should().Be("fallback-model");
+        call.CostUsd.Should().Be(20m);
+        capture.Options!.ModelId.Should().Be("fallback-model");
+        handler.RequestCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task RespondAsync_routes_to_fallback_until_primary_cooldown_expires()
+    {
+        const string json = """
+            {"narration":"ok","accepted":true,"rejectionReason":null,"stateChanges":[],"citations":[]}
+            """;
+        var timeProvider = new FakeTimeProvider(
+            new DateTimeOffset(2026, 12, 20, 18, 0, 0, TimeSpan.Zero));
+        var handler = new QuotaHandler();
+        using var httpClient = new HttpClient(handler);
+        var fallbackCalls = 0;
+        var fallback = new FakeChatClient(
+            () =>
+            {
+                fallbackCalls++;
+                return json;
+            },
+            new Capture());
+        var master = CreateMaster(
+            CreateOpenAiChatClient(httpClient, "test-model"),
+            timeProvider,
+            fallback);
+
+        var first = await master.RespondAsync(Request(), TestContext.Current.CancellationToken);
+        var duringCooldown = await master.RespondAsync(Request(), TestContext.Current.CancellationToken);
+
+        first.Response.IsSuccess.Should().BeTrue();
+        duringCooldown.Response.IsSuccess.Should().BeTrue();
+        handler.RequestCount.Should().Be(1);
+        fallbackCalls.Should().Be(2);
+
+        timeProvider.Advance(ChatClientGameMaster.QuotaCooldown + TimeSpan.FromSeconds(1));
+
+        var afterCooldown = await master.RespondAsync(Request(), TestContext.Current.CancellationToken);
+
+        afterCooldown.Response.IsSuccess.Should().BeTrue();
+        handler.RequestCount.Should().Be(2);
+        fallbackCalls.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task RespondAsync_reports_quota_exhausted_when_primary_and_fallback_are_exhausted()
+    {
+        var timeProvider = new FakeTimeProvider(
+            new DateTimeOffset(2026, 12, 20, 18, 0, 0, TimeSpan.Zero));
+        var primaryHandler = new QuotaHandler();
+        var fallbackHandler = new QuotaHandler();
+        using var primaryHttp = new HttpClient(primaryHandler);
+        using var fallbackHttp = new HttpClient(fallbackHandler);
+        var master = CreateMaster(
+            CreateOpenAiChatClient(primaryHttp, "test-model"),
+            timeProvider,
+            CreateOpenAiChatClient(fallbackHttp, "fallback-model"));
+
+        var first = await master.RespondAsync(Request(), TestContext.Current.CancellationToken);
+        var duringCooldown = await master.RespondAsync(Request(), TestContext.Current.CancellationToken);
+
+        first.Response.Error!.Code.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        first.Model.Should().Be("fallback-model");
+        primaryHandler.RequestCount.Should().Be(1);
+        fallbackHandler.RequestCount.Should().Be(1);
+
+        duringCooldown.Response.Error!.Code.Should().Be(ErrorCodes.MasterQuotaExhausted);
+        duringCooldown.Latency.Should().Be(TimeSpan.Zero);
+        primaryHandler.RequestCount.Should().Be(1);
+        fallbackHandler.RequestCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task RespondAsync_does_not_use_fallback_for_non_quota_errors()
+    {
+        var fallbackCalls = 0;
+        var fallback = new FakeChatClient(
+            () =>
+            {
+                fallbackCalls++;
+                return "{}";
+            },
+            new Capture());
+        var master = CreateMaster(
+            new FakeChatClient(
+                () => throw new HttpRequestException("down"),
+                new Capture()),
+            fallbackClient: fallback);
+
+        var call = await master.RespondAsync(Request(), TestContext.Current.CancellationToken);
+
+        call.Response.Error!.Code.Should().Be(ErrorCodes.MasterUnavailable);
+        fallbackCalls.Should().Be(0);
+    }
+
+    private static IChatClient CreateOpenAiChatClient(HttpClient httpClient, string model)
+    {
+        var client = new OpenAIClient(
+            new ApiKeyCredential("test-key"),
+            new OpenAIClientOptions
+            {
+                Endpoint = new Uri("https://example.test"),
+                Transport = new HttpClientPipelineTransport(httpClient),
+                RetryPolicy = new NoRetryPolicy()
+            });
+
+        return client.GetChatClient(model).AsIChatClient();
+    }
+
     private static ChatClientGameMaster CreateMaster(
         IChatClient chatClient,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IChatClient? fallbackClient = null)
     {
         return new ChatClientGameMaster(
-            chatClient,
+            new GameMasterClients(chatClient, fallbackClient),
             Options.Create(new AiOptions
             {
                 Model = "test-model",
                 InputCostPerMillionTokens = 1m,
-                OutputCostPerMillionTokens = 2m
+                OutputCostPerMillionTokens = 2m,
+                Fallback = fallbackClient is null
+                    ? null
+                    : new AiFallbackOptions
+                    {
+                        Endpoint = "https://fallback.example.test",
+                        Model = "fallback-model",
+                        ApiKey = "fallback-key",
+                        InputCostPerMillionTokens = 10m,
+                        OutputCostPerMillionTokens = 20m
+                    }
             }),
             timeProvider ?? TimeProvider.System);
     }

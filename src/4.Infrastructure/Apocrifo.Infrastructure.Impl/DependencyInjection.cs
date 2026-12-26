@@ -46,6 +46,7 @@ public static class DependencyInjection
         var outputCost = ParseCost(
             aiSection["OutputCostPerMillionTokens"],
             "Ai:OutputCostPerMillionTokens");
+        var fallback = ParseFallbackOptions(aiSection.GetSection("Fallback"));
         services.Configure<AiOptions>(options =>
         {
             options.Endpoint = aiSection["Endpoint"];
@@ -53,6 +54,7 @@ public static class DependencyInjection
             options.ApiKey = aiSection["ApiKey"];
             options.InputCostPerMillionTokens = inputCost;
             options.OutputCostPerMillionTokens = outputCost;
+            options.Fallback = fallback;
         });
 
         services.AddHealthChecks()
@@ -81,40 +83,23 @@ public static class DependencyInjection
             services.AddCanonSearch(connectionString, embeddingOptions);
         }
 
-        services.AddSingleton<IChatClient>(serviceProvider =>
+        services.AddSingleton<GameMasterClients>(serviceProvider =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<AiOptions>>().Value;
+            var primary = CreateChatClient(
+                options.Endpoint,
+                options.Model,
+                options.ApiKey,
+                "Ai");
+            var fallback = options.Fallback is { } fallbackOptions
+                ? CreateChatClient(
+                    fallbackOptions.Endpoint,
+                    fallbackOptions.Model,
+                    fallbackOptions.ApiKey,
+                    "Ai:Fallback")
+                : null;
 
-            if (string.IsNullOrWhiteSpace(options.Endpoint))
-            {
-                throw new InvalidOperationException(
-                    "Ai:Endpoint is required for the game master.");
-            }
-
-            if (string.IsNullOrWhiteSpace(options.Model))
-            {
-                throw new InvalidOperationException(
-                    "Ai:Model is required for the game master.");
-            }
-
-            if (string.IsNullOrWhiteSpace(options.ApiKey))
-            {
-                throw new InvalidOperationException(
-                    "Ai:ApiKey is required for the game master.");
-            }
-
-            var client = new OpenAIClient(
-                new ApiKeyCredential(options.ApiKey),
-                new OpenAIClientOptions
-                {
-                    Endpoint = new Uri(options.Endpoint, UriKind.Absolute)
-                });
-
-            return client.GetChatClient(options.Model)
-                .AsIChatClient()
-                .AsBuilder()
-                .UseOpenTelemetry(sourceName: ChatClientGameMaster.ActivitySourceName)
-                .Build();
+            return new GameMasterClients(primary, fallback);
         });
 
         services.AddSingleton<IGameMaster, ChatClientGameMaster>();
@@ -161,6 +146,84 @@ public static class DependencyInjection
     private static NpgsqlDataSource CreateCanonDataSource(string connectionString)
     {
         return new NpgsqlDataSourceBuilder(connectionString).Build();
+    }
+
+    private static IChatClient CreateChatClient(
+        string? endpoint,
+        string? model,
+        string? apiKey,
+        string sectionName)
+    {
+        if (string.IsNullOrWhiteSpace(endpoint))
+        {
+            throw new InvalidOperationException(
+                $"{sectionName}:Endpoint is required for the game master.");
+        }
+
+        if (string.IsNullOrWhiteSpace(model))
+        {
+            throw new InvalidOperationException(
+                $"{sectionName}:Model is required for the game master.");
+        }
+
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            throw new InvalidOperationException(
+                $"{sectionName}:ApiKey is required for the game master.");
+        }
+
+        var client = new OpenAIClient(
+            new ApiKeyCredential(apiKey),
+            new OpenAIClientOptions
+            {
+                Endpoint = new Uri(endpoint, UriKind.Absolute)
+            });
+
+        return client.GetChatClient(model)
+            .AsIChatClient()
+            .AsBuilder()
+            .UseOpenTelemetry(sourceName: ChatClientGameMaster.ActivitySourceName)
+            .Build();
+    }
+
+    internal static AiFallbackOptions? ParseFallbackOptions(IConfigurationSection section)
+    {
+        var endpoint = section["Endpoint"];
+        var model = section["Model"];
+        var apiKey = section["ApiKey"];
+        var inputCost = section["InputCostPerMillionTokens"];
+        var outputCost = section["OutputCostPerMillionTokens"];
+        var hasAnySetting = !string.IsNullOrWhiteSpace(endpoint)
+            || !string.IsNullOrWhiteSpace(model)
+            || !string.IsNullOrWhiteSpace(apiKey)
+            || !string.IsNullOrWhiteSpace(inputCost)
+            || !string.IsNullOrWhiteSpace(outputCost);
+
+        if (!hasAnySetting)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(endpoint)
+            || string.IsNullOrWhiteSpace(model)
+            || string.IsNullOrWhiteSpace(apiKey))
+        {
+            throw new InvalidOperationException(
+                "Ai:Fallback:Endpoint, Ai:Fallback:Model and Ai:Fallback:ApiKey are required together.");
+        }
+
+        return new AiFallbackOptions
+        {
+            Endpoint = endpoint,
+            Model = model,
+            ApiKey = apiKey,
+            InputCostPerMillionTokens = ParseCost(
+                inputCost,
+                "Ai:Fallback:InputCostPerMillionTokens"),
+            OutputCostPerMillionTokens = ParseCost(
+                outputCost,
+                "Ai:Fallback:OutputCostPerMillionTokens")
+        };
     }
 
     internal static decimal ParseCost(string? value, string key)

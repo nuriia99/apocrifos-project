@@ -166,9 +166,17 @@ En Azure se pasan como variables de entorno `Ai__Endpoint`, `Ai__Model` y `Ai__A
 (esta última como secreto de Container Apps).
 El coste del `action_log` se calcula con `Ai:InputCostPerMillionTokens` y
 `Ai:OutputCostPerMillionTokens` (USD por millón de tokens); por defecto 0 en el free tier.
-Si Google AI Studio agota la cuota gratuita (429), la API responde con el código
-`master_quota_exhausted` y el mensaje «Se ha agotado el modo gratuito del Máster. Vuelve a
-intentarlo más tarde.», y pausa las llamadas 60 s para no insistir. La partida no cambia.
+Si Google AI Studio agota la cuota gratuita (429) y no hay reserva configurada, la API
+responde con el código `master_quota_exhausted` y el mensaje «Se ha agotado el modo
+gratuito del Máster. Vuelve a intentarlo más tarde.», y pausa las llamadas 60 s para no
+insistir. La partida no cambia.
+
+Opcionalmente se puede configurar un modelo de reserva gratuito (por ejemplo Groq) bajo
+`Ai:Fallback` con `Endpoint`, `Model`, `ApiKey` y, si aplica, sus costes por millón de
+tokens. Solo se usa ante un 429 del principal, con pausas independientes de 60 s; ver
+[ADR 0015](docs/adr/0015-reserve-model-fallback.md). En Azure se pasan como variables de
+entorno `Ai__Fallback__Endpoint`, `Ai__Fallback__Model` y `Ai__Fallback__ApiKey` (esta
+última como secreto).
 
 Valores locales:
 

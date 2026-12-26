@@ -403,10 +403,13 @@ Validación (en `Apocrifo.Domain`, no en el prompt):
 Temperatura 0.2-0.4. Presupuesto: **máx. 1.500 tokens de salida** por turno.
 Structured outputs del proveedor antes que "por favor, responde en JSON".
 
-Si el proveedor devuelve 429 (cuota gratuita agotada), el Máster devuelve
-`master_quota_exhausted` con el mensaje «Se ha agotado el modo gratuito del Máster. Vuelve
-a intentarlo más tarde.», la API responde 429 y se pausan las llamadas 60 s para no insistir.
-Sin fallback automático a proveedores de pago.
+Si el proveedor principal devuelve 429 (cuota gratuita agotada) y hay modelo de reserva
+configurado (`Ai:Fallback:*`), se pausa el principal 60 s y se reintenta la misma petición
+con la reserva; mientras dure la pausa, las llamadas van directas a la reserva. Si no hay
+reserva o la reserva también devuelve 429, el Máster devuelve `master_quota_exhausted` con
+el mensaje «Se ha agotado el modo gratuito del Máster. Vuelve a intentarlo más tarde.»,
+la API responde 429 y se pausan las llamadas del proveedor afectado 60 s para no insistir.
+La reserva es opcional y siempre gratuita; nunca hay fallback automático a proveedores de pago.
 
 RAG (F3c): el Máster recibe hasta 5 fragmentos del canon (`CanonExcerpt`: `citation`,
 `heading`, `content`) obtenidos con la búsqueda híbrida. Sus `citations` se filtran a las
@@ -690,7 +693,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429 |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
@@ -710,7 +713,7 @@ gh pr checks                                                          # estado d
 | Modelo | **Google AI Studio** (Gemini 3.5 Flash Lite, gratis), proveedor intercambiable; Azure OpenAI queda como opción de pago |
 | Coste | **0 €/mes**: Container Apps free, GHCR público, Neon free, Google AI Studio y Actions gratis |
 | Política de proveedores | **Google AI Studio en dev**; proveedor intercambiable por configuración; embeddings en local (ONNX). OpenCode Go descartado por su ToS |
-| Cuota gratuita | 429 del proveedor → `master_quota_exhausted` (HTTP 429) con aviso en la UI y pausa de 60 s; sin fallback de pago |
+| Cuota gratuita | 429 del principal → pausa 60 s y reintento con reserva gratuita opcional (`Ai:Fallback:*`); si no hay reserva o también falla, `master_quota_exhausted` (HTTP 429); sin fallback de pago |
 | Búsqueda F3b | Híbrida: vector top 20 + full-text español top 20, RRF k=60 y rerank por solape de términos/encabezado; `search` en CLI |
 | RAG F3c | El Máster recibe top 5 fragmentos con su cita; `citations` se filtra a las citas proporcionadas; si la búsqueda falla, se juega sin canon; `FreeActionResponse` y la UI muestran las fuentes |
 | Evals F4a | `Apocrifo.Tools.Evals` con 12 casos JSONL (6 formato, 6 invariancia); caché SHA-256 de prompt+modelo en `content/evals/cache`; `MasterRequest` con modo de prueba, sin juez ni gate aún |
