@@ -1,6 +1,8 @@
 using Apocrifo.Application.Contracts;
 
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Apocrifo.Application.Impl;
 
@@ -9,7 +11,12 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddOptions<GameSessionOptions>();
-        services.AddMemoryCache(options => options.SizeLimit = CanonSearchCache.SizeLimit);
+        services.AddOptions<CanonSearchOptions>();
+        services.AddOptions<CanonSearchCacheOptions>();
+        services.AddMemoryCache();
+        services.AddOptions<MemoryCacheOptions>()
+            .Configure<IOptions<CanonSearchCacheOptions>>((options, cacheOptions) =>
+                options.SizeLimit = cacheOptions.Value.SizeLimit);
         services.AddSingleton<CanonSearchCache>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISessionTokenService, SessionTokenService>();
@@ -17,6 +24,10 @@ public static class DependencyInjection
         services.AddScoped<GetSessionHandler>();
         services.AddScoped<PlayChoiceHandler>();
         services.AddScoped<PlayFreeActionHandler>();
+        services.AddScoped<SearchCanonHandler>();
+        services.AddScoped<ICanonSearcher>(serviceProvider => new CachedCanonSearcher(
+            serviceProvider.GetRequiredService<SearchCanonHandler>(),
+            serviceProvider.GetRequiredService<CanonSearchCache>()));
 
         return services;
     }

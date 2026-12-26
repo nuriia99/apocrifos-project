@@ -24,9 +24,13 @@ justificar infraestructura de caché compartida.
     `SearchCanonHandler`, que queda como búsqueda pura sin conocer la caché.
 - Clave por `query` y `maxResults` (el reranking depende del límite); solo se guardan
   búsquedas **exitosas**, nunca fallos ni embeddings inválidos.
-- Límite de **256 entradas** y expiración absoluta de **5 minutos** (`Size = 1` por entrada).
-- El registro de `IMemoryCache` y `CanonSearchCache` vive en `AddApplication()`; API y CLI
-  registran `SearchCanonHandler` y resuelven `ICanonSearcher` como `CachedCanonSearcher`.
+- Valores por defecto de caché en `CanonSearchCacheOptions` (`CanonSearchCache:SizeLimit`
+  = 256, `CanonSearchCache:Duration` = 5 min, `Size = 1` por entrada) y de búsqueda en
+  `CanonSearchOptions` (`CanonSearch:DefaultMaxResults` = 5, `CanonSearch:CandidateCount`
+  = 20), configurables por `IOptions<T>`.
+- El registro de `IMemoryCache`, `CanonSearchCache`, `SearchCanonHandler` y
+  `CachedCanonSearcher` como `ICanonSearcher` vive en `AddApplication()`; API y CLI
+  resuelven el puerto sin duplicar wiring.
 - Ingesta y búsqueda no comparten proceso: si se reingiere el canon, la caché puede
   servir resultados anteriores como máximo durante 5 minutos.
 

@@ -4,7 +4,7 @@ using Apocrifo.XCutting;
 namespace Apocrifo.Application.Impl;
 
 public sealed class CachedCanonSearcher(
-    SearchCanonHandler inner,
+    ICanonSearcher inner,
     CanonSearchCache cache) : ICanonSearcher
 {
     public Task<OperationResult<IReadOnlyList<CanonSearchHit>>> SearchAsync(
@@ -15,7 +15,7 @@ public sealed class CachedCanonSearcher(
         return cache.GetOrAddAsync(
             query,
             maxResults,
-            token => inner.HandleAsync(query, maxResults, token),
+            token => inner.SearchAsync(query, maxResults, token),
             cancellationToken);
     }
 }

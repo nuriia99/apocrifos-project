@@ -29,67 +29,86 @@ internal static class HybridCanonRanker
         ArgumentNullException.ThrowIfNull(candidates);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxResults, 1);
 
-        var entries = new Dictionary<string, CandidateEntry>(StringComparer.Ordinal);
-        for (var index = 0; index < candidates.Vector.Count; index++)
-        {
-            var candidate = candidates.Vector[index];
-            var entry = GetOrAdd(entries, candidate.Chunk);
-            if (entry.VectorRank is null)
-            {
-                entry.VectorRank = index + 1;
-                entry.VectorScore = candidate.Score;
-            }
-        }
+        var entries = MergeCandidates(candidates);
+        var queryTerms = ExtractTerms(query);
 
-        for (var index = 0; index < candidates.Lexical.Count; index++)
+        return entries.Values
+            .Select(entry => Score(entry, queryTerms))
+            .OrderByDescending(hit => hit.Score)
+            .ThenByDescending(hit => hit.VectorScore)
+            .ThenBy(hit => hit.Chunk.Id, StringComparer.Ordinal)
+            .Take(maxResults)
+            .ToList();
+    }
+
+    private static Dictionary<string, CandidateEntry> MergeCandidates(
+        CanonSearchCandidates candidates)
+    {
+        var entries = new Dictionary<string, CandidateEntry>(StringComparer.Ordinal);
+        MergeRankedCandidates(entries, candidates.Vector, isVector: true);
+        MergeRankedCandidates(entries, candidates.Lexical, isVector: false);
+        return entries;
+    }
+
+    private static void MergeRankedCandidates(
+        Dictionary<string, CandidateEntry> entries,
+        IReadOnlyList<CanonSearchCandidate> candidates,
+        bool isVector)
+    {
+        for (var index = 0; index < candidates.Count; index++)
         {
-            var candidate = candidates.Lexical[index];
+            var candidate = candidates[index];
             var entry = GetOrAdd(entries, candidate.Chunk);
+            if (isVector)
+            {
+                if (entry.VectorRank is null)
+                {
+                    entry.VectorRank = index + 1;
+                    entry.VectorScore = candidate.Score;
+                }
+
+                continue;
+            }
+
             if (entry.LexicalRank is null)
             {
                 entry.LexicalRank = index + 1;
                 entry.LexicalScore = candidate.Score;
             }
         }
+    }
 
-        var queryTerms = ExtractTerms(query);
-        var hits = new List<CanonSearchHit>(entries.Count);
-        foreach (var entry in entries.Values)
+    private static CanonSearchHit Score(
+        CandidateEntry entry,
+        IReadOnlySet<string> queryTerms)
+    {
+        var rrf = (entry.VectorRank is { } vectorRank
+                ? 1d / (RrfK + vectorRank)
+                : 0d)
+            + (entry.LexicalRank is { } lexicalRank
+                ? 1d / (RrfK + lexicalRank)
+                : 0d);
+
+        var overlap = 0d;
+        var headingOverlap = 0d;
+        if (queryTerms.Count > 0)
         {
-            var rrf = (entry.VectorRank is { } vectorRank
-                    ? 1d / (RrfK + vectorRank)
-                    : 0d)
-                + (entry.LexicalRank is { } lexicalRank
-                    ? 1d / (RrfK + lexicalRank)
-                    : 0d);
-
-            var overlap = 0d;
-            var headingOverlap = 0d;
-            if (queryTerms.Count > 0)
-            {
-                var chunkTerms = ExtractTerms($"{entry.Chunk.Heading} {entry.Chunk.Content}");
-                var headingTerms = ExtractTerms(entry.Chunk.Heading);
-                overlap = (double)queryTerms.Count(chunkTerms.Contains) / queryTerms.Count;
-                headingOverlap = (double)queryTerms.Count(headingTerms.Contains) / queryTerms.Count;
-            }
-
-            var score = rrf
-                + TermOverlapWeight * overlap
-                + HeadingOverlapWeight * headingOverlap;
-
-            hits.Add(new CanonSearchHit(
-                entry.Chunk,
-                score,
-                entry.VectorScore,
-                entry.LexicalScore));
+            var denominator = (double)queryTerms.Count;
+            overlap = CountMatches(
+                $"{entry.Chunk.Heading} {entry.Chunk.Content}",
+                queryTerms) / denominator;
+            headingOverlap = CountMatches(entry.Chunk.Heading, queryTerms) / denominator;
         }
 
-        return hits
-            .OrderByDescending(hit => hit.Score)
-            .ThenByDescending(hit => hit.VectorScore)
-            .ThenBy(hit => hit.Chunk.Id, StringComparer.Ordinal)
-            .Take(maxResults)
-            .ToList();
+        var score = rrf
+            + TermOverlapWeight * overlap
+            + HeadingOverlapWeight * headingOverlap;
+
+        return new CanonSearchHit(
+            entry.Chunk,
+            score,
+            entry.VectorScore,
+            entry.LexicalScore);
     }
 
     private static CandidateEntry GetOrAdd(
@@ -107,6 +126,27 @@ internal static class HybridCanonRanker
 
     private static HashSet<string> ExtractTerms(string text)
     {
+        return Tokenize(text)
+            .Where(term => term.Length >= 3 && !StopWords.Contains(term))
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static int CountMatches(string text, IReadOnlySet<string> queryTerms)
+    {
+        var matches = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var term in Tokenize(text))
+        {
+            if (queryTerms.Contains(term))
+            {
+                matches.Add(term);
+            }
+        }
+
+        return matches.Count;
+    }
+
+    private static IEnumerable<string> Tokenize(string text)
+    {
         var normalized = text.Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(normalized.Length);
         foreach (var character in normalized)
@@ -116,16 +156,23 @@ internal static class HybridCanonRanker
                 continue;
             }
 
-            builder.Append(char.IsLetterOrDigit(character)
-                ? char.ToLowerInvariant(character)
-                : ' ');
+            if (char.IsLetterOrDigit(character))
+            {
+                builder.Append(char.ToLowerInvariant(character));
+                continue;
+            }
+
+            if (builder.Length > 0)
+            {
+                yield return builder.ToString();
+                builder.Clear();
+            }
         }
 
-        return builder
-            .ToString()
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(term => term.Length >= 3 && !StopWords.Contains(term))
-            .ToHashSet(StringComparer.Ordinal);
+        if (builder.Length > 0)
+        {
+            yield return builder.ToString();
+        }
     }
 
     private sealed class CandidateEntry(CanonChunk chunk)

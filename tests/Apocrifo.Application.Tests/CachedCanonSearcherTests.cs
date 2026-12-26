@@ -5,6 +5,7 @@ using Apocrifo.XCutting;
 using FluentAssertions;
 
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 
 using Xunit;
 
@@ -111,15 +112,18 @@ public sealed class CachedCanonSearcherTests
         IMemoryCache cache)
     {
         return new CachedCanonSearcher(
-            new SearchCanonHandler(embedder, store),
-            new CanonSearchCache(cache));
+            new SearchCanonHandler(
+                embedder,
+                store,
+                Options.Create(new CanonSearchOptions())),
+            new CanonSearchCache(cache, Options.Create(new CanonSearchCacheOptions())));
     }
 
     private static MemoryCache CreateCache()
     {
         return new MemoryCache(new MemoryCacheOptions
         {
-            SizeLimit = CanonSearchCache.SizeLimit
+            SizeLimit = new CanonSearchCacheOptions().SizeLimit
         });
     }
 }

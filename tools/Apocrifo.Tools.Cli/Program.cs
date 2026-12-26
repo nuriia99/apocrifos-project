@@ -11,6 +11,7 @@ using ElBruno.LocalEmbeddings.EmbeddingGemma;
 using ElBruno.LocalEmbeddings.EmbeddingGemma.Options;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 var command = args.Length > 0 ? args[0] : "play";
 try
@@ -166,16 +167,17 @@ static async Task<int> SearchAsync(string[] args)
     var services = new ServiceCollection();
     services.AddApplication();
     services.AddCanonSearch(connectionString, GetEmbeddingOptions());
-    services.AddScoped<SearchCanonHandler>();
-    services.AddScoped<ICanonSearcher, CachedCanonSearcher>();
 
     await using var provider = services.BuildServiceProvider();
     await using var scope = provider.CreateAsyncScope();
     var searcher = scope.ServiceProvider.GetRequiredService<ICanonSearcher>();
+    var searchOptions = scope.ServiceProvider
+        .GetRequiredService<IOptions<CanonSearchOptions>>()
+        .Value;
 
     var result = await searcher.SearchAsync(
         query,
-        SearchCanonHandler.DefaultMaxResults,
+        searchOptions.DefaultMaxResults,
         CancellationToken.None);
     if (result.IsFailure)
     {

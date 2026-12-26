@@ -3,12 +3,15 @@ using Apocrifo.XCutting;
 
 using Microsoft.Extensions.Caching.Memory;
 
+using Microsoft.Extensions.Options;
+
 namespace Apocrifo.Application.Impl;
 
-public sealed class CanonSearchCache(IMemoryCache cache)
+public sealed class CanonSearchCache(
+    IMemoryCache cache,
+    IOptions<CanonSearchCacheOptions> options)
 {
-    internal const int SizeLimit = 256;
-    internal static readonly TimeSpan Duration = TimeSpan.FromMinutes(5);
+    private readonly CanonSearchCacheOptions _options = options.Value;
 
     public async Task<OperationResult<IReadOnlyList<CanonSearchHit>>> GetOrAddAsync(
         string query,
@@ -35,7 +38,7 @@ public sealed class CanonSearchCache(IMemoryCache cache)
                 result,
                 new MemoryCacheEntryOptions
                 {
-                    AbsoluteExpirationRelativeToNow = Duration,
+                    AbsoluteExpirationRelativeToNow = _options.Duration,
                     Size = 1
                 });
         }

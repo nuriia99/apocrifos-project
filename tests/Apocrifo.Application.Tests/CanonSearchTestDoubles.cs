@@ -13,19 +13,11 @@ internal static class CanonSearchTestData
 }
 
 internal sealed class FakeCanonEmbedder(ReadOnlyMemory<float> queryEmbedding, int dimensions = 3)
-    : ICanonEmbedder
+    : ICanonQueryEmbedder
 {
     public int Dimensions { get; } = dimensions;
 
     public List<string> Queries { get; } = [];
-
-    public Task<ReadOnlyMemory<float>> EmbedDocumentAsync(
-        string heading,
-        string content,
-        CancellationToken cancellationToken = default)
-    {
-        throw new NotSupportedException();
-    }
 
     public Task<ReadOnlyMemory<float>> EmbedQueryAsync(
         string query,
