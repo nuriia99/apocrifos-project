@@ -9,6 +9,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddOptions<GameSessionOptions>();
+        services.AddMemoryCache(options => options.SizeLimit = SearchCanonHandler.CacheSizeLimit);
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISessionTokenService, SessionTokenService>();
         services.AddScoped<StartSessionHandler>();

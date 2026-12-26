@@ -257,7 +257,9 @@ ConnectionStrings__Default="Host=localhost;Port=5433;Database=apocrifo;Username=
 ```
 
 Devuelve los 5 fragmentos más relevantes con su cita `canon:...`, puntuación vectorial y
-léxica. La consulta se embebe con el formato de búsqueda de EmbeddingGemma.
+léxica. La consulta se embebe con el formato de búsqueda de EmbeddingGemma. Las búsquedas
+exitosas se cachean en memoria 5 minutos (máximo 256 entradas) para evitar repetir
+embedding y consulta; ver [ADR 0016](docs/adr/0016-canon-search-cache.md).
 
 En las acciones libres, el Máster recibe esos 5 fragmentos y devuelve sus `citations`; la
 aplicación elimina cualquier cita que no corresponda a los fragmentos entregados. La API
