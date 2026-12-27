@@ -77,7 +77,7 @@ calidad baja.
 | **F2** | El Máster: texto libre, validación, trazas | ✅ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ✅ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ✅ |
-| **F5** | Pulido (opcional) | ⬜ |
+| **F5** | Pulido (opcional) | En curso |
 
 **F0 completada** (F0a-F0c). **F1 completada**: dominio, motor, 20 cartas, API y WebApp.
 **F2a completada**: puerto `IGameMaster` y `ChatClientGameMaster` con structured outputs.
@@ -97,6 +97,11 @@ invariancia) y caché de respuestas por hash de prompt/modelo.
 `content/evals/baseline.json` con umbrales y scores (20/20 en la baseline actual).
 **F4c completada**: gate de evals en CI dentro del check obligatorio `ci`, en modo caché y
 sin secretos; una regresión de calidad bloquea el merge. **F4 completada**.
+
+**F5 en curso (pulido parcial)**: accesibilidad y metadatos de la WebApp, modelo de reserva
+gratuito ante 429, caché en memoria de búsquedas del canon, cabeceras de seguridad y CSP con
+nonce, endurecimiento de `.gitignore` y sincronización de documentación. Queda valorar
+sonido y otros pulidos opcionales; la fase no se da por cerrada.
 
 Cada fase termina desplegada y jugable. Si una fase se alarga, se recorta alcance, no plazo.
 
@@ -313,13 +318,15 @@ CI (`.github/workflows/ci.yml`) ejecuta build, tests, evals en modo caché, form
 ## Despliegue
 
 API dev: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io —
-`/health` responde `200 Degraded` hasta configurar Neon.
+`/health` responde `200 Healthy` con Neon conectado y el canon ingerido (sin base de datos
+responde `200 Degraded`).
 
 WebApp dev: https://ca-apocrifo-web-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 
 La infraestructura de Azure, el OIDC y el primer despliegue están documentados en
-[`docs/deploy.md`](docs/deploy.md). Para conectar Neon, guarda `NEON_CONNECTION_STRING` como
-secret del repo, ejecuta el workflow manual `db` (migraciones + ingest) y relanza `cd`.
+[`docs/deploy.md`](docs/deploy.md). Neon está conectado en `dev` (migraciones + ingest con
+el workflow `db`). Para reproducirlo, guarda `NEON_CONNECTION_STRING` como secret del repo,
+ejecuta el workflow manual `db` y relanza `cd`.
 
 ---
 

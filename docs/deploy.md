@@ -299,7 +299,7 @@ La migración `AddActionLog` crea `action_log` y sus índices.
 ## Estado actual
 
 - API: https://ca-apocrifo-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
-- `/health`: `200 Degraded` hasta configurar Neon.
+- `/health`: `200 Healthy` con Neon conectado y el canon ingerido (`200 Degraded` sin base de datos).
 - WebApp: https://ca-apocrifo-web-dev.ambitiousgrass-2dffc4b2.northeurope.azurecontainerapps.io
 - `min-replicas: 0`, `max-replicas: 1` en las dos apps.
 
