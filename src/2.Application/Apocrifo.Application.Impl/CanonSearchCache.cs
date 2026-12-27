@@ -2,14 +2,15 @@ using Apocrifo.Application.Contracts;
 using Apocrifo.XCutting;
 
 using Microsoft.Extensions.Caching.Memory;
-
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Apocrifo.Application.Impl;
 
 public sealed class CanonSearchCache(
     IMemoryCache cache,
-    IOptions<CanonSearchCacheOptions> options)
+    IOptions<CanonSearchCacheOptions> options,
+    ILogger<CanonSearchCache> logger)
 {
     private readonly CanonSearchCacheOptions _options = options.Value;
 
@@ -19,6 +20,8 @@ public sealed class CanonSearchCache(
         Func<CancellationToken, Task<OperationResult<IReadOnlyList<CanonSearchHit>>>> factory,
         CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxResults, 1);
         ArgumentNullException.ThrowIfNull(factory);
 
         var cacheKey = BuildKey(query, maxResults);
@@ -27,8 +30,17 @@ public sealed class CanonSearchCache(
                 out var cached)
             && cached is not null)
         {
+            logger.LogDebug(
+                "Canon search cache hit for query length {QueryLength} and max results {MaxResults}.",
+                query.Length,
+                maxResults);
             return cached;
         }
+
+        logger.LogDebug(
+            "Canon search cache miss for query length {QueryLength} and max results {MaxResults}.",
+            query.Length,
+            maxResults);
 
         var result = await factory(cancellationToken);
         if (result.IsSuccess)
@@ -41,6 +53,11 @@ public sealed class CanonSearchCache(
                     AbsoluteExpirationRelativeToNow = _options.Duration,
                     Size = 1
                 });
+            logger.LogDebug(
+                "Canon search cache stored {HitCount} hits for query length {QueryLength} and max results {MaxResults}.",
+                result.Value?.Count ?? 0,
+                query.Length,
+                maxResults);
         }
 
         return result;

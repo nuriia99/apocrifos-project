@@ -5,6 +5,7 @@ using Apocrifo.XCutting;
 using FluentAssertions;
 
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 using Xunit;
@@ -116,7 +117,10 @@ public sealed class CachedCanonSearcherTests
                 embedder,
                 store,
                 Options.Create(new CanonSearchOptions())),
-            new CanonSearchCache(cache, Options.Create(new CanonSearchCacheOptions())));
+            new CanonSearchCache(
+                cache,
+                Options.Create(new CanonSearchCacheOptions()),
+                NullLogger<CanonSearchCache>.Instance));
     }
 
     private static MemoryCache CreateCache()

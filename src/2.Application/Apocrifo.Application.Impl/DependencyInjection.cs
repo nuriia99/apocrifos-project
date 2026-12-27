@@ -1,4 +1,5 @@
 using Apocrifo.Application.Contracts;
+using Apocrifo.Application.Impl.Options;
 
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,8 +12,10 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddOptions<GameSessionOptions>();
-        services.AddOptions<CanonSearchOptions>();
-        services.AddOptions<CanonSearchCacheOptions>();
+        services.AddOptions<CanonSearchOptions>().ValidateOnStart();
+        services.AddOptions<CanonSearchCacheOptions>().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<CanonSearchOptions>, CanonSearchOptionsValidator>();
+        services.AddSingleton<IValidateOptions<CanonSearchCacheOptions>, CanonSearchCacheOptionsValidator>();
         services.AddMemoryCache();
         services.AddOptions<MemoryCacheOptions>()
             .Configure<IOptions<CanonSearchCacheOptions>>((options, cacheOptions) =>
