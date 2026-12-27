@@ -10,8 +10,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F4c completada** (gate en CI) → siguiente: F5 opcional |
-| Última actualización | 2026-12-21 |
+| Fase actual | **F5 en curso** (pulido parcial: accesibilidad, reserva de modelo, caché de canon, cabeceras WebApp y `.gitignore`) |
+| Última actualización | 2026-12-27 |
 | Responsable | Nuria (única aprobadora de PRs) |
 | Repo | GitHub, **público** (`nuriia99/apocrifos-project`) |
 | CI/CD | GitHub Actions |
@@ -688,7 +688,7 @@ gh pr checks                                                          # estado d
 | Orquestación local | Docker Compose; sin Aspire |
 | Herramientas | `Apocrifo.Tools.Cli` y `Apocrifo.Tools.Evals` |
 | Presentación | Controllers MVC + Razor views; composición en `Extensions/` |
-| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, `ci` required, signed commits, sin force push ni borrado |
+| Protección de main | PR obligatoria, 0 approvals, admins sin bypass, `ci` y `pr-security` required, signed commits, sin force push ni borrado |
 | Región dev | North Europe; West Europe rechazó Log Analytics para cuentas nuevas |
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
