@@ -15,7 +15,7 @@ public static class SecurityHeadersExtensions
     {
         return app.Use(async (context, next) =>
         {
-            var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
+            var nonce = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
             context.Items[NonceItemKey] = nonce;
             WebAppSecurityHeaders.Apply(context.Response.Headers, nonce);
 
