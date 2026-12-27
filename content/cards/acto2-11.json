@@ -1,0 +1,39 @@
+{
+  "id": "acto2-11",
+  "act": 2,
+  "type": "scene",
+  "title": "El callejón sin sombra",
+  "body": "El callejón se estrecha a cada paso y las sombras de los edificios no coinciden con los edificios. La mujer sin línea te guía hasta una puerta pintada sobre un muro que no tiene entrada; al tocarla, la pintura se abre como una página húmeda. Dentro hay decenas de plumas sin tinta y un cuaderno lleno de nombres de escribas que el Prefecto dijo que habían desaparecido. Ella explica que cada nombre corresponde a alguien que recordaba una versión anterior de Véspera, y que el borrador fue creado para borrarlos sin hacer ruido. Si la ayudas, podrán recuperar al menos uno de esos nombres; si no, el Canon seguirá corrigiendo hasta que nadie recuerde que hubo otra ciudad.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Coger una de las plumas sin tinta y guardarla para apuntar los nombres borrados.",
+      "context": "Te llevas una pluma sin tinta; con ella podrás escribir sobre las páginas que el Canon ha olvidado.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.pluma_sin_tinta_guardada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-06" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Copiar tres nombres del cuaderno antes de que la mujer cierre la puerta pintada.",
+      "context": "Copias tres nombres en tu manga; el Prefecto no los reconocerá como parte de su lista oficial.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.nombres_copiados", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-06" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Preguntar a la mujer si es la primera escriba de Véspera.",
+      "context": "Le preguntas si ya escribía antes de la ciudad; su silencio dice más que una respuesta.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.pregunta_primera_escriba", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-06" }
+      ]
+    }
+  ]
+}

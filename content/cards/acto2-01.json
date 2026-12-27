@@ -3,11 +3,12 @@
   "act": 2,
   "type": "scene",
   "title": "La ciudad corregida",
-  "body": "Véspera amanece con calles que no estaban ayer. La gente saluda con nombres nuevos. En la plaza hay tres caminos: la casa del Prefecto —quien decide qué correcciones son legales—, el taller del copista y un callejón donde la mujer sin línea fuma sin sombra. En una panadería, un hombre repite «yo estaba allí»; nadie recuerda su cara.",
+  "body": "Véspera amanece con calles que no estaban ayer. La gente saluda con nombres nuevos y las tiendas anuncian oficios que nadie recuerda haber aprendido; en la plaza, una fuente que ayer tenía agua ahora sostiene una estatua sin rostro. Hay tres caminos que parecen abrirse ante ti: la casa del Prefecto, quien decide qué correcciones son legales y guarda la llave del Archivo Mayor; el taller del copista, donde se multiplican las versiones del Canon; y un callejón estrecho donde la mujer sin línea fuma sin sombra. En una panadería, un hombre repite «yo estaba allí» mientras amasa, pero nadie recuerda su cara. Si quieres encontrar al responsable del tachón, tendrás que elegir qué parte de la ciudad escuchar primero.",
   "choices": [
     {
       "id": "a",
-      "text": "Ir a la casa del Prefecto.",
+      "text": "Subir a la casa del Prefecto y preguntar por las correcciones que ha autorizado esta noche.",
+      "context": "Visitas al Prefecto, que controla qué correcciones son legales y guarda la llave del Archivo Mayor.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.ruta_prefecto", "value": true },
@@ -16,7 +17,8 @@
     },
     {
       "id": "b",
-      "text": "Buscar el taller del copista.",
+      "text": "Buscar el taller del copista y comparar las copias del Canon que circulan por la ciudad.",
+      "context": "Buscas al copista y su cuarta copia sin encuadernar; puede guardar la versión que el Canon borró.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.ruta_copista", "value": true },
@@ -25,7 +27,8 @@
     },
     {
       "id": "c",
-      "text": "Entrar en el callejón de la mujer.",
+      "text": "Entrar en el callejón de la mujer sin línea y preguntarle por qué fuma sin sombra.",
+      "context": "Vas al callejón para hablar con la mujer sin línea; ella no aparece en ninguna página del Canon.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.ruta_mujer", "value": true },

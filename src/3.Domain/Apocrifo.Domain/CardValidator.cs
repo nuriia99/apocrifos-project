@@ -6,7 +6,7 @@ namespace Apocrifo.Domain;
 
 public static partial class CardValidator
 {
-    private const int MaxBodyLength = 400;
+    private const int MaxBodyLength = 900;
     private const int MinChoices = 2;
     private const int MaxChoices = 4;
 

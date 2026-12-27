@@ -72,7 +72,7 @@ demuestra en las prácticas (tests, CI, evals, ADRs, PRs), no en la ambición de
 
 ### MVP (lo que SÍ)
 
-- Un arco narrativo jugable de principio a fin, **20 cartas exactas**.
+- Un arco narrativo jugable de principio a fin, **28 cartas exactas**.
 - Un jugador. Sin cuentas, sin login, sin multijugador.
 - Acciones por botón (opciones de carta) **y** por texto libre.
 - El Máster responde en español y devuelve siempre JSON válido.
@@ -253,7 +253,7 @@ Alternativas: casos de uso a mano, `Mapperly` (source generator),
   Apocrifo.Tools.Evals.Tests/           # tests unitarios del runner de evals
   Apocrifo.Architecture.Tests/          # la regla de dependencias
 /content
-  cards/*.json                          # 20 cartas
+  cards/*.json                          # 28 cartas
   canon/*.md                            # lore troceada para RAG
   evals/cases.jsonl                     # 12 casos deterministas (F4a) + 8 con juez (F4b)
   evals/baseline.json                   # umbrales congelados y scores de referencia (F4b)
@@ -325,7 +325,7 @@ public sealed record StateChange(string Op, string Path, JsonElement Value);
   "act": 1,
   "type": "scene",
   "title": "El sello de cera",
-  "body": "La puerta del Archivo Menor está sellada con cera roja. Sabes lo que hay detrás: los folios que el Canon no reconoce. La cera sigue blanda. Alguien ha estado aquí hace poco.",
+  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce. La puerta del Archivo Menor está cerrada con llave y un sello de lacre rojo del Prefecto cubre la cerradura.",
   "choices": [
     {
       "id": "a",
@@ -363,13 +363,13 @@ Reglas de contenido:
 - Los `effects` son deterministas. Lo que narra el Máster **no** cambia el estado.
 - Los textos van en español; los `id` en ASCII y kebab-case.
 
-### Arco narrativo (20 cartas)
+### Arco narrativo (28 cartas)
 
 | Acto | Cartas | Función |
 |---|---|---|
-| I. El sello roto | acto1-01 … acto1-07 | Descubrimiento. Enseña las reglas del mundo y presenta al Prefecto, su lista y el testigo |
-| II. La mano que borra | acto2-01 … acto2-08 | Tres rutas exclusivas: Prefecto, copista y mujer sin línea |
-| III. Lo que no debe escribirse | acto3-01 … acto3-05 | Cada ruta resuelve su misterio con un final cerrado |
+| I. El sello roto | acto1-01 … acto1-09 | Descubrimiento. Enseña las reglas del mundo y presenta al Prefecto, su lista y el testigo |
+| II. La mano que borra | acto2-01 … acto2-11 | Tres rutas exclusivas: Prefecto, copista y mujer sin línea |
+| III. Lo que no debe escribirse | acto3-01 … acto3-08 | Cada ruta resuelve su misterio con un final cerrado |
 
 Las escribe el agente (yo) en F1, a partir de la premisa de §1. La autora veta tono y
 personajes antes de que se mergee.
@@ -512,7 +512,7 @@ levantan todo; los PRs de F0 están mergeados; la URL de dev responde `/health`;
 | F1b | 3 | `Apocrifo.Infrastructure.Impl`: EF Core, migraciones, repositorio de sesiones; tests unitarios de clases testables (sin integración) |
 | F1c | 4 | `Apocrifo.Presentation.WebApi`: controllers de sesión y acción + tests unitarios en `Apocrifo.Presentation.Tests` (ya creado) |
 | F1d | 5 | `Apocrifo.Presentation.WebApp`: UI Blazor jugable con opciones y log |
-| F1e | 6 | Las **20 cartas** + `content/canon/*.md` con la lore |
+| F1e | 6 | Las **28 cartas** + `content/canon/*.md` con la lore |
 
 **DoD:** partida completa de principio a fin, solo con botones, desplegada en dev y jugada
 por la autora, que veta el tono.
@@ -693,11 +693,11 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429, 0016 caché en memoria de búsquedas del canon, 0017 cabeceras de seguridad y CSP con nonce en la WebApp |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429, 0016 caché en memoria de búsquedas del canon, 0017 cabeceras de seguridad y CSP con nonce en la WebApp, 0018 rate limiting por IP de cliente en la WebApp, 0019 rate limiting de acciones por sesión |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
-| CLI | `Apocrifo.Tools.Cli play` con 20 cartas; motor determinista, sin LLM |
+| CLI | `Apocrifo.Tools.Cli play` con 28 cartas; motor determinista, sin LLM |
 | Persistencia | EF Core 10 + Npgsql; `sessions.state` jsonb; migraciones `InitialSessions`, `AddSessionExpiry` y `AddActionLog`; `canon_chunks` con pgvector vía VectorData (sin migración EF) |
 | Sesión | Token aleatorio de 256 bits en cookie HttpOnly/Secure/SameSite=Strict; SHA-256 en `sessions.id`; expiración de 7 días; CSRF y rate limiting; la WebApp usa su propia cookie HttpOnly y retoma la partida con `GET /api/sessions/current` |
 | Seguridad | Postgres loopback, Dependabot, actions por SHA, cabeceras y HSTS |
@@ -708,7 +708,7 @@ gh pr checks                                                          # estado d
 | Runtime | ASP.NET Core sobre .NET 10 LTS |
 | Arquitectura | Clean Architecture + SOLID pragmático, verificado con arch tests |
 | Proceso | Todo cambio vía PR con descripción y justificación; la autora aprueba |
-| Contenido | Las 20 cartas las escribe el agente |
+| Contenido | Las 28 cartas las escribe el agente |
 | Postgres | pgvector desde el inicio |
 | Modelo | **Google AI Studio** (Gemini 3.5 Flash Lite, gratis), proveedor intercambiable; Azure OpenAI queda como opción de pago |
 | Coste | **0 €/mes**: Container Apps free, GHCR público, Neon free, Google AI Studio y Actions gratis |

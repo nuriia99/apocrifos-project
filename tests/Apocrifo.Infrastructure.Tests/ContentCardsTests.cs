@@ -13,20 +13,20 @@ public sealed class ContentCardsTests
     private static readonly JsonCardCatalog Catalog = new(CardsDirectory);
 
     [Fact]
-    public async Task Content_has_the_twenty_cards_and_three_endings()
+    public async Task Content_has_the_twenty_eight_cards_and_three_endings()
     {
         var cards = await LoadAllAsync();
 
-        cards.Should().HaveCount(20);
+        cards.Should().HaveCount(28);
         cards
             .GroupBy(card => card.Act)
             .ToDictionary(group => group.Key, group => group.Count())
             .Should()
             .BeEquivalentTo(new Dictionary<int, int>
             {
-                [1] = 7,
-                [2] = 8,
-                [3] = 5
+                [1] = 9,
+                [2] = 11,
+                [3] = 8
             });
         cards.Count(card => card.Type == CardType.Ending).Should().Be(3);
     }
@@ -77,11 +77,20 @@ public sealed class ContentCardsTests
         var cards = (await LoadAllAsync()).ToDictionary(card => card.Id);
 
         CollectReachable(cards, "acto2-02").Should().BeEquivalentTo(
-            ["acto2-02", "acto2-05", "acto2-08", "acto3-01", "acto3-03"]);
+        [
+            "acto2-02", "acto2-09", "acto2-05", "acto2-08",
+            "acto3-01", "acto3-06", "acto3-03"
+        ]);
         CollectReachable(cards, "acto2-03").Should().BeEquivalentTo(
-            ["acto2-03", "acto2-07", "acto3-02", "acto3-05"]);
+        [
+            "acto2-03", "acto2-10", "acto2-07",
+            "acto3-02", "acto3-07", "acto3-05"
+        ]);
         CollectReachable(cards, "acto2-04").Should().BeEquivalentTo(
-            ["acto2-04", "acto2-06", "acto3-04"]);
+        [
+            "acto2-04", "acto2-11", "acto2-06",
+            "acto3-08", "acto3-04"
+        ]);
     }
 
     [Fact]
@@ -129,11 +138,14 @@ public sealed class ContentCardsTests
         second.Value!.Body.Should()
             .Contain("Tu oficio te obliga a investigar")
             .And.Contain("La pista del tachón te lleva al Archivo Menor")
+            .And.Contain("La puerta del Archivo Menor está cerrada con llave")
+            .And.Contain("Sobre la cerradura hay un sello de lacre rojo del Prefecto")
+            .And.NotContain("tira de pergamino")
             .And.Contain("alguien ha estado aquí hace poco");
     }
 
     [Fact]
-    public async Task Closing_the_canon_without_writing_does_not_attribute_the_new_line_to_the_player()
+    public async Task Closing_the_canon_without_writing_does_not_attribute_a_new_line_to_the_player()
     {
         var result = await Catalog.GetByIdAsync(
             "acto1-05",
@@ -141,8 +153,54 @@ public sealed class ContentCardsTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value!.Body.Should()
-            .Contain("No sabes quién la escribió")
-            .And.NotContain("No sabes si la escribiste tú");
+            .Contain("queda la marca de lo que hiciste")
+            .And.Contain("No recuerdas haberlo hecho")
+            .And.NotContain("línea nueva");
+    }
+
+    [Fact]
+    public async Task Every_choice_has_a_context()
+    {
+        var cards = await LoadAllAsync();
+
+        foreach (var card in cards)
+        {
+            foreach (var choice in card.Choices)
+            {
+                choice.Context.Should().NotBeNullOrWhiteSpace(
+                    $"{card.Id}/{choice.Id} needs context");
+                choice.Context!.Length.Should().BeLessThanOrEqualTo(140);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Acto_one_branches_grant_the_key_needed_by_the_prefect()
+    {
+        var cards = (await LoadAllAsync()).ToDictionary(card => card.Id);
+
+        foreach (var cardId in new[] { "acto1-06", "acto1-07" })
+        {
+            cards[cardId].EffectiveEffects.Should().Contain(change =>
+                change.Op == StateChange.Add
+                && change.Path == "inventory.llave_prefecto");
+        }
+    }
+
+    [Fact]
+    public async Task Required_choices_explain_their_requirement_in_context()
+    {
+        var cards = await LoadAllAsync();
+
+        foreach (var card in cards)
+        {
+            foreach (var choice in card.Choices.Where(choice => choice.Requires is not null))
+            {
+                choice.Context.Should().ContainAny(
+                    ["Solo está disponible", "solo si", "Solo si"],
+                    $"{card.Id}/{choice.Id} should explain its requirement");
+            }
+        }
     }
 
     [Fact]

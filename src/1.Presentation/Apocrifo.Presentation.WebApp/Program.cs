@@ -48,10 +48,14 @@ builder.Services.AddScoped(serviceProvider =>
 builder.Services.AddScoped<GameApiClient>();
 builder.Services.AddScoped<GameSessionState>();
 builder.Services.AddScoped<ChoiceDeckState>();
+builder.Services.AddApocrifoForwardedHeaders();
+builder.Services.AddApocrifoRateLimiting();
 
 var app = builder.Build();
 
+app.UseApocrifoForwardedHeaders();
 app.UseApocrifoSecurityHeaders();
+app.UseRateLimiter();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

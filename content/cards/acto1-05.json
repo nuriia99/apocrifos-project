@@ -3,11 +3,12 @@
   "act": 1,
   "type": "scene",
   "title": "Lo que queda escrito",
-  "body": "El Canon se cierra con un suspiro de papel. La mujer ya no está. En la primera página queda una línea nueva, trazada con tu letra. No sabes quién la escribió. Amanece sobre Véspera, y el mundo sigue siendo lo que está escrito.",
+  "body": "El Canon se cierra con un suspiro de papel. La mujer ya no está. En la primera página queda la marca de lo que hiciste, trazada con tu letra: no sabes si es una advertencia, una firma o una herida abierta en el texto del mundo. No recuerdas haberlo hecho. Amanece sobre Véspera, y por la ventana entra una luz gris que no existía cuando entraste al Archivo Menor; las calles de fuera parecen reordenarse despacio, como si el Canon estuviera corrigiendo sus propios errores. Alguien ha empezado a tachar nombres en los folios del pasillo. Si no decides pronto qué hacer con esa página, otros la leerán antes que tú.",
   "choices": [
     {
       "id": "a",
-      "text": "Aceptar la línea nueva.",
+      "text": "Aceptar lo que queda escrito y seguir adelante antes de que el Canon vuelva a abrirse.",
+      "context": "Aceptas la marca de la primera página; el cambio empieza a extenderse por Véspera.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.linea_aceptada", "value": true },
@@ -16,7 +17,8 @@
     },
     {
       "id": "b",
-      "text": "Arrancar la última página.",
+      "text": "Arrancar la última página y llevártela fuera del Canon antes de que la ordenen.",
+      "context": "Arrancas la página para conservarla fuera del Canon; Véspera notará el hueco.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.pagina_arrancada", "value": true },

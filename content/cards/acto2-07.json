@@ -3,11 +3,12 @@
   "act": 2,
   "type": "scene",
   "title": "El margen del Canon",
-  "body": "El margen del Canon está lleno de tu letra. Hay correcciones que no recuerdas, nombres tachados y una frase repetida: «no lo recuerdes». El copista dice que la cuarta copia no es una copia: es el borrador original que el Canon genera cuando acumula correcciones contradictorias. Al final, una línea espera a ser escrita o borrada.",
+  "body": "El margen del Canon está lleno de tu letra. Hay correcciones que no recuerdas, nombres tachados y una frase repetida hasta ocupar todo el borde: «no lo recuerdes». El copista dice que la cuarta copia no es una copia, sino el borrador original que el Canon genera cuando acumula correcciones contradictorias; un texto que se escribe a sí mismo para decidir qué versión de Véspera sobrevive. En una esquina del margen aparece una línea nueva que nadie ha escrito, y al acercarte compruebas que está esperando una orden tuya. Al final de la página, el borde del papel se levanta como una puerta fina. Si escribes ahí, algo cambiará en la ciudad; si lees lo borrado, sabrás qué versión del mundo estás a punto de perder.",
   "choices": [
     {
       "id": "a",
-      "text": "Escribir en el margen.",
+      "text": "Escribir en el margen la corrección que crees que falta y firmarla con tu nombre.",
+      "context": "Escribes en el margen para dejar tu propia corrección; el Canon la aplicará a Véspera.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_escrito", "value": true },
@@ -16,7 +17,8 @@
     },
     {
       "id": "b",
-      "text": "Leer las líneas borradas.",
+      "text": "Leer las líneas tachadas para recuperar los nombres y los lugares que el Canon borró.",
+      "context": "Lees las líneas tachadas para recuperar lo que el Canon borró; cada nombre abrirá una herida.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.lineas_leidas", "value": true },
@@ -25,7 +27,8 @@
     },
     {
       "id": "c",
-      "text": "Tachar el margen.",
+      "text": "Tachar el margen entero para que las anotaciones dejen de influir en el Canon.",
+      "context": "Tachas el margen para borrar las anotaciones; perderás pistas, pero el Canon quedará más limpio.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_tachado", "value": true },

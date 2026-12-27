@@ -1,11 +1,14 @@
+using Apocrifo.Presentation.WebApp.Extensions;
 using Apocrifo.Presentation.WebApp.Services;
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 
 namespace Apocrifo.Presentation.WebApp.Controllers;
 
 [AutoValidateAntiforgeryToken]
+[EnableRateLimiting(RateLimitingExtensions.SessionStartPolicy)]
 public sealed class SessionController(
     GameApiClient api,
     GameApiCookieJar cookies,

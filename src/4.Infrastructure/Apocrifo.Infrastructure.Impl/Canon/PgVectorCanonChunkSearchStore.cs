@@ -76,14 +76,16 @@ public sealed class PgVectorCanonChunkSearchStore(NpgsqlDataSource dataSource) :
         await using var command = dataSource.CreateCommand(
             """
             WITH search AS (
-                SELECT to_tsquery(
-                    'spanish',
-                    replace(plainto_tsquery('spanish', @query)::text, ' & ', ' | ')) AS tsquery
+                SELECT (
+                    SELECT string_agg(quote_literal(lexeme), ' | ')::tsquery
+                    FROM unnest(tsvector_to_array(to_tsvector('spanish', @query))) AS lexeme
+                ) AS tsquery
             )
             SELECT id, source, heading, content,
                    ts_rank_cd(to_tsvector('spanish', content), search.tsquery)::double precision AS lexical_score
             FROM canon_chunks, search
-            WHERE to_tsvector('spanish', content) @@ search.tsquery
+            WHERE search.tsquery IS NOT NULL
+              AND to_tsvector('spanish', content) @@ search.tsquery
             ORDER BY lexical_score DESC
             LIMIT @limit;
             """);

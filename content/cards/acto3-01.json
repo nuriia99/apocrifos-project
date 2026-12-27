@@ -3,33 +3,36 @@
   "act": 3,
   "type": "scene",
   "title": "El Archivo de lo No Escrito",
-  "body": "El Archivo de lo No Escrito es una sala de estantes vacíos. Cada estante tiene un nombre que nunca llegó a escribirse. En el centro, el borrador sostiene una pluma sin tinta y una página con tu rostro. Detrás de él, la lista del Prefecto arde sin consumirse: en ella están los nombres de todos los escribas que borró para que Véspera no se rompiera.",
+  "body": "El Archivo de lo No Escrito es una sala de estantes vacíos que se pierde en la oscuridad. Cada estante tiene un nombre que nunca llegó a escribirse, y en el aire flotan partículas de tinta que se niegan a caer. En el centro, el borrador sostiene una pluma sin tinta y una página con tu rostro; su cara cambia cada vez que parpadeas, como si estuviera aprendiendo a ser tú. Detrás de él, la lista del Prefecto arde sin consumirse: en ella están los nombres de todos los escribas que borró para que Véspera no se rompiera. El borrador te dice que has llegado justo a tiempo y que aún puedes elegir qué parte del Canon sobrevivirá; al fondo, tres puertas esperan sin pomo.",
   "choices": [
     {
       "id": "a",
-      "text": "Coger la lista y salir.",
+      "text": "Coger la lista del Prefecto y salir de la sala antes de que el borrador te detenga.",
+      "context": "Coges la lista y sales con ella; podrás usarla para restaurar los nombres si llegas al final.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.lista_recuperada", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-03" }
+        { "op": "set", "path": "scene", "value": "acto3-06" }
       ]
     },
     {
       "id": "b",
-      "text": "Leer los nombres en voz alta.",
+      "text": "Leer los nombres en voz alta para que los estantes vacíos recuerden lo que contenían.",
+      "context": "Lees los nombres en voz alta; cada voz despierta un estante y una parte del Archivo.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombres_leidos", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-03" }
+        { "op": "set", "path": "scene", "value": "acto3-06" }
       ]
     },
     {
       "id": "c",
-      "text": "Prender fuego al archivo.",
+      "text": "Prender fuego al archivo para que el borrador no pueda reescribir lo que queda.",
+      "context": "Prendes fuego al archivo; destruirás pruebas, pero también el lugar que alimenta al borrador.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.archivo_ardiendo", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-03" }
+        { "op": "set", "path": "scene", "value": "acto3-06" }
       ]
     }
   ]

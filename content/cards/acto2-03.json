@@ -3,33 +3,36 @@
   "act": 2,
   "type": "scene",
   "title": "El taller del copista",
-  "body": "El copista tiene tres copias del Canon y una mano vendada. «Todas mienten un poco», dice. «La pregunta es cuál te conviene». Copia por encargo del Prefecto, pero guarda bajo el pupitre una cuarta copia sin encuadernar. En sus márgenes hay anotaciones con tu letra.",
+  "body": "El taller del copista huele a cola de papel y a tinta rancia. Sobre tres atriles descansan tres copias del Canon, cada una con una corrección distinta en la misma página, y el copista las corrige con una mano vendada mientras la otra sostiene una pluma que no gotea. «Todas mienten un poco», dice sin levantar la vista. «La pregunta es cuál te conviene». Trabaja por encargo del Prefecto, pero bajo el pupitre guarda una cuarta copia sin encuadernar, con los márgenes llenos de anotaciones que reconoces como tu propia letra. Cuando te ve mirarla, sonríe y baja la mano vendada hacia el cajón. En la ventana, un reflejo de la calle se queda quieto un segundo de más, como si el taller no terminara de existir.",
   "choices": [
     {
       "id": "a",
-      "text": "Leer las copias.",
+      "text": "Leer las tres copias del Canon y comparar qué cambia el copista en cada una.",
+      "context": "Lees las tres copias para comparar sus mentiras; puede que una señale la corrección original.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.copias_leidas", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-07" }
+        { "op": "set", "path": "scene", "value": "acto2-10" }
       ]
     },
     {
       "id": "b",
-      "text": "Llevarte la copia sin encuadernar.",
+      "text": "Sacar la cuarta copia sin encuadernar de debajo del pupitre antes de que la esconda.",
+      "context": "Te llevas la cuarta copia, el borrador que el copista esconde bajo el pupitre.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "inventory.copia_canon", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-07" }
+        { "op": "set", "path": "scene", "value": "acto2-10" }
       ]
     },
     {
       "id": "c",
-      "text": "Quemar las tres copias.",
+      "text": "Quemar las tres copias del Canon antes de que el copista termine de corregirlas.",
+      "context": "Quemas las tres copias para que no quede rastro de sus versiones; el olor atraerá miradas.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.copias_quemadas", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-07" }
+        { "op": "set", "path": "scene", "value": "acto2-10" }
       ]
     }
   ]

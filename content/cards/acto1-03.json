@@ -3,11 +3,12 @@
   "act": 1,
   "type": "scene",
   "title": "La mujer sin línea",
-  "body": "Una mujer espera entre los estantes. No aparece en ninguna página del Canon, pero te mira como si te conociera. «Llegas tarde», dice. Su voz suena a una frase que ya escribiste.",
+  "body": "Una mujer espera entre los estantes, inmóvil, como si llevara horas de pie junto a los folios descartados. No aparece en ninguna página del Canon, ni siquiera en los márgenes que acabas de recorrer, pero te mira como si te conociera desde antes de que aprendieras a escribir. «Llegas tarde», dice. Su voz suena a una frase que ya escribiste en otra vida, y al pronunciarla una de las lámparas parpadea. En sus manos hay una página en blanco que parece absorber la poca luz del pasillo. No sabes si ha venido a ayudarte o a impedir que recuerdes, pero sabe algo del tachón que tú todavía no alcanzas a ver. Cuando da un paso hacia ti, los folios de los estantes se agitan sin que nadie los toque.",
   "choices": [
     {
       "id": "a",
-      "text": "Preguntarle su nombre.",
+      "text": "Preguntarle su nombre y por qué te esperaba entre los folios descartados.",
+      "context": "Buscas una respuesta directa; si ella responde, sabrás a quién estás tratando.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_preguntado", "value": true },
@@ -16,7 +17,8 @@
     },
     {
       "id": "b",
-      "text": "Mostrarle el tachón del margen.",
+      "text": "Mostrarle el tachón del margen y pedirle que interprete tu propia letra.",
+      "context": "Solo está disponible si leíste el margen hasta el final en la primera carta: podrás enseñarle la prueba.",
       "requires": "flag:margen_leido",
       "effects": [
         { "op": "add", "path": "flags.tachon_mostrado", "value": true },
@@ -25,7 +27,8 @@
     },
     {
       "id": "c",
-      "text": "Retroceder sin responder.",
+      "text": "Retroceder sin responder y mantenerla a distancia hasta descubrir qué quiere.",
+      "context": "Prefieres no hablar con ella; ganas margen, pero te quedas sin sus respuestas.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.retrocedido", "value": true },

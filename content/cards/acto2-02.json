@@ -3,33 +3,36 @@
   "act": 2,
   "type": "scene",
   "title": "El Prefecto",
-  "body": "El Prefecto es el guardián del orden escrito: decide qué correcciones son legales y guarda la llave del Archivo Mayor. Te recibe entre mapas de una ciudad que aún no existe. «El Canon no se toca», dice, «pero se puede corregir». Sobre la mesa hay una lista de escribas desaparecidos: todos recordaban el mundo anterior. Tu nombre es el último de la lista.",
+  "body": "El Prefecto es el guardián del orden escrito: decide qué correcciones son legales, firma los tachones urgentes y guarda la llave del Archivo Mayor. Te recibe entre mapas de una ciudad que aún no existe, con las manos manchadas de tinta roja y una amabilidad tan precisa que resulta amenazante. «El Canon no se toca», dice, «pero se puede corregir; para eso estamos los que recordamos el orden». Sobre la mesa hay una lista de escribas desaparecidos: todos recordaban el mundo anterior, y tu nombre es el último de la lista. El Prefecto te observa sin prisa, como si ya hubiera decidido qué lugar ocupas en su archivo. En la pared, un reloj marca una hora que no coincide con la de la plaza.",
   "choices": [
     {
       "id": "a",
-      "text": "Aceptar su protección.",
+      "text": "Aceptar la protección del Prefecto y su versión de por qué hay que corregir el Canon.",
+      "context": "Aceptas su protección y su versión del orden escrito; podrás moverte por la ciudad con sus permisos.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.prefecto_aliado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-05" }
+        { "op": "set", "path": "scene", "value": "acto2-09" }
       ]
     },
     {
       "id": "b",
-      "text": "Rechazarlo y preguntar por los tachones.",
+      "text": "Rechazar su autoridad y preguntarle directamente por los tachones que nadie ha firmado.",
+      "context": "Rechazas su autoridad y le preguntas por los tachones; puede volverse un enemigo peligroso.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.prefecto_enemigo", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-05" }
+        { "op": "set", "path": "scene", "value": "acto2-09" }
       ]
     },
     {
       "id": "c",
-      "text": "Mostrarle la llave del prefecto.",
+      "text": "Mostrarle la llave del Archivo Mayor y exigirle que explique para qué se usa realmente.",
+      "context": "Solo si conservas la llave del Archivo Mayor que conseguiste antes; se la muestras para demostrarle que tienes acceso.",
       "requires": "item:llave_prefecto",
       "effects": [
         { "op": "add", "path": "flags.prefecto_confia", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-05" }
+        { "op": "set", "path": "scene", "value": "acto2-09" }
       ]
     }
   ]

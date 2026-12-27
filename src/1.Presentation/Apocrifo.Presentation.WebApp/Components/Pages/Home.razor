@@ -29,7 +29,7 @@
     {
         <div class="layout">
             <div class="play-column">
-                <article class="card story-card" aria-label="Carta actual">
+                <article class="card story-card" aria-label="Carta actual" @key="session.Card.Id">
                     <p class="meta">
                         Acto @session.Card.Act · @TypeLabel(session.Card.Type) · Turno @session.State.Turn
                     </p>
@@ -90,6 +90,10 @@
                                         <div class="face" aria-hidden="@(flipped ? "false" : "true")">
                                             <span class="tag">Carta @label · Opción</span>
                                             <h3>@choice.Text</h3>
+                                            @if (!string.IsNullOrWhiteSpace(choice.Context))
+                                            {
+                                                <p class="context">@choice.Context</p>
+                                            }
                                             @if (!string.IsNullOrWhiteSpace(choice.Requires))
                                             {
                                                 <p class="req">Requiere @FormatRequirement(choice.Requires)</p>

@@ -1,0 +1,29 @@
+{
+  "id": "acto3-07",
+  "act": 3,
+  "type": "scene",
+  "title": "El Canon nuevo",
+  "body": "Las páginas en blanco se ordenan solas alrededor de la pluma y empiezan a llenarse con una letra que tarda un segundo en volverse tuya. El borrador retrocede, confundido, porque ya no reconoce sus propias correcciones: en el nuevo texto aparecen los nombres que borró, las calles que tachó y una línea dedicada a la mujer sin línea. El Canon vibra con cada palabra como si le costara aceptar una versión distinta de Véspera. El borrador te pregunta si vas a firmar al final; si lo haces, la ciudad recordará quién la reescribió, pero también sabrá a quién culpar si algo sale mal. Si no firmas, el Canon nuevo pertenecerá a todos los que lo lean y nadie podrá reclamarlo como propiedad.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Firmar el nuevo Canon con tu nombre y asumir lo que Véspera recuerde de ti.",
+      "context": "Firmas el Canon nuevo; tu nombre quedará en la primera página, con tus aciertos y tus errores.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_nuevo", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Dejarlo sin firma para que el nuevo Canon sea de todos los que lo lean.",
+      "context": "Lo dejas sin firma; el Canon pertenecerá a todos y nadie podrá reescribirlo en secreto.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_nuevo_anonimo", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-05" }
+      ]
+    }
+  ]
+}
