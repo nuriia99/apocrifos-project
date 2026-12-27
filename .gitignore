@@ -491,3 +491,35 @@ secrets.json
 
 # Notas de aprendizaje (locales)
 docs/learning/
+
+# Datos sensibles, binarios y artefactos locales que nunca deben versionarse
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.pdf
+*.p12
+*.crt
+*.cer
+*.der
+*.lfbak
+*.bak
+*.backup
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.csv
+*.xls
+*.xlsx
+appsettings.*.local.json
+/data/
+/pdfs/
+/backups/
+/exports/
+/logs/
+/secrets/
