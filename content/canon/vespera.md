@@ -26,8 +26,8 @@ blanco que huele a papel nuevo.
 ## Los archivos
 
 - **Archivo Mayor**: sede del Canon y del Prefecto. Solo los escribas y la guardia entran.
-- **Archivo Menor**: depósito de folios que el Canon no reconoce. Está sellado con cera
-  roja y vigilado por el archivero.
+- **Archivo Menor**: depósito de folios que el Canon no reconoce. Está cerrado con llave
+  y un sello de lacre rojo del Prefecto cubre la cerradura; lo vigila el archivero.
 - **Archivo de lo No Escrito**: sala de estantes vacíos bajo la ciudad. Guarda los nombres
   que nunca llegaron a escribirse.
 

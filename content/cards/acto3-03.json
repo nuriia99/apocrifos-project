@@ -3,12 +3,12 @@
   "act": 3,
   "type": "ending",
   "title": "El canon intacto",
-  "body": "Vuelves al Prefecto con la lista y el testimonio del testigo. Él no lo niega: borró a los escribas que recordaban el mundo anterior para contener las correcciones que rompían Véspera. Mantienes el Canon, pero restauras sus nombres en el margen y le quitas la llave del Archivo Mayor. Véspera sigue siendo lo que está escrito; ahora sabes quién escribe y por qué. El Prefecto firma su retirada.",
+  "body": "Vuelves al Prefecto con la lista y el testimonio del testigo. Él no lo niega: borró a los escribas que recordaban el mundo anterior para contener las correcciones que rompían Véspera, y lo hizo con la misma calma con la que firmaba tachones. Mantienes el Canon, pero restauras sus nombres en el margen y le quitas la llave del Archivo Mayor; que vuelva a guardarla solo si acepta que la lista no era suya. El Prefecto firma su retirada, y por primera vez la ciudad amanece con calles que no cambian de sitio. Véspera sigue siendo lo que está escrito; ahora sabes quién escribe y por qué. En la primera página, el nombre de la primera escriba permanece como una línea fina que el viento aún no se atreve a borrar.",
   "choices": [
     {
       "id": "a",
-      "text": "Quedarte con lo escrito y vigilar el Canon.",
-      "context": "Te quedas con el Canon tal como está y lo vigilas.",
+      "text": "Quedarte con lo escrito y vigilar el Canon para que nadie vuelva a tachar un nombre.",
+      "context": "Asumes la custodia del Canon; la ciudad te necesitará despierta cada noche.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_canon", "value": true }
@@ -16,8 +16,8 @@
     },
     {
       "id": "b",
-      "text": "Cerrar el Archivo y volver a tu mesa.",
-      "context": "Cierras el Archivo y vuelves a tu mesa.",
+      "text": "Cerrar el Archivo y volver a tu mesa con la pluma y la lista guardadas.",
+      "context": "Cierras el Archivo y vuelves a tu mesa; el Canon queda en orden, pero la historia sigue escrita.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_reinicio", "value": true }

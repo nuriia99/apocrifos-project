@@ -1,0 +1,29 @@
+{
+  "id": "acto3-08",
+  "act": 3,
+  "type": "scene",
+  "title": "El nombre de la primera escriba",
+  "body": "El borrador se deshace en hilos de tinta y deja al descubierto una sala que siempre estuvo detrás del Archivo Menor: la primera página de Véspera, aún en blanco salvo por un nombre borrado. La mujer sin línea está de pie junto a ella, sin sombra y sin miedo, y por primera vez entiendes que no es un fantasma del Canon, sino la primera escriba de la ciudad, el nombre que se tachó para que Véspera pudiera empezar a existir. Te ofrece la pluma sin tinta; no hace falta mojarla para escribir en esa página. Lo que escribas ahora decidirá si ella vuelve a tener una línea o si el mundo sigue adelante sin su nombre. El borrador ya no intenta detenerte.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Escribir su nombre en la primera página y devolverle una línea en el Canon.",
+      "context": "Escribes su nombre y le devuelves una línea; Véspera tendrá que aprender a recordarla.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_blanco_escrito", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-04" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Dejar la página en blanco y caminar con ella hacia una ciudad sin Canon.",
+      "context": "Dejas la página en blanco; ella caminará contigo y el mundo seguirá sin nombre.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_blanco", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-04" }
+      ]
+    }
+  ]
+}

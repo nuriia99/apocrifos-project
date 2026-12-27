@@ -3,36 +3,36 @@
   "act": 2,
   "type": "scene",
   "title": "La mujer sin línea",
-  "body": "La mujer sin línea no aparece en ninguna página del Canon. Te espera en el callejón con una pluma sin tinta y un nombre que no es el tuyo. «El borrador no es un monstruo», dice. «Es el Canon defendiéndose». «Y yo soy lo que el Canon dejó fuera».",
+  "body": "La mujer sin línea no aparece en ninguna página del Canon, ni en esta ni en las que ya has recorrido. Te espera en el callejón con una pluma sin tinta y un nombre que no es el tuyo, envuelta en un leve olor a papel quemado. «El borrador no es un monstruo», dice. «Es el Canon defendiéndose de sus propias correcciones, y yo soy lo que el Canon dejó fuera cuando decidió qué era Véspera». Te ofrece la pluma sin tinta como si esperara que escribieras con ella sobre la pared; al tocarla, el callejón entero parece contener la respiración. Tres caminos se abren en su mirada: escuchar su plan, preguntarle su nombre o dejarla atrás. En los tres, el Canon seguirá avanzando el tiempo que tú tardes en elegir.",
   "choices": [
     {
       "id": "a",
-      "text": "Escuchar su plan.",
-      "context": "Escuchas el plan de la mujer; puede convertirse en tu aliada.",
+      "text": "Escuchar el plan completo de la mujer y decidir después si puedes confiar en ella.",
+      "context": "Escuchas su plan; si aceptas ayudar, puede convertirse en tu aliada más peligrosa.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.aliado_mujer", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-06" }
+        { "op": "set", "path": "scene", "value": "acto2-11" }
       ]
     },
     {
       "id": "b",
-      "text": "Preguntarle su nombre.",
-      "context": "Le preguntas su nombre para entender quién es.",
+      "text": "Preguntarle su nombre y por qué el Canon lo borró de todas sus páginas.",
+      "context": "Le preguntas su nombre para entender quién es y qué perdió cuando el Canon lo tachó.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.mujer_nombre", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-06" }
+        { "op": "set", "path": "scene", "value": "acto2-11" }
       ]
     },
     {
       "id": "c",
-      "text": "Dejarla atrás.",
-      "context": "La dejas atrás y sigues tu camino sin ella.",
+      "text": "Dejarla atrás y salir del callejón antes de que su plan te arrastre.",
+      "context": "La dejas atrás y sigues tu camino; no sabrás qué quería, pero tampoco le deberás nada.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.mujer_dejada", "value": true },
-        { "op": "set", "path": "scene", "value": "acto2-06" }
+        { "op": "set", "path": "scene", "value": "acto2-11" }
       ]
     }
   ]

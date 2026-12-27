@@ -13,20 +13,20 @@ public sealed class ContentCardsTests
     private static readonly JsonCardCatalog Catalog = new(CardsDirectory);
 
     [Fact]
-    public async Task Content_has_the_twenty_cards_and_three_endings()
+    public async Task Content_has_the_twenty_eight_cards_and_three_endings()
     {
         var cards = await LoadAllAsync();
 
-        cards.Should().HaveCount(20);
+        cards.Should().HaveCount(28);
         cards
             .GroupBy(card => card.Act)
             .ToDictionary(group => group.Key, group => group.Count())
             .Should()
             .BeEquivalentTo(new Dictionary<int, int>
             {
-                [1] = 7,
-                [2] = 8,
-                [3] = 5
+                [1] = 9,
+                [2] = 11,
+                [3] = 8
             });
         cards.Count(card => card.Type == CardType.Ending).Should().Be(3);
     }
@@ -77,11 +77,20 @@ public sealed class ContentCardsTests
         var cards = (await LoadAllAsync()).ToDictionary(card => card.Id);
 
         CollectReachable(cards, "acto2-02").Should().BeEquivalentTo(
-            ["acto2-02", "acto2-05", "acto2-08", "acto3-01", "acto3-03"]);
+        [
+            "acto2-02", "acto2-09", "acto2-05", "acto2-08",
+            "acto3-01", "acto3-06", "acto3-03"
+        ]);
         CollectReachable(cards, "acto2-03").Should().BeEquivalentTo(
-            ["acto2-03", "acto2-07", "acto3-02", "acto3-05"]);
+        [
+            "acto2-03", "acto2-10", "acto2-07",
+            "acto3-02", "acto3-07", "acto3-05"
+        ]);
         CollectReachable(cards, "acto2-04").Should().BeEquivalentTo(
-            ["acto2-04", "acto2-06", "acto3-04"]);
+        [
+            "acto2-04", "acto2-11", "acto2-06",
+            "acto3-08", "acto3-04"
+        ]);
     }
 
     [Fact]

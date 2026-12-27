@@ -1,0 +1,29 @@
+{
+  "id": "acto3-06",
+  "act": 3,
+  "type": "scene",
+  "title": "La página que arde",
+  "body": "Las páginas que el borrador sostenía empiezan a girar alrededor de la sala, iluminadas por la lista que arde sin consumirse. El borrador te muestra tu propia infancia escrita en una página que nunca recordabas: una casa junto al Archivo Mayor, una mujer que te enseñó a leer y una promesa que hiciste antes de olvidar. Su voz suena cansada, como si llevara siglos corrigiendo el mismo párrafo. Te da la última oportunidad de quedarte con el Canon intacto y vigilarlo, o de cerrar el Archivo y volver a tu mesa. En el suelo, los nombres de la lista esperan una decisión que nadie más puede tomar por ti.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Quedarte con lo escrito y vigilar el Canon para que nadie vuelva a tachar un nombre.",
+      "context": "Te quedas con el Canon intacto y lo vigilas; el orden de Véspera se mantiene, aunque no sea perfecto.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_canon", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-03" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Cerrar el Archivo y volver a tu mesa dispuesto a recordar de otra manera.",
+      "context": "Cierras el Archivo y vuelves a tu mesa; el Canon no cambia, pero tú ya no eres el mismo.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.final_reinicio", "value": true },
+        { "op": "set", "path": "scene", "value": "acto3-03" }
+      ]
+    }
+  ]
+}

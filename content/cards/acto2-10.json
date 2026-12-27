@@ -1,0 +1,39 @@
+{
+  "id": "acto2-10",
+  "act": 2,
+  "type": "scene",
+  "title": "La cuarta copia",
+  "body": "Bajo la luz temblorosa del taller, la cuarta copia se abre como una herida. Sus páginas no son de papel corriente: algunas hojas están en blanco y otras contienen calles, nombres y oficios que no existen en Véspera. El copista confiesa que no copia el Canon, sino lo que el Canon intenta olvidar; cada vez que alguien tacha una línea, él recibe el fragmento borrado y lo encuaderna a escondidas. En el margen de una página aparece la silueta de la mujer sin línea, dibujada con la misma tinta que usaste esta noche. El Prefecto no sabe que esta copia existe, y si lo descubriera, el taller entero ardería antes del amanecer. El copista te ofrece una página concreta, pero exige que leas antes lo que va a desaparecer.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Leer en voz alta la página en la que aparece la mujer sin línea.",
+      "context": "Lees la página que nombra a la mujer; el copista palidece cuando el nombre se queda en el aire.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.mujer_leida_en_copia", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-07" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Arrancar la página en blanco y guardarla antes de que el copista cambie de opinión.",
+      "context": "Te quedas con una página en blanco; el copista asegura que jamás ha escrito nada en ella.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.pagina_blanca_guardada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-07" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Pedirle al copista que encuaderne la cuarta copia contigo antes de salir.",
+      "context": "Le pides que termine la copia; si lo hace, la verdad circulará fuera del taller.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.copia_encuadernada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-07" }
+      ]
+    }
+  ]
+}

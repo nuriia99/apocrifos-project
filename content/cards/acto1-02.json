@@ -3,36 +3,36 @@
   "act": 1,
   "type": "scene",
   "title": "El Archivo Menor",
-  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce. La puerta del Archivo Menor está cerrada con llave. Sobre la cerradura hay un sello de lacre rojo del Prefecto, todavía blando: alguien ha estado aquí hace poco. Solo el Prefecto y los escribas tienen llave.",
+  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce: borradores, nombres descartados y páginas que nunca llegaron a ser verdad. La puerta del Archivo Menor está cerrada con llave. Sobre la cerradura hay un sello de lacre rojo del Prefecto, todavía blando: alguien ha estado aquí hace poco. Solo el Prefecto y los escribas tienen llave, pero la cera no ha terminado de enfriarse y el pasillo huele a tinta reciente. Si entras, sabrás por qué alguien ha tachado el Canon esta noche; si te quedas fuera, la respuesta seguirá escondida detrás de esa puerta.",
   "choices": [
     {
       "id": "a",
-      "text": "Forzar la cerradura.",
-      "context": "Rompes el sello de lacre y fuerzas la cerradura; el ruido puede delatarte.",
+      "text": "Forzar la cerradura y romper el sello de lacre aunque el ruido pueda delatarte.",
+      "context": "Rompes el lacre y fuerzas la cerradura; entrarás, pero alguien podría oír el golpe en el pasillo.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.sello_roto", "value": true },
-        { "op": "set", "path": "scene", "value": "acto1-03" }
+        { "op": "set", "path": "scene", "value": "acto1-08" }
       ]
     },
     {
       "id": "b",
-      "text": "Retirar el sello y abrir con la llave del prefecto.",
-      "context": "Solo está disponible si pediste la llave al archivero en la primera carta: retiras el lacre y abres la cerradura sin forzarla.",
+      "text": "Retirar el sello con cuidado y abrir con la llave del Prefecto.",
+      "context": "Solo está disponible si pediste la llave al archivero en la primera carta: abres sin forzar y sin ruido.",
       "requires": "item:llave_prefecto",
       "effects": [
         { "op": "add", "path": "flags.sello_abierto", "value": true },
-        { "op": "set", "path": "scene", "value": "acto1-03" }
+        { "op": "set", "path": "scene", "value": "acto1-08" }
       ]
     },
     {
       "id": "c",
-      "text": "Volver antes de que te vean.",
-      "context": "Te retiras sin abrir la puerta y sin arriesgarte a que te descubran.",
+      "text": "Volver por donde has venido antes de que descubran que estás aquí.",
+      "context": "Te retiras sin abrir la puerta y sin arriesgarte a que te sorprendan junto al sello roto.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.retirada", "value": true },
-        { "op": "set", "path": "scene", "value": "acto1-03" }
+        { "op": "set", "path": "scene", "value": "acto1-08" }
       ]
     }
   ]

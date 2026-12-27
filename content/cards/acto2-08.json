@@ -3,12 +3,12 @@
   "act": 2,
   "type": "scene",
   "title": "El rastro de la lista",
-  "body": "La pista del testigo lleva bajo el Archivo Menor. Allí el Prefecto guarda las páginas que manda tachar y la lista original de escribas desaparecidos. Al final hay una puerta sin pomo y un letrero: «Archivo de lo No Escrito». La mujer sin línea no te sigue. El Canon, sí.",
+  "body": "La pista del testigo lleva bajo el Archivo Menor, por escaleras que no figuran en ningún mapa. Allí el Prefecto guarda las páginas que manda tachar y la lista original de escribas desaparecidos, ordenadas por actos y por nombres que ya no existen. Al final del pasillo hay una puerta sin pomo y un letrero: «Archivo de lo No Escrito». La mujer sin línea no te sigue; se queda en lo alto de la escalera, mirando la oscuridad como si saludara a alguien. El Canon, en cambio, pesa más en tu bolsillo y calienta la tela. Sabes que la lista puede probar quién borra los nombres; también que si la sacas de aquí, el Prefecto sabrá exactamente dónde buscarte.",
   "choices": [
     {
       "id": "a",
-      "text": "Abrir la puerta y buscar la lista.",
-      "context": "Abres la puerta sin pomo y buscas la lista original.",
+      "text": "Buscar la manera de abrir la puerta sin pomo y recuperar la lista original.",
+      "context": "Abres la puerta sin pomo y buscas la lista; es la prueba más directa contra el Prefecto.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.rastro_seguido", "value": true },
@@ -17,8 +17,8 @@
     },
     {
       "id": "b",
-      "text": "Volver al Archivo Menor a por pruebas.",
-      "context": "Vuelves al Archivo Menor a buscar pruebas antes de seguir.",
+      "text": "Volver al Archivo Menor a por pruebas antes de cruzar esa puerta.",
+      "context": "Vuelves al Archivo Menor a buscar pruebas; perderás tiempo, pero llegarás mejor preparado.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.vuelta_archivo", "value": true },
@@ -27,8 +27,8 @@
     },
     {
       "id": "c",
-      "text": "Derribar la puerta.",
-      "context": "Derribas la puerta sin pomo para entrar por la fuerza.",
+      "text": "Derribar la puerta sin pomo antes de que el Prefecto envíe a alguien a cerrarla.",
+      "context": "Derribas la puerta para entrar por la fuerza; el ruido recorrerá todo el Archivo Menor.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.rastro_destruido", "value": true },

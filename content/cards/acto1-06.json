@@ -3,15 +3,15 @@
   "act": 1,
   "type": "scene",
   "title": "La frase en la página",
-  "body": "En la primera página, la marca que dejaste se lee como una frase: «El último escriba aún recuerda». Alguien llama a tu puerta: es un aprendiz del Prefecto, el guardián que decide qué correcciones son legales. Trae una convocatoria y la llave del Archivo Mayor. En el pasillo, la mujer sin línea espera. La ciudad empieza a corregirse.",
+  "body": "En la primera página, la marca que dejaste se lee como una frase: «El último escriba aún recuerda». Las letras parecen moverse cuando apartas la vista, como si el Canon estuviera reescribiendo la frase para que no la memorices. Alguien llama a tu puerta: es un aprendiz del Prefecto, el guardián que decide qué correcciones son legales. Trae una convocatoria y la llave del Archivo Mayor, y en sus manos tiembla una carta con el sello rojo del Prefecto. Dice que tu nombre está en la lista de escribas desaparecidos. En el pasillo, la mujer sin línea espera sin sombra, como si ya supiera que tienes que elegir entre seguirlo o buscarla. La ciudad empieza a corregirse.",
   "effects": [
     { "op": "add", "path": "inventory.llave_prefecto", "value": true }
   ],
   "choices": [
     {
       "id": "a",
-      "text": "Seguir al aprendiz del Prefecto.",
-      "context": "Aceptas la convocatoria y vas con el aprendiz a casa del Prefecto.",
+      "text": "Seguir al aprendiz del Prefecto y aceptar la convocatoria antes de que cambie de idea.",
+      "context": "Aceptas la convocatoria y vas con el aprendiz a casa del Prefecto; quizá allí esté la lista.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.prefecto_citado", "value": true },
@@ -20,8 +20,8 @@
     },
     {
       "id": "b",
-      "text": "Buscar a la mujer sin línea.",
-      "context": "Prefieres buscar a la mujer que espera en el pasillo antes de irte.",
+      "text": "Buscar a la mujer sin línea que espera en el pasillo antes de salir a la ciudad.",
+      "context": "Prefieres buscar a la mujer que espera en el pasillo; ella parece saber más de ti que el aprendiz.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.mujer_buscada", "value": true },
@@ -30,8 +30,8 @@
     },
     {
       "id": "c",
-      "text": "Leer la frase hasta el final.",
-      "context": "Te detienes a leer la frase completa de la página antes de salir.",
+      "text": "Leer la frase de la página hasta el final antes de decidir con quién salir.",
+      "context": "Te detienes a leer la frase completa; cada palabra parece añadir una línea nueva a tu memoria.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.linea_leida", "value": true },

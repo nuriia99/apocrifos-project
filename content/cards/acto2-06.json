@@ -3,36 +3,36 @@
   "act": 2,
   "type": "scene",
   "title": "El precio de un nombre",
-  "body": "El borrador te encuentra en el Archivo Menor. No tiene cara, pero tiene tu letra. «Los nombres son la última tinta», dice. «Dame uno y te dejo recordar». La mujer sin línea espera en el umbral: es el primer nombre que se borró en Véspera. Para devolverle una línea hay que borrar el Canon entero. Si entregas su nombre, desaparecerá; si lo proteges, podrás escribirlo en la página en blanco.",
+  "body": "El borrador te encuentra en el Archivo Menor. No tiene cara, pero tiene tu letra y una silueta que se pliega cuando intentas mirarla de frente. «Los nombres son la última tinta», dice con tu propia voz. «Dame uno y te dejo recordar lo que te arrancaron; te devolveré una página entera de tu vida a cambio». La mujer sin línea espera en el umbral: es el primer nombre que se borró en Véspera. Para devolverle una línea hay que borrar el Canon entero, y el borrador asegura que conoce el modo de hacerlo sin destruir la ciudad. Si entregas su nombre, desaparecerá para siempre; si lo proteges, podrás escribirlo en la página en blanco. El borrador extiende una mano de tinta esperando tu respuesta.",
   "choices": [
     {
       "id": "a",
-      "text": "Entregar tu nombre y borrar el Canon.",
-      "context": "Entregas tu nombre al borrador y borras el Canon entero.",
+      "text": "Entregar tu propio nombre al borrador y borrar el Canon entero para recuperar tus recuerdos.",
+      "context": "Entregas tu nombre al borrador; recuperas recuerdos, pero borras el Canon que sostiene Véspera.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_entregado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-04" }
+        { "op": "set", "path": "scene", "value": "acto3-08" }
       ]
     },
     {
       "id": "b",
-      "text": "Proteger el nombre de la mujer y borrar el Canon.",
-      "context": "Proteges el nombre de la mujer y borras el Canon; solo si escuchaste su plan en el callejón.",
+      "text": "Proteger el nombre de la mujer y borrar el Canon entero antes de que el borrador lo reclame.",
+      "context": "Solo si escuchaste el plan de la mujer en el callejón: proteges su nombre y borras el Canon.",
       "requires": "flag:aliado_mujer",
       "effects": [
         { "op": "add", "path": "flags.nombre_de_mujer_protegido", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-04" }
+        { "op": "set", "path": "scene", "value": "acto3-08" }
       ]
     },
     {
       "id": "c",
-      "text": "Negarte a entregar un nombre y borrar el Canon.",
-      "context": "Te niegas a entregar ningún nombre y borras el Canon igualmente.",
+      "text": "Negarte a entregar ningún nombre y borrar el Canon entero por tu cuenta.",
+      "context": "Te niegas a negociar y borras el Canon; el precio lo pagarás tú, no la mujer.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_conservado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-04" }
+        { "op": "set", "path": "scene", "value": "acto3-08" }
       ]
     }
   ]

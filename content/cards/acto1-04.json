@@ -3,38 +3,38 @@
   "act": 1,
   "type": "scene",
   "title": "El precio de recordar",
-  "body": "La mujer señala el margen en blanco. «Escribir tiene un precio», dice. El Canon espera. Tu mano tiembla; la tinta ya está en la pluma.",
+  "body": "La mujer señala el margen en blanco que queda junto al tachón y te observa como si esperara una decisión que ya conoces de memoria. «Escribir tiene un precio», dice. «Cada vez que corriges el mundo, el Canon te cobra un recuerdo; si escribes lo suficiente, acabarás olvidando por qué empezaste». El Canon espera abierto sobre el atril, con la tinta todavía húmeda y una pluma que parece pesar más de lo normal. Tu mano tiembla; las palabras que lees en los folios descartados te miran desde el margen, y sabes que lo que hagas ahora quedará escrito en la primera página. No hay una opción limpia: cualquier cambio deja huella.",
   "choices": [
     {
       "id": "a",
-      "text": "Escribir tu nombre en el margen.",
-      "context": "Dejas tu nombre por escrito; escribir en el Canon te cuesta fatiga.",
+      "text": "Escribir tu nombre en el margen y aceptar el recuerdo que el Canon te cobrará.",
+      "context": "Dejas tu nombre por escrito; ganarás una pista, pero la escritura te costará fatiga.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_escrito", "value": true },
         { "op": "inc", "path": "stats.fatiga", "value": 2 },
-        { "op": "set", "path": "scene", "value": "acto1-05" }
+        { "op": "set", "path": "scene", "value": "acto1-09" }
       ]
     },
     {
       "id": "b",
-      "text": "Tachar una línea del Canon.",
-      "context": "Tachas una línea del Canon para borrar lo que dice; te cuesta fatiga.",
+      "text": "Tachar una línea del Canon para cambiar lo que dice y borrar parte de lo escrito.",
+      "context": "Borras una línea del mundo; el cambio se paga con fatiga y aún no sabes qué desaparecerá.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.linea_tachada", "value": true },
         { "op": "inc", "path": "stats.fatiga", "value": 1 },
-        { "op": "set", "path": "scene", "value": "acto1-05" }
+        { "op": "set", "path": "scene", "value": "acto1-09" }
       ]
     },
     {
       "id": "c",
-      "text": "Cerrar el Canon y no escribir nada.",
-      "context": "No tocas el Canon; evitas el coste de escribir, pero no cambias nada.",
+      "text": "Cerrar el Canon sin escribir nada y guardar la pluma antes de que la tinta cunda.",
+      "context": "No tocas el Canon; evitas el coste de escribir, pero tampoco cambias lo que está escrito.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.canon_cerrado", "value": true },
-        { "op": "set", "path": "scene", "value": "acto1-05" }
+        { "op": "set", "path": "scene", "value": "acto1-09" }
       ]
     }
   ]

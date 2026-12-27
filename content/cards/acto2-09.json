@@ -1,0 +1,39 @@
+{
+  "id": "acto2-09",
+  "act": 2,
+  "type": "scene",
+  "title": "El despacho del Prefecto",
+  "body": "El despacho del Prefecto huele a lacre caliente y a mapas recién dibujados. Mientras él ordena sus papeles, alcanzas a ver nombres tachados en la lista de escribas desaparecidos y una carpeta con el sello del Archivo Menor. El Prefecto dice que solo cumplía órdenes del Canon, pero sus ojos se detienen un instante de más en una página que lleva tu letra. Quiere que le entregues lo que sabes del tachón, y a cambio ofrece protegerte de la lista. En un cajón entreabierto brilla el metal de una llave igual a la que llevas, y en el mapa de Véspera hay una calle marcada que todavía no existe en la ciudad. Si vas a descubrir quién borra los nombres, tendrás que decidir qué sacar de este despacho antes de que el Prefecto pierda la paciencia.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Coger la carpeta del Archivo Menor y leer los nombres tachados antes de que la guarde.",
+      "context": "Te llevas la carpeta; en sus folios está la primera prueba de que el Prefecto oculta parte de la lista.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.carpeta_leida", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Preguntarle por la calle del mapa que todavía no existe en Véspera.",
+      "context": "Señalas la calle del mapa; si el Prefecto responde, sabrás qué corrección está preparando.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.calle_preguntada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Prometerle discreción para salir del despacho con la llave y la lista intactas.",
+      "context": "Aceptas su trato y sales sin llevarte pruebas; el Prefecto confiará en ti... por ahora.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.prefecto_promesa", "value": true },
+        { "op": "set", "path": "scene", "value": "acto2-05" }
+      ]
+    }
+  ]
+}

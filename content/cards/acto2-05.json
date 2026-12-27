@@ -3,12 +3,12 @@
   "act": 2,
   "type": "scene",
   "title": "El testigo borrado",
-  "body": "En una panadería, un hombre repite mientras amasa: «Yo estaba allí». Es el testigo de la primera corrección: el único que recuerda el nombre borrado del Canon. Nadie recuerda su cara y empieza a desaparecer del papel. Si se borra del todo sin dejar testimonio, la lista del Prefecto quedará sin prueba y nadie sabrá quién borró a los escribas.",
+  "body": "En una panadería, un hombre repite mientras amasa: «Yo estaba allí». Es el testigo de la primera corrección, el único que recuerda el nombre que el Canon borró para fundar Véspera. Nadie recuerda su cara, ni siquiera la panadera que le da trabajo, y cada vez que alguien intenta mirarlo de frente su rostro se vuelve un poco más parecido al de otro. Si se borra del todo sin dejar testimonio, la lista del Prefecto quedará sin prueba y nadie sabrá quién borró a los escribas. El hombre te ofrece un pan que aún no ha salido del horno y dice que puede contarte lo que vio si le ayudas a recordar su propio nombre. Detrás del mostrador hay un espejo cubierto con un paño: en él, su rostro estaría intacto por un instante.",
   "choices": [
     {
       "id": "a",
-      "text": "Salvarlo y llevarlo ante el Prefecto.",
-      "context": "Salvas al testigo y lo llevas ante el Prefecto como prueba.",
+      "text": "Salvar al testigo y llevarlo ante el Prefecto para que su testimonio no se pierda.",
+      "context": "Salvas al testigo y lo llevas ante el Prefecto como prueba; su presencia puede cambiar el equilibrio.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.testigo_salvado", "value": true },
@@ -17,8 +17,8 @@
     },
     {
       "id": "b",
-      "text": "Interrogarlo antes de que se borre.",
-      "context": "Le interrogas antes de que termine de borrarse.",
+      "text": "Interrogarlo antes de que termine de borrarse y anotar todo lo que recuerde.",
+      "context": "Le interrogas antes de que se borre; anotarás las respuestas antes de que su cara desaparezca.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.testigo_interrogado", "value": true },
@@ -27,8 +27,8 @@
     },
     {
       "id": "c",
-      "text": "Copiar su testimonio y dejarlo desaparecer.",
-      "context": "Copias su testimonio y lo dejas desaparecer para conservar la prueba.",
+      "text": "Copiar su testimonio y dejarlo desaparecer para conservar la prueba escrita.",
+      "context": "Copias su testimonio y lo dejas desaparecer; la prueba quedará en papel, pero el testigo no.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.testigo_dejado", "value": true },
