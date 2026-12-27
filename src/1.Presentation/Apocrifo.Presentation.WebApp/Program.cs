@@ -1,6 +1,7 @@
 using System.Net;
 
 using Apocrifo.Presentation.WebApp.Components;
+using Apocrifo.Presentation.WebApp.Extensions;
 using Apocrifo.Presentation.WebApp.Services;
 
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ builder.Services.Configure<GameApiOptions>(
 builder.Services.Configure<WebAppSessionOptions>(
     builder.Configuration.GetSection(WebAppSessionOptions.SectionName));
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.Name = "apocrifo.webapp.antiforgery";
@@ -48,6 +50,8 @@ builder.Services.AddScoped<GameSessionState>();
 builder.Services.AddScoped<ChoiceDeckState>();
 
 var app = builder.Build();
+
+app.UseApocrifoSecurityHeaders();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
