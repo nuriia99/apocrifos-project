@@ -385,6 +385,47 @@ main:focus {
     width: 54px;
 }
 
+.error-actions {
+    margin-top: 1.25rem;
+    position: relative;
+}
+
+.error-actions .button {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.card.story-card.error-sheet {
+    padding: 28px 36px;
+}
+
+.error-sheet h3 {
+    color: #7c6540;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    margin: 1.2rem 0 0.45rem;
+    position: relative;
+    text-transform: uppercase;
+}
+
+.error-sheet p {
+    color: #38291d;
+    margin-bottom: 0.75rem;
+    max-width: 66ch;
+    position: relative;
+}
+
+.error-sheet code {
+    background: rgba(86, 68, 36, 0.12);
+    border-radius: 2px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+    padding: 1px 4px;
+}
+
 .ending-actions {
     align-items: center;
     display: flex;
