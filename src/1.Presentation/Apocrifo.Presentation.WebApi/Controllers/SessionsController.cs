@@ -15,7 +15,6 @@ namespace Apocrifo.Presentation.WebApi.Controllers;
 [ApiController]
 [Route("api/sessions")]
 [AutoValidateAntiforgeryToken]
-[EnableRateLimiting(RateLimitingExtensions.SessionPolicy)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class SessionsController(
     StartSessionHandler startSession,
@@ -25,6 +24,7 @@ public sealed class SessionsController(
     IOptions<GameSessionOptions> sessionOptions) : ControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting(RateLimitingExtensions.SessionPolicy)]
     public async Task<IActionResult> Start(CancellationToken cancellationToken)
     {
         var result = await startSession.HandleAsync(
@@ -45,6 +45,7 @@ public sealed class SessionsController(
     }
 
     [HttpGet("current")]
+    [EnableRateLimiting(RateLimitingExtensions.SessionActionPolicy)]
     public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
     {
         var sessionToken = ReadSessionToken();
@@ -60,6 +61,7 @@ public sealed class SessionsController(
     }
 
     [HttpPost("current/actions")]
+    [EnableRateLimiting(RateLimitingExtensions.SessionActionPolicy)]
     public async Task<IActionResult> Play(
         [FromBody] PlayChoiceRequest request,
         CancellationToken cancellationToken)
@@ -81,6 +83,7 @@ public sealed class SessionsController(
     }
 
     [HttpPost("current/free-action")]
+    [EnableRateLimiting(RateLimitingExtensions.SessionActionPolicy)]
     public async Task<IActionResult> PlayFreeAction(
         [FromBody] PlayFreeActionRequest request,
         CancellationToken cancellationToken)

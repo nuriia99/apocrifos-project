@@ -20,3 +20,4 @@ Decisiones de arquitectura de Apócrifo.
 - [0016 - Caché en memoria de búsquedas exitosas del canon](0016-canon-search-cache.md)
 - [0017 - Cabeceras de seguridad y CSP con nonce en la WebApp](0017-webapp-security-headers-csp.md)
 - [0018 - Rate limiting por IP de cliente en la WebApp](0018-webapp-rate-limiting.md)
+- [0019 - Rate limiting de acciones de la API por sesión](0019-api-session-rate-limiting.md)
