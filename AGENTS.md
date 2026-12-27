@@ -693,7 +693,7 @@ gh pr checks                                                          # estado d
 | OIDC | App registration `apocrifo-cd` + federated credential `main`; Contributor en `rg-apocrifo-dev` |
 | Logs dev | Log Analytics free (5 GB/mes) |
 | CD | `workflow_run` de `ci` en `main` + GHCR (API y WebApp) + OIDC a Container Apps |
-| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429, 0016 caché en memoria de búsquedas del canon, 0017 cabeceras de seguridad y CSP con nonce en la WebApp, 0018 rate limiting por IP de cliente en la WebApp |
+| ADRs | 0001 Clean Architecture, 0002 LLM propone, 0003 free tier, 0004 sesión, 0005 sesión WebApp, 0006 action_log, 0007 canon ingest, 0008 búsqueda híbrida, 0009 RAG y citas en el Máster, 0010 evals deterministas y caché, 0011 juez y baseline, 0012 gate de evals en CI, 0013 retomar partida en WebApp, 0014 modelo de embeddings en la imagen, 0015 modelo de reserva gratuito ante un 429, 0016 caché en memoria de búsquedas del canon, 0017 cabeceras de seguridad y CSP con nonce en la WebApp, 0018 rate limiting por IP de cliente en la WebApp, 0019 rate limiting de acciones por sesión |
 | Choice effects | Effects opcionales por elección; se aplican tras los de la carta |
 | Requires F1a | `flag:` e `item:`; `stat:` y expresiones después |
 | move | Reservado para inventario real; F1a no lo usa |
