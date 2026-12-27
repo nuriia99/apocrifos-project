@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Escuchar su plan.",
+      "context": "Escuchas el plan de la mujer; puede convertirse en tu aliada.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.aliado_mujer", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Preguntarle su nombre.",
+      "context": "Le preguntas su nombre para entender quién es.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.mujer_nombre", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Dejarla atrás.",
+      "context": "La dejas atrás y sigues tu camino sin ella.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.mujer_dejada", "value": true },

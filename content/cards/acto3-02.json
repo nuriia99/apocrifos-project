@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Aceptar la pluma y escribir un Canon nuevo.",
+      "context": "Aceptas la pluma y escribes un Canon nuevo.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nuevo_canon_escrito", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Rechazar la pluma y escribir con tu propia mano.",
+      "context": "Rechazas la pluma y escribes con tu propia mano.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nuevo_canon_propio", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Leer la copia sin encuadernar antes de escribir.",
+      "context": "Lees la copia sin encuadernar antes de decidir qué escribir.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nuevo_canon_leido", "value": true },

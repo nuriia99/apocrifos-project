@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Aceptar su protección.",
+      "context": "Aceptas la protección del Prefecto y su versión del orden escrito.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.prefecto_aliado", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Rechazarlo y preguntar por los tachones.",
+      "context": "Rechazas su autoridad y le preguntas directamente por los tachones.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.prefecto_enemigo", "value": true },
@@ -25,7 +27,8 @@
     },
     {
       "id": "c",
-      "text": "Mostrarle la llave del prefecto.",
+      "text": "Mostrarle la llave del Archivo Mayor.",
+      "context": "Solo si conservas la llave del Archivo Mayor que conseguiste antes; se la muestras para demostrarle que tienes acceso.",
       "requires": "item:llave_prefecto",
       "effects": [
         { "op": "add", "path": "flags.prefecto_confia", "value": true },

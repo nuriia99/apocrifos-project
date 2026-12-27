@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Escribir su nombre y darle una línea.",
+      "context": "Le das una línea a la mujer escribiendo su nombre.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_blanco_escrito", "value": true }
@@ -16,6 +17,7 @@
     {
       "id": "b",
       "text": "Dejar la página en blanco y caminar con ella.",
+      "context": "Dejas la página en blanco y caminas con ella.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_blanco", "value": true }

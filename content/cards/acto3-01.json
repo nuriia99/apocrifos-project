@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Coger la lista y salir.",
+      "context": "Coges la lista del Prefecto y sales con ella.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.lista_recuperada", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Leer los nombres en voz alta.",
+      "context": "Lees los nombres en voz alta para que no se pierdan.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombres_leidos", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Prender fuego al archivo.",
+      "context": "Prendes fuego al archivo para destruir los nombres.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.archivo_ardiendo", "value": true },

@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Entregar tu nombre y borrar el Canon.",
+      "context": "Entregas tu nombre al borrador y borras el Canon entero.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_entregado", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Proteger el nombre de la mujer y borrar el Canon.",
+      "context": "Proteges el nombre de la mujer y borras el Canon; solo si escuchaste su plan en el callejón.",
       "requires": "flag:aliado_mujer",
       "effects": [
         { "op": "add", "path": "flags.nombre_de_mujer_protegido", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Negarte a entregar un nombre y borrar el Canon.",
+      "context": "Te niegas a entregar ningún nombre y borras el Canon igualmente.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_conservado", "value": true },

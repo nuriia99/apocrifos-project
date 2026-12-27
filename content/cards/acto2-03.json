@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Leer las copias.",
+      "context": "Lees las tres copias del Canon para comparar sus mentiras.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.copias_leidas", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Llevarte la copia sin encuadernar.",
+      "context": "Te llevas la cuarta copia, el borrador que el copista esconde.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "inventory.copia_canon", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Quemar las tres copias.",
+      "context": "Quemas las tres copias para que no quede rastro de sus versiones.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.copias_quemadas", "value": true },

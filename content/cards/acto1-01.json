@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Leer el margen hasta el final.",
+      "context": "Sigue la nota que dejaste en el margen antes de decidir nada.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_leido", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Pedir la llave al archivero.",
+      "context": "Consigues la llave del Prefecto para abrir el Archivo Menor.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "inventory.llave_prefecto", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Cerrar el Canon y salir.",
+      "context": "Sales del Archivo Mayor sin investigar el margen.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.salida_rapida", "value": true },

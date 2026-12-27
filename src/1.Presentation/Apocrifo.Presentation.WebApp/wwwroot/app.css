@@ -340,6 +340,7 @@ main:focus {
 }
 
 .card.story-card {
+    animation: story-reveal 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) both;
     background:
         radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.4), transparent 34%),
         repeating-linear-gradient(0deg, rgba(82, 66, 36, 0.035) 0 1px, transparent 1px 5px),
@@ -570,6 +571,52 @@ main:focus {
     transform: rotateY(180deg);
 }
 
+.hand .choice-card .inner {
+    animation: card-deal 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.hand .choice-card:nth-child(1) .inner {
+    animation-delay: 40ms;
+}
+
+.hand .choice-card:nth-child(2) .inner {
+    animation-delay: 120ms;
+}
+
+.hand .choice-card:nth-child(3) .inner {
+    animation-delay: 200ms;
+}
+
+.hand .choice-card:nth-child(4) .inner {
+    animation-delay: 280ms;
+}
+
+@keyframes story-reveal {
+    from {
+        opacity: 0;
+        translate: 0 18px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes card-deal {
+    from {
+        opacity: 0;
+        scale: 0.97;
+        translate: 0 26px;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+    }
+}
+
 .face,
 .back {
     backface-visibility: hidden;
@@ -725,11 +772,19 @@ main:focus {
     margin-bottom: 7px;
 }
 
-.face .req {
-    color: #7c2a20;
+.face .context {
+    color: #5d4931;
     font-size: 0.74rem;
     font-style: italic;
+    line-height: 1.35;
     margin-bottom: 8px;
+}
+
+.face .req {
+    color: #7c2a20;
+    font-size: 0.72rem;
+    font-style: italic;
+    margin-bottom: 6px;
 }
 
 .button {

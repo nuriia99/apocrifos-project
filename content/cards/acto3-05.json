@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Firmar el nuevo canon con tu nombre.",
+      "context": "Firmas el nuevo Canon con tu nombre.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_nuevo", "value": true }
@@ -16,6 +17,7 @@
     {
       "id": "b",
       "text": "Dejarlo sin firma, para que sea de todos.",
+      "context": "Lo dejas sin firma para que pertenezca a todos.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_nuevo_anonimo", "value": true }

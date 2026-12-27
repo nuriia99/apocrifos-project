@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Abrir la puerta y buscar la lista.",
+      "context": "Abres la puerta sin pomo y buscas la lista original.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.rastro_seguido", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Volver al Archivo Menor a por pruebas.",
+      "context": "Vuelves al Archivo Menor a buscar pruebas antes de seguir.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.vuelta_archivo", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Derribar la puerta.",
+      "context": "Derribas la puerta sin pomo para entrar por la fuerza.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.rastro_destruido", "value": true },

@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Escribir tu nombre en el margen.",
+      "context": "Dejas tu nombre por escrito; escribir en el Canon te cuesta fatiga.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_escrito", "value": true },
@@ -18,6 +19,7 @@
     {
       "id": "b",
       "text": "Tachar una línea del Canon.",
+      "context": "Tachas una línea del Canon para borrar lo que dice; te cuesta fatiga.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.linea_tachada", "value": true },
@@ -28,6 +30,7 @@
     {
       "id": "c",
       "text": "Cerrar el Canon y no escribir nada.",
+      "context": "No tocas el Canon; evitas el coste de escribir, pero no cambias nada.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.canon_cerrado", "value": true },

@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Preguntarle su nombre.",
+      "context": "Le preguntas quién es y qué hace en el Archivo Menor.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nombre_preguntado", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Mostrarle el tachón del margen.",
+      "context": "Solo está disponible si leíste el margen hasta el final en la primera carta.",
       "requires": "flag:margen_leido",
       "effects": [
         { "op": "add", "path": "flags.tachon_mostrado", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Retroceder sin responder.",
+      "context": "Prefieres no hablar con ella y seguir adelante.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.retrocedido", "value": true },

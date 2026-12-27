@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Escribir en el margen.",
+      "context": "Escribes en el margen para dejar tu propia corrección.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_escrito", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Leer las líneas borradas.",
+      "context": "Lees las líneas tachadas para recuperar lo que el Canon borró.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.lineas_leidas", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Tachar el margen.",
+      "context": "Tachas el margen para borrar las anotaciones que hay en él.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.margen_tachado", "value": true },

@@ -2,12 +2,16 @@
   "id": "acto1-06",
   "act": 1,
   "type": "scene",
-  "title": "La línea nueva",
-  "body": "La línea nueva dice: «El último escriba aún recuerda». Alguien llama a tu puerta: es un aprendiz del Prefecto, el guardián que decide qué correcciones son legales. Trae una convocatoria y una llave de más. En el pasillo, la mujer sin línea espera. La ciudad empieza a corregirse.",
+  "title": "La frase en la página",
+  "body": "En la primera página, la marca que dejaste se lee como una frase: «El último escriba aún recuerda». Alguien llama a tu puerta: es un aprendiz del Prefecto, el guardián que decide qué correcciones son legales. Trae una convocatoria y la llave del Archivo Mayor. En el pasillo, la mujer sin línea espera. La ciudad empieza a corregirse.",
+  "effects": [
+    { "op": "add", "path": "inventory.llave_prefecto", "value": true }
+  ],
   "choices": [
     {
       "id": "a",
       "text": "Seguir al aprendiz del Prefecto.",
+      "context": "Aceptas la convocatoria y vas con el aprendiz a casa del Prefecto.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.prefecto_citado", "value": true },
@@ -17,6 +21,7 @@
     {
       "id": "b",
       "text": "Buscar a la mujer sin línea.",
+      "context": "Prefieres buscar a la mujer que espera en el pasillo antes de irte.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.mujer_buscada", "value": true },
@@ -25,7 +30,8 @@
     },
     {
       "id": "c",
-      "text": "Leer la línea nueva hasta el final.",
+      "text": "Leer la frase hasta el final.",
+      "context": "Te detienes a leer la frase completa de la página antes de salir.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.linea_leida", "value": true },

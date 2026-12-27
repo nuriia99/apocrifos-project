@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Quedarte con lo escrito y vigilar el Canon.",
+      "context": "Te quedas con el Canon tal como está y lo vigilas.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_canon", "value": true }
@@ -16,6 +17,7 @@
     {
       "id": "b",
       "text": "Cerrar el Archivo y volver a tu mesa.",
+      "context": "Cierras el Archivo y vuelves a tu mesa.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_reinicio", "value": true }

@@ -8,6 +8,7 @@
     {
       "id": "a",
       "text": "Ir a la casa del Prefecto.",
+      "context": "Visitas al Prefecto, que controla qué correcciones son legales y guarda la llave del Archivo Mayor.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.ruta_prefecto", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Buscar el taller del copista.",
+      "context": "Buscas al copista y su cuarta copia sin encuadernar.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.ruta_copista", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Entrar en el callejón de la mujer.",
+      "context": "Vas al callejón para hablar con la mujer sin línea.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.ruta_mujer", "value": true },

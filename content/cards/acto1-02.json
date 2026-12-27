@@ -3,11 +3,12 @@
   "act": 1,
   "type": "scene",
   "title": "El Archivo Menor",
-  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce. La puerta está sellada con cera roja y la cera sigue blanda: alguien ha estado aquí hace poco. Solo el Prefecto y los escribas tienen llave.",
+  "body": "Tu oficio te obliga a investigar. La pista del tachón te lleva al Archivo Menor, donde se guardan los folios que el Canon no reconoce. La puerta del Archivo Menor está sellada con cera roja y la cera sigue blanda: alguien ha estado aquí hace poco. Solo el Prefecto y los escribas tienen llave.",
   "choices": [
     {
       "id": "a",
       "text": "Romper el sello.",
+      "context": "Fuerzas la cera roja de la puerta del Archivo Menor; el ruido puede delatarte.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.sello_roto", "value": true },
@@ -17,6 +18,7 @@
     {
       "id": "b",
       "text": "Abrir con la llave del prefecto.",
+      "context": "Solo está disponible si pediste la llave al archivero en la primera carta.",
       "requires": "item:llave_prefecto",
       "effects": [
         { "op": "add", "path": "flags.sello_abierto", "value": true },
@@ -26,6 +28,7 @@
     {
       "id": "c",
       "text": "Volver antes de que te vean.",
+      "context": "Te retiras sin abrir la puerta y sin arriesgarte a que te descubran.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.retirada", "value": true },
