@@ -1,0 +1,39 @@
+{
+  "id": "acto1-09",
+  "act": 1,
+  "type": "scene",
+  "title": "Antes de que cierre el Canon",
+  "body": "El Canon pesa en el atril como si la habitación entera contuviera la respiración. La mujer no se ha movido, pero su silueta empieza a volverse más fina en los bordes, como si la página que acabas de marcar la estuviera reclamando. Desde el pasillo llega un rumor de pasos y el tintineo de una llave; alguien del Archivo Mayor ha notado que la puerta del Archivo Menor estuvo abierta. Todavía tienes un instante antes de que el Canon se cierre y las páginas se ordenen solas. Lo que hagas con el margen, con la pluma o con la mirada de la mujer decidirá cómo recuerdas esta noche cuando vuelvas a leerla mañana.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Leer por última vez el margen en blanco para fijar en la memoria lo que queda por escribir.",
+      "context": "Te quedas con la imagen del margen vacío; quizá sea lo último que recuerdes con claridad.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.ultimo_margen", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-05" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Guardar la pluma en el bolsillo antes de que la tinta se seque sobre el atril.",
+      "context": "Te llevas la pluma contigo; el Canon no podrá escribir por ti si no la tienes cerca.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.pluma_guardada", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-05" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Mirar a la mujer a los ojos antes de que desaparezca entre los folios.",
+      "context": "Sostienes su mirada; en sus ojos hay un nombre que todavía no sabes leer.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.mirada_mujer", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-05" }
+      ]
+    }
+  ]
+}

@@ -21,14 +21,30 @@ public sealed class CardValidatorTests
     }
 
     [Fact]
-    public void Body_over_400_characters_fails()
+    public void Body_up_to_900_characters_passes()
     {
         var card = new Card(
             "acto1-01",
             1,
             CardType.Scene,
             "Title",
-            new string('a', 401),
+            new string('a', 900),
+            [DomainTestData.Choice("a"), DomainTestData.Choice("b")]);
+
+        var result = CardValidator.Validate(card);
+
+        result.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Body_over_900_characters_fails()
+    {
+        var card = new Card(
+            "acto1-01",
+            1,
+            CardType.Scene,
+            "Title",
+            new string('a', 901),
             [DomainTestData.Choice("a"), DomainTestData.Choice("b")]);
 
         var result = CardValidator.Validate(card);

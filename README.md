@@ -22,7 +22,7 @@ Repositorio: [nuriia99/apocrifos-project](https://github.com/nuriia99/apocrifos-
 Véspera es una ciudad donde **lo que se escribe en el Canon se vuelve verdad**.
 
 Tú eres el último escriba que recuerda cómo era el mundo antes de los tachones. Alguien
-está borrando, y cada corrección reescribe la realidad. Tienes veinte cartas para decidir
+está borrando, y cada corrección reescribe la realidad. Tienes veintiocho cartas para decidir
 qué se queda escrito.
 
 La premisa y la tecnología son la misma cosa: el juego va de qué es canon y qué no, y el
@@ -37,7 +37,7 @@ sistema va de mantener al modelo dentro del canon.
 - **Con texto libre:** escribes lo que quieras intentar. Si es coherente con el mundo, pasa;
   si es imposible, el Máster lo rechaza y te dice por qué, sin romper nada.
 - **Sin cuentas:** una partida, una cookie. Se guarda y se retoma.
-- **20 cartas, 3 actos y 3 rutas con su propio misterio y desenlace resuelto.**
+- **28 cartas, 3 actos y 3 rutas con su propio misterio y desenlace resuelto.**
 
 ---
 
@@ -73,13 +73,13 @@ calidad baja.
 | Fase | Qué añade | Estado |
 |---|---|---|
 | **F0** | Esqueleto: solución, Postgres, CI/CD a Azure, PR flow | ✅ |
-| **F1** | Dominio, motor de cartas y las 20 cartas. Jugable con botones | ✅ |
+| **F1** | Dominio, motor de cartas y las 28 cartas. Jugable con botones | ✅ |
 | **F2** | El Máster: texto libre, validación, trazas | ✅ |
 | **F3** | Canon y RAG: el Máster cita la lore y no inventa | ✅ |
 | **F4** | Evals y gate en CI: la calidad no puede bajar sin que salte | ✅ |
 | **F5** | Pulido (opcional) | En curso |
 
-**F0 completada** (F0a-F0c). **F1 completada**: dominio, motor, 20 cartas, API y WebApp.
+**F0 completada** (F0a-F0c). **F1 completada**: dominio, motor, 28 cartas, API y WebApp.
 **F2a completada**: puerto `IGameMaster` y `ChatClientGameMaster` con structured outputs.
 **F2b completada**: validación en dominio, reintento único, degradación y acción libre.
 **F2c completada**: `action_log` con input, propuesta, veredicto, latencia, tokens y coste.
@@ -216,7 +216,7 @@ no tiene migración de EF Core.
 
 ## Jugar por consola
 
-No necesita Postgres, Docker ni el Máster. Carga las 20 cartas de la aventura desde
+No necesita Postgres, Docker ni el Máster. Carga las 28 cartas de la aventura desde
 `content/cards`:
 
 ```bash

@@ -1,0 +1,39 @@
+{
+  "id": "acto1-08",
+  "act": 1,
+  "type": "scene",
+  "title": "El pasillo de los folios",
+  "body": "La puerta cede y el Archivo Menor te recibe con un aire frío que huele a papel viejo y a cera. Los estantes no guardan libros enteros, sino folios sueltos atados con hilo: son las versiones que el Canon descartó, las frases que alguien tachó para que Véspera fuera otra. Al fondo, una lámpara de aceite aún oscila y junto a ella hay un folio con tu nombre escrito en la cabecera. En los márgenes de otras páginas aparecen calles que conoces, difuminadas, como si alguien estuviera borrándolas desde dentro. Una voz muy baja parece repetir tu nombre desde detrás de los estantes, y no sabes si es un recuerdo o una advertencia.",
+  "choices": [
+    {
+      "id": "a",
+      "text": "Leer el folio que lleva tu nombre y buscar la primera corrección que hiciste.",
+      "context": "Descubres una versión antigua de ti mismo en los folios descartados; puede ayudarte a entender el tachón.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.folio_nombre_leido", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-03" }
+      ]
+    },
+    {
+      "id": "b",
+      "text": "Seguir el rastro de tinta fresca que baja por el pasillo hasta el fondo.",
+      "context": "La tinta aún está húmeda: quien estuvo aquí ha pasado por el pasillo y puede que siga cerca.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.rastro_cera", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-03" }
+      ]
+    },
+    {
+      "id": "c",
+      "text": "Apagar la lámpara y escuchar en silencio lo que susurran los estantes.",
+      "context": "En la oscuridad oirás mejor la voz que te llama; quizá descubras quién te conoce.",
+      "requires": null,
+      "effects": [
+        { "op": "add", "path": "flags.susurros_escuchados", "value": true },
+        { "op": "set", "path": "scene", "value": "acto1-03" }
+      ]
+    }
+  ]
+}

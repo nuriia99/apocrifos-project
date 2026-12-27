@@ -71,6 +71,29 @@ public sealed class ChatClientGameMasterTests
     }
 
     [Fact]
+    public async Task RespondAsync_omits_choice_context_from_the_prompt()
+    {
+        var capture = new Capture();
+        var master = CreateMaster(new FakeChatClient("{}", capture));
+        var card = Request().Card with
+        {
+            Choices =
+            [
+                new Choice("a", "Leer el margen", Context: "Contexto privado de la interfaz."),
+                new Choice("b", "Salir")
+            ]
+        };
+
+        await master.RespondAsync(
+            Request() with { Card = card },
+            TestContext.Current.CancellationToken);
+
+        capture.Messages![1].Text.Should()
+            .NotContain("Contexto privado de la interfaz.")
+            .And.NotContain("\"context\"");
+    }
+
+    [Fact]
     public async Task RespondAsync_emits_gen_ai_activity()
     {
         const string json = """

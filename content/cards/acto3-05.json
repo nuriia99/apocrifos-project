@@ -3,11 +3,12 @@
   "act": 3,
   "type": "ending",
   "title": "El nuevo canon",
-  "body": "Escribes un Canon nuevo con tus errores, los nombres de los que se quedaron y una línea para la mujer sin línea. La copia sin encuadernar queda encuadernada en piel nueva. El borrador se detiene: ya no tiene que corregir lo que no existe. En la primera página, tu letra y la suya se mezclan; Véspera despierta distinta, pero despierta. Sabes qué era el borrador: tu mano anterior.",
+  "body": "Escribes un Canon nuevo con tus errores, los nombres de los que se quedaron y una línea para la mujer sin línea. La copia sin encuadernar queda encuadernada en piel nueva, y en la primera página tu letra y la suya se mezclan hasta que ya no sabes cuál es cuál. El borrador se detiene: ya no tiene que corregir lo que no existe, ni tú tienes que recordar por él. Véspera despierta distinta, pero despierta, con calles que todavía no tienen nombre y un sol que tarda en decidir por dónde salir. Sabes qué era el borrador: tu mano anterior, la parte de ti que aceptó borrar para seguir viviendo. Ahora queda decidir quién será la mano que escriba lo que venga después.",
   "choices": [
     {
       "id": "a",
-      "text": "Firmar el nuevo canon con tu nombre.",
+      "text": "Firmar el nuevo Canon con tu nombre y aceptar lo que Véspera recuerde de ti.",
+      "context": "Firmas el Canon nuevo; tu nombre abrirá la primera página, con tus aciertos y tus errores.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_nuevo", "value": true }
@@ -15,7 +16,8 @@
     },
     {
       "id": "b",
-      "text": "Dejarlo sin firma, para que sea de todos.",
+      "text": "Dejarlo sin firma para que sea de todos los que lo lean y lo corrijan.",
+      "context": "Lo dejas sin firma; el Canon pertenecerá a todos y nadie podrá reescribirlo en secreto.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_nuevo_anonimo", "value": true }

@@ -46,7 +46,7 @@ public static class SessionResponseMapper
             card.Title,
             card.Body,
             card.Choices
-                .Select(choice => new ChoiceResponse(choice.Id, choice.Text, choice.Requires))
+                .Select(choice => new ChoiceResponse(choice.Id, choice.Text, choice.Requires, choice.Context))
                 .ToArray());
     }
 }

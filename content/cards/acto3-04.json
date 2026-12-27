@@ -3,11 +3,12 @@
   "act": 3,
   "type": "ending",
   "title": "La página en blanco",
-  "body": "Borras el Canon. La ciudad no cae: se queda en blanco. La mujer sin línea te ofrece la pluma y por fin lo entiendes: es la primera escriba de Véspera, el primer nombre que el Canon borró para fundar la ciudad. Ya no es un hueco: es una elección. Escribas o no su nombre, ella deja de estar fuera.",
+  "body": "Borras el Canon. La ciudad no cae: se queda en blanco un instante y luego vuelve a llenarse de detalles mínimos, como si alguien estuviera escribiendo desde cero. La mujer sin línea te ofrece la pluma y por fin lo entiendes: es la primera escriba de Véspera, el primer nombre que el Canon borró para fundar la ciudad. Ya no es un hueco: es una elección. Escribas o no su nombre, ella deja de estar fuera del texto; a tu lado, las calles empiezan a recordar lo que nunca tuvieron nombre. El borrador se deshace en tinta y desaparece, y por primera vez no sabes qué vendrá después. Puedes darle una línea o dejarla en blanco y caminar con ella hacia lo que sea que se escriba mañana.",
   "choices": [
     {
       "id": "a",
-      "text": "Escribir su nombre y darle una línea.",
+      "text": "Escribir su nombre y darle una línea en la primera página del nuevo mundo.",
+      "context": "La escribes de vuelta en el Canon; Véspera tendrá que recordar a la primera escriba.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_blanco_escrito", "value": true }
@@ -15,7 +16,8 @@
     },
     {
       "id": "b",
-      "text": "Dejar la página en blanco y caminar con ella.",
+      "text": "Dejar la página en blanco y caminar con ella hacia una ciudad sin Canon.",
+      "context": "No escribes nada; ella te acompaña y el mundo empieza sin una versión oficial.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.final_blanco", "value": true }

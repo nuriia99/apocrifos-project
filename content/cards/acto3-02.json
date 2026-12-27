@@ -3,33 +3,36 @@
   "act": 3,
   "type": "scene",
   "title": "La mano que borra",
-  "body": "El borrador tiene tu cara, pero no tus recuerdos. «Cada vez que me lees, me escribes», dice. «Cada vez que me olvidas, me borras». Es la mano que el Canon creó para corregir sus propias contradicciones: tu letra de una versión anterior. Te ofrece la pluma. Detrás, el Canon espera su última corrección.",
+  "body": "El borrador tiene tu cara, pero no tus recuerdos. Está sentado sobre una pila de páginas en blanco, con la pluma sin tinta apoyada en la rodilla y los ojos fijos en un punto que tú no alcanzas a ver. «Cada vez que me lees, me escribes», dice. «Cada vez que me olvidas, me borras». Es la mano que el Canon creó para corregir sus propias contradicciones: tu letra de una versión anterior, la parte de ti que aceptó borrar para que Véspera siguiera en pie. Te ofrece la pluma con una calma terrible. Detrás de él, el Canon espera su última corrección, y las paredes del Archivo Mayor respiran como si también ellas quisieran cambiar.",
   "choices": [
     {
       "id": "a",
-      "text": "Aceptar la pluma y escribir un Canon nuevo.",
+      "text": "Aceptar la pluma del borrador y escribir un Canon nuevo que incluya lo que tú has aprendido.",
+      "context": "Aceptas la pluma y escribes un Canon nuevo con tus errores y los nombres que faltan.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nuevo_canon_escrito", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-05" }
+        { "op": "set", "path": "scene", "value": "acto3-07" }
       ]
     },
     {
       "id": "b",
-      "text": "Rechazar la pluma y escribir con tu propia mano.",
+      "text": "Rechazar la pluma y escribir con tu propia mano lo que el Canon aún no ha previsto.",
+      "context": "Rechazas la pluma y escribes con tu mano; el texto saldrá imperfecto, pero será tuyo.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nuevo_canon_propio", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-05" }
+        { "op": "set", "path": "scene", "value": "acto3-07" }
       ]
     },
     {
       "id": "c",
-      "text": "Leer la copia sin encuadernar antes de escribir.",
+      "text": "Leer la copia sin encuadernar antes de escribir una sola palabra del Canon nuevo.",
+      "context": "Lees la copia sin encuadernar; allí están las versiones que el Canon intentó olvidar.",
       "requires": null,
       "effects": [
         { "op": "add", "path": "flags.nuevo_canon_leido", "value": true },
-        { "op": "set", "path": "scene", "value": "acto3-05" }
+        { "op": "set", "path": "scene", "value": "acto3-07" }
       ]
     }
   ]
