@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # EF Core y Microsoft.Extensions.* comparten versión de patch: actualizarlos juntos.
+      microsoft-runtime:
+        patterns:
+          - "Microsoft.EntityFrameworkCore*"
+          - "Microsoft.Extensions.*"
     ignore:
       # FluentAssertions 8.x tiene licencia comercial; el proyecto usa 7.x.
       - dependency-name: "FluentAssertions"
