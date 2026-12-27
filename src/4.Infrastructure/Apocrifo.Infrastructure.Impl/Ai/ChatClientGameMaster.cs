@@ -1,6 +1,8 @@
 using System.ClientModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 using Apocrifo.Application.Contracts;
 using Apocrifo.Domain;
@@ -49,6 +51,8 @@ public sealed class ChatClientGameMaster(
     {
         PropertyNameCaseInsensitive = true
     };
+
+    private static readonly JsonSerializerOptions PromptJsonOptions = CreatePromptJsonOptions();
 
     private readonly AiOptions _options = options.Value;
     private readonly TimeProvider _timeProvider = timeProvider;
@@ -325,7 +329,36 @@ public sealed class ChatClientGameMaster(
                 feedback = request.Feedback,
                 canon = request.CanonExcerpts ?? []
             },
-            JsonOptions);
+            PromptJsonOptions);
+    }
+
+    private static JsonSerializerOptions CreatePromptJsonOptions()
+    {
+        var options = new JsonSerializerOptions(JsonOptions);
+        options.TypeInfoResolver = new DefaultJsonTypeInfoResolver
+        {
+            Modifiers =
+            {
+                static typeInfo =>
+                {
+                    if (typeInfo.Type != typeof(Choice))
+                    {
+                        return;
+                    }
+
+                    for (var index = typeInfo.Properties.Count - 1; index >= 0; index--)
+                    {
+                        if (typeInfo.Properties[index].AttributeProvider
+                                is PropertyInfo property
+                            && property.Name == nameof(Choice.Context))
+                        {
+                            typeInfo.Properties.RemoveAt(index);
+                        }
+                    }
+                }
+            }
+        };
+        return options;
     }
 
     private sealed record ModelRoute(

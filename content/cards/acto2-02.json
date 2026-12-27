@@ -27,7 +27,7 @@
     },
     {
       "id": "c",
-      "text": "Mostrarle la llave del Archivo Mayor.",
+      "text": "Mostrarle la llave del prefecto.",
       "context": "Solo si conservas la llave del Archivo Mayor que conseguiste antes; se la muestras para demostrarle que tienes acceso.",
       "requires": "item:llave_prefecto",
       "effects": [
