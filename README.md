@@ -329,8 +329,8 @@ secret del repo, ejecuta el workflow manual `db` (migraciones + ingest) y relanz
 - Sesión con token de 256 bits en cookie `HttpOnly`/`SameSite=Strict`; hash SHA-256 en BD; CSRF y rate limiting.
 - Dependabot semanal para NuGet, GitHub Actions y Docker.
 - Actions fijadas por SHA.
-- Cabeceras de seguridad y HSTS en `WebApi`.
-- `main`: PR, `ci` required, signed commits y admins sin bypass.
+- Cabeceras de seguridad y HSTS en `WebApi`; cabeceras de seguridad, CSP con nonce de importmap y WebSocket same-origin en `WebApp` (ADR 0017).
+- `main`: PR, `ci` y `pr-security` required, signed commits y admins sin bypass.
 
 ---
 
