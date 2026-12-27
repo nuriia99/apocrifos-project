@@ -1,27 +1,36 @@
 ﻿@page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Error</PageTitle>
+<PageTitle>Error — Apócrifo</PageTitle>
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">Ha ocurrido un error al procesar la solicitud.</h2>
+<section class="game">
+    <article class="card story-card error-sheet" aria-label="Error">
+        <p class="meta">Archivo de lo No Escrito · Aviso</p>
+        <h2>Error.</h2>
+        <p class="body">Ha ocurrido un error al procesar la solicitud.</p>
 
-@if (ShowRequestId)
-{
-    <p>
-        <strong>Identificador:</strong> <code>@RequestId</code>
-    </p>
-}
+        @if (ShowRequestId)
+        {
+            <p class="error-id">
+                <strong>Identificador:</strong> <code>@RequestId</code>
+            </p>
+        }
 
-<h3>Modo desarrollo</h3>
-<p>
-    Si cambias al entorno <strong>Development</strong> verás más detalles del error.
-</p>
-<p>
-    <strong>No actives Development en producción.</strong> Puede mostrar información
-    sensible de las excepciones. Para depurar en local, configura
-    <strong>ASPNETCORE_ENVIRONMENT</strong> como <strong>Development</strong> y reinicia.
-</p>
+        <h3>Modo desarrollo</h3>
+        <p>
+            Si cambias al entorno <strong>Development</strong> verás más detalles del error.
+        </p>
+        <p>
+            <strong>No actives Development en producción.</strong> Puede mostrar información
+            sensible de las excepciones. Para depurar en local, configura
+            <strong>ASPNETCORE_ENVIRONMENT</strong> como <strong>Development</strong> y reinicia.
+        </p>
+
+        <p class="error-actions">
+            <a class="button primary" href="/">Volver al Archivo</a>
+        </p>
+    </article>
+</section>
 
 @code{
     [CascadingParameter]
