@@ -130,7 +130,8 @@ public sealed class ContentCardsTests
             .Contain("Tu oficio te obliga a investigar")
             .And.Contain("La pista del tachón te lleva al Archivo Menor")
             .And.Contain("La puerta del Archivo Menor está cerrada con llave")
-            .And.Contain("lacre rojo")
+            .And.Contain("Sobre la cerradura hay un sello de lacre rojo del Prefecto")
+            .And.NotContain("tira de pergamino")
             .And.Contain("alguien ha estado aquí hace poco");
     }
 
